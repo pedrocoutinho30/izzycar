@@ -665,6 +665,67 @@ main[tabindex="-1"]:focus { outline: none; }
 .iz-cookie__actions { display: flex; gap: var(--iz-s-2); }
 .iz-cookie .iz-btn { min-height: var(--iz-tap); padding-inline: var(--iz-s-5); }
 
+/* ---------- Homepage (frontend.index; só classes iz-home-) ---------- */
+/* Hero escuro sob o header overlay: o padding de topo reserva a barra fixa (80 px). */
+.iz-home-hero { padding-top: calc(80px + clamp(var(--iz-s-8), 5vw, var(--iz-s-20))); padding-bottom: clamp(var(--iz-s-8), 5vw, var(--iz-s-20)); overflow: hidden; }
+.iz-home-hero__grid { display: grid; gap: var(--iz-s-6); align-items: center; }
+.iz-home-hero__title { max-width: 15ch; }
+.iz-home-hero__lead { margin-top: var(--iz-s-6); max-width: 46ch; }
+.iz-home-hero__actions { margin-top: var(--iz-s-10); }
+.iz-home-hero__media { aspect-ratio: 4 / 3; margin-inline: calc(-1 * var(--iz-gutter)); }
+.iz-home-hero__media img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 52%; }
+@media (min-width: 900px) {
+  .iz-home-hero__grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--iz-s-12); min-height: min(72vh, 680px); }
+  .iz-home-hero__media { margin-inline: 0 calc(-1 * var(--iz-gutter)); }
+}
+
+/* Serviços: lista limpa com linhas, sem cartões */
+.iz-home-services__list { margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--iz-line); }
+.iz-home-services__item { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: var(--iz-s-2) var(--iz-s-5); padding-block: var(--iz-s-8); border-top: 1px solid var(--iz-line); }
+.iz-home-services__icon { grid-row: span 3; margin-top: 2px; color: var(--iz-accent); }
+.iz-home-services__title { font-size: var(--iz-fs-h3); font-weight: 600; letter-spacing: -0.005em; }
+.iz-home-services__text { color: var(--iz-muted); max-width: 52ch; }
+.iz-home-services__link { justify-self: start; }
+@media (min-width: 900px) {
+  .iz-home-services__item { grid-template-columns: 28px minmax(0, 3fr) minmax(0, 6fr) minmax(0, 3fr); align-items: center; gap: var(--iz-s-8); }
+  .iz-home-services__icon { grid-row: auto; margin-top: 0; }
+  .iz-home-services__link { justify-self: end; }
+}
+
+/* Confiança: título à esquerda, compromissos à direita */
+.iz-home-trust__grid { display: grid; }
+.iz-home-trust__list { margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--iz-line); }
+.iz-home-trust__item { display: flex; align-items: flex-start; gap: var(--iz-s-4); padding-block: var(--iz-s-6); border-top: 1px solid var(--iz-line); }
+.iz-home-trust__icon { margin-top: 2px; color: var(--iz-accent); }
+.iz-home-trust__title { font-size: var(--iz-fs-h3); font-weight: 600; letter-spacing: -0.005em; }
+.iz-home-trust__text { margin-top: var(--iz-s-2); color: var(--iz-muted); max-width: 52ch; }
+@media (min-width: 900px) {
+  .iz-home-trust__grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--iz-s-16); }
+  .iz-home-trust__grid .iz-heading { margin-bottom: 0; }
+}
+.iz-home-partners { margin-top: clamp(var(--iz-s-12), 5vw, var(--iz-s-20)); }
+.iz-home-partners__title { margin-bottom: var(--iz-s-4); font-size: var(--iz-fs-xs); font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--iz-muted); }
+.iz-home-partners__list { display: flex; flex-wrap: wrap; align-items: center; gap: var(--iz-s-4) var(--iz-s-10); margin: 0; padding: 0; list-style: none; }
+.iz-home-partners__list a { display: inline-flex; align-items: center; min-height: var(--iz-tap); }
+.iz-home-partners__list img { width: auto; height: 56px; object-fit: contain; }
+
+/* CTA final escuro antes do rodapé escuro: uma linha separa os dois blocos */
+.iz-home-cta { border-bottom: 1px solid rgba(255, 255, 255, 0.14); }
+
+/* Viaturas em destaque (cartão provisório até ao vehicle-card partilhado) */
+.iz-home-vehicles__head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--iz-s-4) var(--iz-s-8); margin-bottom: clamp(var(--iz-s-10), 4vw, var(--iz-s-16)); }
+.iz-home-vehicles__head .iz-heading { margin-bottom: 0; }
+.iz-home-vehicles__grid { display: grid; gap: var(--iz-s-10) var(--iz-s-8); grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+.iz-home-vehicle__link { display: block; color: var(--iz-text); text-decoration: none; }
+.iz-home-vehicle__media { position: relative; display: flex; align-items: center; justify-content: center; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--iz-radius); background: var(--iz-line); color: var(--iz-line-strong); }
+.iz-home-vehicle__media img { width: 100%; height: 100%; object-fit: cover; transition: transform 400ms var(--iz-ease); }
+.iz-home-vehicle__link:hover img { transform: scale(1.02); }
+.iz-home-vehicle__status { position: absolute; top: var(--iz-s-3); left: var(--iz-s-3); padding: var(--iz-s-1) var(--iz-s-3); border-radius: var(--iz-radius-pill); background: var(--iz-bg); color: var(--iz-text); font-size: var(--iz-fs-xs); font-weight: 600; }
+.iz-home-vehicle__title { margin-top: var(--iz-s-4); font-size: var(--iz-fs-h3); font-weight: 600; letter-spacing: -0.005em; transition: color var(--iz-dur) var(--iz-ease); }
+.iz-home-vehicle__link:hover .iz-home-vehicle__title { color: var(--iz-accent); }
+.iz-home-vehicle__specs { margin-top: var(--iz-s-1); font-size: var(--iz-fs-sm); color: var(--iz-muted); }
+.iz-home-vehicle__price { margin-top: var(--iz-s-2); font-family: var(--iz-font-title); font-weight: 600; }
+
 /* ---------- Movimento ---------- */
 .iz-js .iz-reveal {
   opacity: 0;

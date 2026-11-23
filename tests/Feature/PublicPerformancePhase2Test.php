@@ -52,7 +52,8 @@ class PublicPerformancePhase2Test extends TestCase
         $html = $this->home();
 
         $this->assertStringNotContainsString('912345678', $html);
-        $this->assertStringContainsString('href="tel:+351928459346" class="cta-phone"', $html);
+        // Home nova (layouts.iz): o contacto direto é o WhatsApp do CTA final, com o número das definições
+        $this->assertStringContainsString('href="https://wa.me/351928459346?text=', $html);
     }
 
     public function test_home_heading_levels_do_not_skip(): void
@@ -62,7 +63,7 @@ class PublicPerformancePhase2Test extends TestCase
         // Conteúdo da página (antes do rodapé, que tem a sua própria hierarquia h3 > h4)
         $content = substr($html, 0, strpos($html, '<footer'));
         $this->assertStringNotContainsString('<h4', $content);
-        $this->assertStringContainsString('<h3>Processo Transparente</h3>', $html);
+        $this->assertStringContainsString('<h3 class="iz-home-trust__title">'.e(__('home.trust.items.1.title')).'</h3>', $html);
         $this->assertSame(1, substr_count($html, '<h1'));
     }
 

@@ -15,6 +15,11 @@
     $canonicalUrl = $canonical && preg_match('#^https?://#', $canonical) ? $canonical : locale_url($basePath, $loc);
     $imageUrl = $image ? (preg_match('#^https?://#', $image) ? $image : url($image)) : null;
     $regional = config("locales.available.$loc.regional", 'pt_PT');
+    // Campos sociais próprios do registo SEO (quando existem) têm prioridade, como no partial antigo.
+    $ogTitle = ($seo->og_title ?? null) ?: ($title ?? __('seo.site_name'));
+    $ogDescription = ($seo->og_description ?? null) ?: $description;
+    $twTitle = ($seo->twitter_title ?? null) ?: ($title ?? __('seo.site_name'));
+    $twDescription = ($seo->twitter_description ?? null) ?: $description;
 @endphp
 <title>{{ $fullTitle }}</title>
 <meta name="description" content="{{ $description }}">
@@ -28,8 +33,8 @@
 @endforeach
 <link rel="alternate" hreflang="x-default" href="{{ locale_url($basePath, Locale::defaultLocale()) }}">
 @endif
-<meta property="og:title" content="{{ $title ?? __('seo.site_name') }}">
-<meta property="og:description" content="{{ $description }}">
+<meta property="og:title" content="{{ $ogTitle }}">
+<meta property="og:description" content="{{ $ogDescription }}">
 <meta property="og:url" content="{{ $canonicalUrl }}">
 <meta property="og:type" content="{{ $type }}">
 <meta property="og:site_name" content="{{ __('seo.site_name') }}">
@@ -38,8 +43,8 @@
 <meta property="og:image" content="{{ $imageUrl }}">
 @endif
 <meta name="twitter:card" content="{{ $imageUrl ? 'summary_large_image' : 'summary' }}">
-<meta name="twitter:title" content="{{ $title ?? __('seo.site_name') }}">
-<meta name="twitter:description" content="{{ $description }}">
+<meta name="twitter:title" content="{{ $twTitle }}">
+<meta name="twitter:description" content="{{ $twDescription }}">
 @if($imageUrl)
 <meta name="twitter:image" content="{{ $imageUrl }}">
 @endif
