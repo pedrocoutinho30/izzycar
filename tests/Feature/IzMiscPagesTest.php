@@ -375,7 +375,7 @@ class IzMiscPagesTest extends TestCase
             'expirada' => [$this->get(route('proposals.detail', 'EXP99999'))->assertOk()->getContent(), ['noindex, nofollow'], 'full'],
             'linha do tempo' => [$this->get($converted->fresh()->trackingUrl())->assertOk()->getContent(), ['noindex, nofollow'], 'full'],
             'seja angariador' => [$this->get(route('public.angariador.landing'))->assertOk()->getContent(), [], 'full'],
-            'registo' => [$this->get(route('public.angariador.register'))->assertOk()->getContent(), ['index, follow'], 'full'],
+            'registo' => [$this->get(route('public.angariador.register'))->assertOk()->getContent(), ['index, follow'], 'bare'],
             'newsletter confirmada' => [$this->get(NewsletterLinks::confirm($client->id))->assertOk()->getContent(), ['noindex'], 'bare'],
             'newsletter inválida' => [$this->get(route('newsletter.confirm', $client->id))->assertForbidden()->getContent(), ['noindex'], 'bare'],
             'newsletter cancelada' => [$this->get(NewsletterLinks::unsubscribe('ana@example.com'))->assertOk()->getContent(), ['index, follow'], 'bare'],

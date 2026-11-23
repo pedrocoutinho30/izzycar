@@ -2,11 +2,13 @@
 
 {{-- Candidatura a angariador (AngariadorRegistrationController@create/store, inalterado). Mesmo formulário da
      página antiga: POST multipart para public.angariador.register.store, @csrf, honeypot, os mesmos nomes de
-     campos, required e accept. Texto igual ao da página antiga (em lang/pt/pages.php, register.*). A página antiga era isolada (sem header/rodapé do site); passa a ter o layout
-     do site, porque faz parte do percurso público /seja-angariador → candidatura. --}}
+     campos, required e accept. Texto igual ao da página antiga (em lang/pt/pages.php, register.*). A página antiga era isolada (sem header/rodapé do site): volta a sê-lo
+     (chrome "bare", só com o logótipo), como o coming-soon e as páginas de newsletter. --}}
+@section('chrome', 'bare')
 @section('title', __('pages.register.title'))
 
 @section('content')
+@include('frontend.partials.iz.bare-brand')
 <x-iz.section tone="soft" class="iz-service__hero">
     <header class="iz-service__head">
         <p class="iz-eyebrow">{{ __('pages.angariador.program') }}</p>
