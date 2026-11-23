@@ -102,8 +102,12 @@ class PublicLayoutAssetsTest extends TestCase
 
     public function test_main_public_pages_render_with_the_deferred_layout(): void
     {
-        foreach (['vehicles.list', 'frontend.news'] as $name) {
+        foreach (['frontend.news'] as $name) {
             $this->get(route($name))->assertOk()->assertSee('js/jquery.min.js" defer', false);
         }
+        // A listagem de viaturas passou para o layout iz (sem jQuery): o JS continua com defer.
+        $html = $this->get(route('vehicles.list'))->assertOk()->assertDontSee('jquery.min.js', false)->getContent();
+        $this->assertMatchesRegularExpression('#js/izzy\.js\?v=\d*" defer#', $html);
+        $this->assertMatchesRegularExpression('#js/izzy-vehicles\.js\?v=\d*" defer#', $html);
     }
 }

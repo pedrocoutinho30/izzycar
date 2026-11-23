@@ -117,7 +117,7 @@
     </div>
     <div class="iz-home-vehicles__grid">
         @foreach($last_vehicles as $vehicle)
-        <div class="iz-reveal">@include('frontend.partials.iz.home-vehicle', ['vehicle' => $vehicle])</div>
+        <div class="iz-reveal">@include('frontend.partials.iz.vehicle-card', ['vehicle' => $vehicle])</div>
         @endforeach
     </div>
 </x-iz.section>

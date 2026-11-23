@@ -1,225 +1,187 @@
-@extends('frontend.partials.layout')
+@extends('layouts.iz')
 
-@section('title', 'Carros Usados em Portugal | Compra e Venda | Izzycar')
-@section('meta_description', 'Encontre carros usados de qualidade em Portugal. A Izzycar oferece opções confiáveis para compra e venda de veículos, com garantia e transparência.')
+{{-- Listagem pública de viaturas (/viaturas, spec §7): uma só view responsiva, sem variantes desktop/mobile.
+     Dados do VehiclesController@vehicles (inalterado): $vehicles, já filtrados pelos parâmetros GET permitidos
+     (brand, model, year, fuel; a chave de cache só usa esses) e com a foto de capa apenas.
+     Sem JS, os filtros são um formulário GET e o servidor devolve a lista filtrada. Com JS, o
+     public/js/izzy-vehicles.js atualiza a grelha a partir do JSON de /viaturas-filtradas, como a listagem anterior.
+     As opções dos filtros saem de $vehicles (sem consultas extra: a página fica em cache). --}}
+@php
+    $filterNames = ['brand', 'model', 'year', 'fuel'];
+    $current = [];
+    foreach ($filterNames as $name) {
+        $value = request()->query($name);
+        $current[$name] = is_scalar($value) ? trim((string) $value) : '';
+    }
+    $activeFilters = count(array_filter($current, fn ($v) => $v !== ''));
+
+    $brands = $vehicles->pluck('brand')->filter()->unique()->sort()->values();
+    $modelsByBrand = $vehicles->filter(fn ($v) => filled($v->brand) && filled($v->model))
+        ->groupBy('brand')->sortKeys()
+        ->map(fn ($group) => $group->pluck('model')->unique()->sort()->values());
+    $years = $vehicles->pluck('year')->filter()->unique()->sortDesc()->values();
+    $fuels = $vehicles->pluck('fuel')->filter()->unique()->sort()->values();
+
+    // O valor escolhido aparece sempre como opção, mesmo sem resultados (ex.: filtro sem viaturas).
+    $withCurrent = fn ($list, string $name) => $current[$name] !== '' && ! $list->contains(fn ($v) => (string) $v === $current[$name])
+        ? $list->push($current[$name]) : $list;
+    $brands = $withCurrent($brands, 'brand');
+    $years = $withCurrent($years, 'year');
+    $fuels = $withCurrent($fuels, 'fuel');
+    $modelListed = $modelsByBrand->flatten()->contains(fn ($m) => (string) $m === $current['model']);
+
+    $listUrl = route('vehicles.list');
+    $count = $vehicles->count();
+
+    $jsonLd = [
+        '@context' => 'https://schema.org',
+        '@type' => 'BreadcrumbList',
+        'itemListElement' => [
+            ['@type' => 'ListItem', 'position' => 1, 'name' => __('vehicles.seo.breadcrumb_home'), 'item' => url('/')],
+            ['@type' => 'ListItem', 'position' => 2, 'name' => __('vehicles.seo.breadcrumb_list'), 'item' => $listUrl],
+        ],
+    ];
+
+    // Textos e formatos para o JS (o cartão gerado no browser tem de ser igual ao do partial).
+    $i18n = [
+        'locale' => str_replace('_', '-', App\Support\Locale::intl()),
+        // [0, 1, vários]; ':count' fica para o JS substituir
+        'count' => [trans_choice('vehicles.count', 0), trans_choice('vehicles.count', 1), trans_choice('vehicles.count', 2, ['count' => ':count'])],
+        'active' => [trans_choice('vehicles.filters.active', 0), trans_choice('vehicles.filters.active', 1), trans_choice('vehicles.filters.active', 2, ['count' => ':count'])],
+        'km' => __('vehicles.card.km'),
+        'status' => __('vehicles.status'),
+        'emptyFiltered' => __('vehicles.empty.filtered'),
+        'emptyNone' => __('vehicles.empty.none'),
+        'allModels' => __('vehicles.filters.all_models'),
+        'allYears' => __('vehicles.filters.all_years'),
+        'allFuels' => __('vehicles.filters.all_fuels'),
+        'loading' => __('vehicles.filters.loading'),
+        'error' => __('vehicles.filters.error'),
+    ];
+@endphp
+
+@section('title', __('vehicles.seo.title'))
+@section('meta_description', __('vehicles.seo.description'))
 
 @push('head')
-<link rel="canonical" href="{{ url('/viaturas') }}" />
-
-{{-- Open Graph --}}
-<meta property="og:type"        content="website" />
-<meta property="og:locale"      content="pt_PT" />
-<meta property="og:site_name"   content="Izzycar" />
-<meta property="og:url"         content="{{ url('/viaturas') }}" />
-<meta property="og:title"       content="Carros Usados em Portugal | Izzycar" />
-<meta property="og:description" content="Encontre carros usados de qualidade em Portugal. Viaturas selecionadas com rigor pela Izzycar — especialista em importação automóvel." />
-<meta property="og:image"       content="{{ asset('storage/settings/logo_redondo.png') }}" />
-
-{{-- Twitter Card --}}
-<meta name="twitter:card"        content="summary_large_image" />
-<meta name="twitter:title"       content="Carros Usados em Portugal | Izzycar" />
-<meta name="twitter:description" content="Encontre carros usados de qualidade em Portugal. Viaturas selecionadas com rigor pela Izzycar." />
-<meta name="twitter:image"       content="{{ asset('storage/settings/logo_redondo.png') }}" />
-
-<script type="application/ld+json">
-{
-    "@@context": "https://schema.org",
-    "@@type": "BreadcrumbList",
-    "itemListElement": [
-        {
-            "@@type": "ListItem",
-            "position": 1,
-            "name": "Início",
-            "item": "{{ url('/') }}"
-        },
-        {
-            "@@type": "ListItem",
-            "position": 2,
-            "name": "Carros Usados",
-            "item": "{{ url('/viaturas') }}"
-        }
-    ]
-}
-</script>
+<link rel="canonical" href="{{ $listUrl }}">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_PT">
+<meta property="og:site_name" content="{{ __('seo.site_name') }}">
+<meta property="og:url" content="{{ $listUrl }}">
+<meta property="og:title" content="{{ __('vehicles.seo.og_title') }}">
+<meta property="og:description" content="{{ __('vehicles.seo.og_description') }}">
+<meta property="og:image" content="{{ asset('storage/settings/logo_redondo.png') }}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ __('vehicles.seo.og_title') }}">
+<meta name="twitter:description" content="{{ __('vehicles.seo.twitter_description') }}">
+<meta name="twitter:image" content="{{ asset('storage/settings/logo_redondo.png') }}">
+<script type="application/ld+json">{!! json_encode($jsonLd, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
 @endpush
 
-
-@php use Illuminate\Support\Str; @endphp
 @section('content')
+<x-iz.section tone="soft" class="iz-service__hero iz-veh-hero">
+    <x-iz.breadcrumb class="iz-service__crumbs" :items="[
+        ['label' => __('site.breadcrumb_home'), 'url' => route('frontend.home')],
+        ['label' => __('vehicles.page.breadcrumb')],
+    ]" />
+    <header class="iz-service__head">
+        <p class="iz-eyebrow">{{ __('vehicles.page.eyebrow') }}</p>
+        <h1 class="iz-h1 iz-service__title">{{ __('vehicles.page.title') }}</h1>
+        <p class="iz-lead iz-service__lead">{{ __('vehicles.page.intro') }}</p>
+    </header>
+</x-iz.section>
 
-<!-- Hero Section -->
-<section class="hero-vehicles-section">
-    <div class="hero-overlay"></div>
-    <div class="container">
-        <div class="row align-items-center min-vh-50 py-5">
-            <div class="col-lg-7">
-                <span class="hero-badge-vehicles fade-in-up">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"></path>
-                        <circle cx="7" cy="17" r="2"></circle>
-                        <circle cx="17" cy="17" r="2"></circle>
-                    </svg>
-                    Viaturas Usadas
-                </span>
-                <h1 class="hero-title-vehicles fade-in-up" data-delay="100">
-                    Encontre o Seu <span class="hero-accent">Carro</span>
-                </h1>
-                <p class="hero-desc-vehicles fade-in-up" data-delay="200">
-                    Viaturas usadas de qualidade, selecionadas com rigor e transparência
-                </p>
+<x-iz.section class="iz-veh" data-veh data-i18n="{{ json_encode($i18n, JSON_UNESCAPED_UNICODE) }}">
+    <div class="iz-veh-filters">
+        <button type="button" class="iz-veh-filters__toggle" aria-expanded="false" aria-controls="iz-veh-filters" data-veh-toggle>
+            <span>{{ __('vehicles.filters.toggle') }} <span class="iz-veh-filters__active" data-veh-active>{{ trans_choice('vehicles.filters.active', $activeFilters) }}</span></span>
+            <x-iz.icon name="chevron-down" size="20" class="iz-veh-filters__chevron" />
+        </button>
+
+        <form id="iz-veh-filters" class="iz-veh-filters__panel" method="get" action="{{ $listUrl }}" data-veh-form>
+            <h2 class="iz-visually-hidden">{{ __('vehicles.filters.title') }}</h2>
+            <div class="iz-veh-filters__fields">
+                <div class="iz-field">
+                    <label for="iz-veh-brand" class="iz-field__label">{{ __('vehicles.filters.brand') }}</label>
+                    <select name="brand" id="iz-veh-brand" class="iz-input iz-select">
+                        <option value="">{{ __('vehicles.filters.all_brands') }}</option>
+                        @foreach($brands as $b)
+                        <option value="{{ $b }}"{{ (string) $b === $current['brand'] ? ' selected' : '' }}>{{ $b }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="iz-field">
+                    <label for="iz-veh-model" class="iz-field__label">{{ __('vehicles.filters.model') }}</label>
+                    {{-- Sem JS: todos os modelos agrupados por marca. Com JS: só os da marca escolhida, como antes. --}}
+                    <select name="model" id="iz-veh-model" class="iz-input iz-select">
+                        <option value="">{{ __('vehicles.filters.all_models') }}</option>
+                        @if($current['model'] !== '' && ! $modelListed)
+                        <option value="{{ $current['model'] }}" selected>{{ $current['model'] }}</option>
+                        @endif
+                        @foreach($modelsByBrand as $brand => $models)
+                        <optgroup label="{{ $brand }}">
+                            @foreach($models as $m)
+                            <option value="{{ $m }}"{{ (string) $m === $current['model'] ? ' selected' : '' }}>{{ $m }}</option>
+                            @endforeach
+                        </optgroup>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="iz-field">
+                    <label for="iz-veh-year" class="iz-field__label">{{ __('vehicles.filters.year') }}</label>
+                    <select name="year" id="iz-veh-year" class="iz-input iz-select">
+                        <option value="">{{ __('vehicles.filters.all_years') }}</option>
+                        @foreach($years as $y)
+                        <option value="{{ $y }}"{{ (string) $y === $current['year'] ? ' selected' : '' }}>{{ $y }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="iz-field">
+                    <label for="iz-veh-fuel" class="iz-field__label">{{ __('vehicles.filters.fuel') }}</label>
+                    <select name="fuel" id="iz-veh-fuel" class="iz-input iz-select">
+                        <option value="">{{ __('vehicles.filters.all_fuels') }}</option>
+                        @foreach($fuels as $f)
+                        <option value="{{ $f }}"{{ (string) $f === $current['fuel'] ? ' selected' : '' }}>{{ $f }}</option>
+                        @endforeach
+                    </select>
+                </div>
             </div>
+            <div class="iz-veh-filters__actions">
+                <button type="submit" class="iz-btn iz-btn--primary iz-veh-filters__submit">{{ __('vehicles.filters.apply') }}</button>
+                <a href="{{ $listUrl }}" class="iz-btn iz-btn--ghost iz-veh-filters__clear" data-veh-clear{{ $activeFilters ? '' : ' hidden' }}>{{ __('vehicles.filters.clear') }}</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="iz-veh-results">
+        <h2 class="iz-visually-hidden">{{ __('vehicles.page.results') }}</h2>
+        <p class="iz-veh-count" aria-live="polite" data-veh-count>{{ trans_choice('vehicles.count', $count, ['count' => iz_number($count)]) }}</p>
+
+        <div class="iz-veh-grid" data-veh-grid aria-busy="false">
+            @foreach($vehicles as $vehicle)
+            @include('frontend.partials.iz.vehicle-card', ['vehicle' => $vehicle])
+            @endforeach
+        </div>
+
+        <div class="iz-veh-empty" data-veh-empty{{ $count ? ' hidden' : '' }}>
+            <x-iz.icon name="search" size="32" class="iz-veh-empty__icon" />
+            <p class="iz-veh-empty__text" data-veh-empty-text>{{ $activeFilters ? __('vehicles.empty.filtered') : __('vehicles.empty.none') }}</p>
+            <a href="{{ $listUrl }}" class="iz-btn iz-btn--secondary" data-veh-clear{{ $activeFilters ? '' : ' hidden' }}>{{ __('vehicles.filters.clear') }}</a>
         </div>
     </div>
-</section>
 
-<section class="section-padding">
-    <div class="container">
+    {{-- Molde do ícone sem fotografia, para os cartões gerados pelo JS --}}
+    <template data-veh-placeholder>
+        <span class="iz-veh-card__placeholder"><x-iz.icon name="car" size="40" /><span class="iz-visually-hidden">{{ __('vehicles.card.no_photo') }}</span></span>
+    </template>
+</x-iz.section>
 
-        <div class="desktop-only">
-            {{-- Conteúdo Desktop --}}
-            @include('frontend.vehicles-list-desktop')
-        </div>
-
-        <div class="mobile-only">
-            {{-- Conteúdo Mobile --}}
-            @include('frontend.vehicles-list-mobile')
-        </div>
-    </div>
-</section>
-
-<section class="vehicles-cta-section">
-    <div class="container">
-        <div class="vehicles-cta-inner">
-            <div class="vehicles-cta-icon">
-                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                    <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-                </svg>
-            </div>
-            <div class="vehicles-cta-text">
-                <h3 class="vehicles-cta-title">Não encontra o que procura?</h3>
-                <p class="vehicles-cta-sub">Importamos o carro que quer, do país que escolher — com total transparência e sem surpresas.</p>
-            </div>
-            <a href="{{ route('frontend.form-import') }}" class="vehicles-cta-btn">
-                Pedir importação personalizada
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
-                </svg>
-            </a>
-        </div>
-    </div>
-</section>
-
+<x-iz.cta-band :title="__('vehicles.cta.title')" :text="__('vehicles.cta.text')" class="iz-service__cta">
+    <x-iz.button :href="route('frontend.form-import')" icon="arrow-right">{{ __('vehicles.cta.button') }}</x-iz.button>
+</x-iz.cta-band>
 @endsection
 
-@push('styles')
-<style>
-    .hero-vehicles-section {
-        position: relative;
-        background: linear-gradient(135deg, #111111 0%, #1a1a1a 50%, #111111 100%);
-        overflow: hidden;
-        padding: 3rem 0;
-    }
-    .hero-vehicles-section .hero-overlay {
-        position: absolute;
-        top: 0; left: 0; right: 0; bottom: 0;
-        background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%236e0707' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
-        opacity: 0.3;
-    }
-    .hero-badge-vehicles {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        padding: 10px 20px;
-        background: rgba(146,100,45,.2);
-        border: 1px solid rgba(146,100,45,.3);
-        border-radius: 50px;
-        color: #fff;
-        font-size: .9rem;
-        font-weight: 600;
-        margin-bottom: 1.5rem;
-    }
-    .hero-title-vehicles {
-        font-size: clamp(1.8rem, 4.5vw, 3rem);
-        font-weight: 900;
-        color: #fff;
-        line-height: 1.15;
-        margin-bottom: 1rem;
-        white-space: nowrap;
-    }
-    @media(max-width:640px) { .hero-title-vehicles { white-space: normal; font-size: 1.7rem; } }
-    .hero-title-vehicles .hero-accent {
-        color: var(--yellow-color);
-    }
-    .hero-desc-vehicles {
-        font-size: 1.1rem;
-        color: rgba(255,255,255,.8);
-        line-height: 1.8;
-    }
-    .min-vh-50 { min-height: 40vh; }
-
-    /* CTA Importação */
-    .vehicles-cta-section {
-        padding: 3rem 0 4rem;
-        background: #0f0f0f;
-    }
-    .vehicles-cta-inner {
-        display: flex;
-        align-items: center;
-        gap: 2rem;
-        background: linear-gradient(135deg, rgba(146,100,45,.15) 0%, rgba(181,145,81,.08) 100%);
-        border: 1px solid rgba(146,100,45,.25);
-        border-radius: 20px;
-        padding: 2.5rem;
-    }
-    .vehicles-cta-icon {
-        flex-shrink: 0;
-        width: 72px; height: 72px;
-        display: flex; align-items: center; justify-content: center;
-        background: rgba(146,100,45,.2);
-        border-radius: 50%;
-        color: #cc3333;
-    }
-    .vehicles-cta-text { flex: 1; }
-    .vehicles-cta-title {
-        font-size: 1.4rem; font-weight: 800;
-        color: #fff; margin-bottom: .4rem;
-    }
-    .vehicles-cta-sub {
-        font-size: .95rem; color: rgba(255,255,255,.65); margin: 0;
-    }
-    .vehicles-cta-btn {
-        flex-shrink: 0;
-        display: inline-flex; align-items: center; gap: 10px;
-        padding: 1rem 2rem;
-        background: linear-gradient(135deg, #B59151 0%, #92642D 100%);
-        color: #fff; font-weight: 700; font-size: .95rem;
-        border-radius: var(--radius-sharp-sm); text-decoration: none;
-        transition: all .3s ease;
-        box-shadow: 0 6px 20px rgba(146,100,45,.35);
-        white-space: nowrap;
-    }
-    .vehicles-cta-btn:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 10px 30px rgba(146,100,45,.45);
-        color: #fff;
-    }
-    @media (max-width: 768px) {
-        .vehicles-cta-inner {
-            flex-direction: column;
-            text-align: center;
-            padding: 2rem 1.5rem;
-            gap: 1.5rem;
-        }
-        .vehicles-cta-btn { width: 100%; justify-content: center; }
-    }
-
-    .fade-in-up {
-        opacity: 0;
-        transform: translateY(24px);
-        animation: fadeInUp .7s ease forwards;
-    }
-    .fade-in-up[data-delay="100"] { animation-delay: .1s; }
-    .fade-in-up[data-delay="200"] { animation-delay: .2s; }
-    @keyframes fadeInUp { to { opacity:1; transform:translateY(0); } }
-</style>
+@push('scripts')
+<script src="{{ asset('js/izzy-vehicles.js') }}?v={{ @filemtime(public_path('js/izzy-vehicles.js')) }}" defer></script>
 @endpush

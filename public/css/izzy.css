@@ -712,19 +712,10 @@ main[tabindex="-1"]:focus { outline: none; }
 /* CTA final escuro antes do rodapé escuro: uma linha separa os dois blocos */
 .iz-home-cta { border-bottom: 1px solid rgba(255, 255, 255, 0.14); }
 
-/* Viaturas em destaque (cartão provisório até ao vehicle-card partilhado) */
+/* Viaturas em destaque (cartões: partials/iz/vehicle-card, secção iz-veh-) */
 .iz-home-vehicles__head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--iz-s-4) var(--iz-s-8); margin-bottom: clamp(var(--iz-s-10), 4vw, var(--iz-s-16)); }
 .iz-home-vehicles__head .iz-heading { margin-bottom: 0; }
 .iz-home-vehicles__grid { display: grid; gap: var(--iz-s-10) var(--iz-s-8); grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
-.iz-home-vehicle__link { display: block; color: var(--iz-text); text-decoration: none; }
-.iz-home-vehicle__media { position: relative; display: flex; align-items: center; justify-content: center; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--iz-radius); background: var(--iz-line); color: var(--iz-line-strong); }
-.iz-home-vehicle__media img { width: 100%; height: 100%; object-fit: cover; transition: transform 400ms var(--iz-ease); }
-.iz-home-vehicle__link:hover img { transform: scale(1.02); }
-.iz-home-vehicle__status { position: absolute; top: var(--iz-s-3); left: var(--iz-s-3); padding: var(--iz-s-1) var(--iz-s-3); border-radius: var(--iz-radius-pill); background: var(--iz-bg); color: var(--iz-text); font-size: var(--iz-fs-xs); font-weight: 600; }
-.iz-home-vehicle__title { margin-top: var(--iz-s-4); font-size: var(--iz-fs-h3); font-weight: 600; letter-spacing: -0.005em; transition: color var(--iz-dur) var(--iz-ease); }
-.iz-home-vehicle__link:hover .iz-home-vehicle__title { color: var(--iz-accent); }
-.iz-home-vehicle__specs { margin-top: var(--iz-s-1); font-size: var(--iz-fs-sm); color: var(--iz-muted); }
-.iz-home-vehicle__price { margin-top: var(--iz-s-2); font-family: var(--iz-font-title); font-weight: 600; }
 
 /* ---------- Página de serviço (x-iz.service-page, x-iz.check-list; classes iz-service-, iz-check-list) ---------- */
 .iz-service__hero { padding-block: clamp(var(--iz-s-8), 1.5rem + 3vw, var(--iz-s-16)) clamp(var(--iz-s-12), 2rem + 4vw, var(--iz-s-20)); }
@@ -830,6 +821,43 @@ main[tabindex="-1"]:focus { outline: none; }
 .iz-sell-form__plate .iz-input::placeholder { text-transform: none; }
 .iz-sell-form__spaced { margin-top: var(--iz-s-6); }
 .iz-import-form .iz-heading + .iz-import-form__success, .iz-import-form .iz-heading + .iz-import-form__alert, .iz-import-form .iz-heading + form { margin-top: var(--iz-s-8); }
+
+/* ---------- Viaturas: listagem e cartão (frontend.vehicles-list, partials/iz/vehicle-card; só classes iz-veh-) ---------- */
+.iz-veh { padding-top: clamp(var(--iz-s-8), 4vw, var(--iz-s-16)); }
+.iz-veh-filters { margin-bottom: clamp(var(--iz-s-8), 4vw, var(--iz-s-12)); padding-bottom: var(--iz-s-6); border-bottom: 1px solid var(--iz-line); }
+.iz-veh-filters__toggle { display: none; width: 100%; min-height: var(--iz-tap); align-items: center; justify-content: space-between; gap: var(--iz-s-3); padding: 0 var(--iz-s-4); border: 1px solid var(--iz-line-strong); border-radius: var(--iz-radius-sm); background: var(--iz-bg); color: var(--iz-text); font: inherit; font-weight: 600; cursor: pointer; }
+.iz-veh-filters__active { font-weight: 400; color: var(--iz-muted); }
+.iz-veh-filters__chevron { transition: transform var(--iz-dur) var(--iz-ease); }
+.iz-veh-filters__toggle[aria-expanded="true"] .iz-veh-filters__chevron { transform: rotate(180deg); }
+.iz-veh-filters__fields { display: grid; gap: var(--iz-s-5) var(--iz-s-6); }
+@media (min-width: 560px) { .iz-veh-filters__fields { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .iz-veh-filters__fields { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.iz-veh-filters__fields .iz-field + .iz-field { margin-top: 0; }
+.iz-veh-filters__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--iz-s-3); margin-top: var(--iz-s-5); }
+.iz-veh.is-enhanced .iz-veh-filters__submit { display: none; }
+@media (max-width: 767px) {
+  .iz-veh.is-enhanced .iz-veh-filters__toggle { display: flex; }
+  .iz-veh.is-enhanced .iz-veh-filters__panel:not(.is-open) { display: none; }
+  .iz-veh.is-enhanced .iz-veh-filters__panel { padding-top: var(--iz-s-5); }
+}
+.iz-veh-count { margin-bottom: var(--iz-s-6); font-size: var(--iz-fs-sm); color: var(--iz-muted); }
+.iz-veh-grid { display: grid; gap: var(--iz-s-10) var(--iz-s-8); grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); transition: opacity var(--iz-dur) var(--iz-ease); }
+.iz-veh-grid[aria-busy="true"] { opacity: 0.5; }
+.iz-veh-empty { display: grid; justify-items: start; gap: var(--iz-s-4); padding-block: var(--iz-s-8); color: var(--iz-muted); }
+.iz-veh-empty[hidden], .iz-veh [data-veh-clear][hidden] { display: none; }
+.iz-veh-empty__icon { color: var(--iz-line-strong); }
+.iz-veh-card { min-width: 0; }
+.iz-veh-card__link { display: block; color: var(--iz-text); text-decoration: none; }
+.iz-veh-card__media { position: relative; display: flex; align-items: center; justify-content: center; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--iz-radius); background: var(--iz-line); }
+.iz-veh-card__media img { width: 100%; height: 100%; object-fit: cover; transition: transform 400ms var(--iz-ease); }
+.iz-veh-card__link:hover img { transform: scale(1.02); }
+.iz-veh-card__placeholder { display: flex; color: var(--iz-line-strong); }
+.iz-veh-card__status { position: absolute; top: var(--iz-s-3); left: var(--iz-s-3); padding: var(--iz-s-1) var(--iz-s-3); border-radius: var(--iz-radius-pill); background: var(--iz-bg); color: var(--iz-text); font-size: var(--iz-fs-xs); font-weight: 600; }
+.iz-veh-card__status--vendido { background: var(--iz-dark); color: var(--iz-on-dark); }
+.iz-veh-card__title { margin-top: var(--iz-s-4); font-size: var(--iz-fs-h3); font-weight: 600; letter-spacing: -0.005em; transition: color var(--iz-dur) var(--iz-ease); }
+.iz-veh-card__link:hover .iz-veh-card__title { color: var(--iz-accent); }
+.iz-veh-card__specs { margin-top: var(--iz-s-1); font-size: var(--iz-fs-sm); color: var(--iz-muted); }
+.iz-veh-card__price { margin-top: var(--iz-s-2); font-family: var(--iz-font-title); font-weight: 600; }
 
 /* ---------- Movimento ---------- */
 .iz-js .iz-reveal {
