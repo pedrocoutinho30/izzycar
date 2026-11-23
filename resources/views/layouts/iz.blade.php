@@ -1,5 +1,5 @@
 <!doctype html>
-{{-- Layout novo do site público (design system iz). As páginas ainda não migradas usam frontend.partials.layout.
+{{-- Layout novo do site público (design system iz). O layout antigo (frontend.partials.layout) foi removido na Task 15.
      Secções: title, meta_description, robots (ou seo, com <x-iz.seo>), header (solid|overlay), content.
      chrome (full|bare): "bare" tira header, menu móvel, rodapé e WhatsApp flutuante, para páginas que nunca
      os tiveram (p. ex. /brevemente, mensagens da newsletter); aviso de cookies e analytics mantêm-se.

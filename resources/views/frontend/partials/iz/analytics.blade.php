@@ -1,5 +1,5 @@
-{{-- Consentimento e analytics (GA + Hotjar só depois de aceitar). Partilhado por layouts.iz e
-     frontend.partials.layout; tem de vir depois do aviso (#cookieModal, #acceptAll, #rejectAll). --}}
+{{-- Consentimento e analytics (GA + Hotjar só depois de aceitar). Incluído pelo
+     layouts.iz; tem de vir depois do aviso (#cookieModal, #acceptAll, #rejectAll). --}}
 <script>
     const cookieModal = document.getElementById("cookieModal");
     const acceptAllBtn = document.getElementById("acceptAll");

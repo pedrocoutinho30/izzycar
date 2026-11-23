@@ -1,4 +1,4 @@
-{{-- Partilhado por layouts.iz e frontend.partials.layout. --}}
+{{-- Incluído pelo layouts.iz. --}}
     {{-- Captura do parâmetro ?angariador=CODIGO — guarda em cookie 30 dias,
          o primeiro valor capturado tem sempre prioridade (não é substituído). --}}
     <script>

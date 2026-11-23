@@ -39,18 +39,15 @@ class PedidoCotacaoTipoCompradorTest extends TestCase
         ];
     }
 
-    public function test_both_public_forms_ask_particular_or_empresa_in_the_purchase_preferences(): void
+    public function test_the_public_form_asks_particular_or_empresa_in_the_purchase_preferences(): void
     {
+        // O modal antigo (frontend.forms.proposal) foi removido com o legado; o formulário em etapas é o único.
         $this->get(route('frontend.form-import'))
             ->assertOk()
             ->assertSee('Particular ou Empresa')
             ->assertSee('name="buyer_type"', false)
             ->assertSee('value="particular"', false)
             ->assertSee('value="empresa"', false);
-
-        $modal = view('frontend.forms.proposal', ['brands' => collect()])->render();
-        $this->assertStringContainsString('name="buyer_type"', $modal);
-        $this->assertStringContainsString('Particular ou Empresa', $modal);
     }
 
     public function test_the_request_stores_the_buyer_type_and_sets_the_type_of_a_new_client(): void

@@ -181,16 +181,10 @@ class IzComponentsTest extends TestCase
         $this->assertStringContainsString('Pedido', $html);
     }
 
-    public function test_styleguide_view_renders_every_component(): void
+    public function test_dev_styleguide_was_removed(): void
     {
-        $html = view('dev.iz-styleguide')->render();
-
-        $this->assertStringContainsString('css/izzy.css', $html);
-        $this->assertStringContainsString('js/izzy.js', $html);
-    }
-
-    public function test_styleguide_route_is_not_registered_outside_local(): void
-    {
+        // A folha de estilos /_iz (só local) foi retirada na limpeza final do redesign (Task 15).
         $this->assertFalse(Route::has('frontend.iz-styleguide'));
+        $this->assertFileDoesNotExist(resource_path('views/dev/iz-styleguide.blade.php'));
     }
 }

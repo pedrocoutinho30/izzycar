@@ -1,4 +1,4 @@
-{{-- Partilhado por layouts.iz e frontend.partials.layout. Usa $iz_phone, $iz_email, $iz_address, $iz_fb, $iz_ig do layout. --}}
+{{-- Incluído pelo layouts.iz. Usa $iz_phone, $iz_email, $iz_address, $iz_fb, $iz_ig do layout. --}}
     <!-- Schema.org — AutoDealer -->
     <script type="application/ld+json">
     {
