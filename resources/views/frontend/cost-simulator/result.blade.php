@@ -1,7 +1,7 @@
 @extends('layouts.iz')
 
 {{-- Resultado da simulação de custos (spec §7). CostSimulatorController@result (inalterado): os valores vêm do
-     que ficou guardado em cost_simulators, por token. Página pessoal (nome do cliente): noindex.
+     que ficou guardado em cost_simulators, por token. Sem noindex, como a página anterior (ver pedro-review.md, T11).
      Valores com 2 casas decimais e separadores PT (iz_number), como a tabela de detalhe do ISV, para que
      as parcelas e o total sejam lidos com os mesmos cêntimos. --}}
 @php
@@ -13,7 +13,7 @@
 @endphp
 
 @section('seo')
-<x-iz.seo :title="__('simulator.seo.result_title')" :description="__('simulator.seo.result_description')" :canonical="$pageUrl" :noindex="true" />
+<x-iz.seo :title="__('simulator.seo.result_title')" :description="__('simulator.seo.result_description')" :canonical="$pageUrl" />
 @endsection
 
 @section('content')

@@ -978,7 +978,7 @@ main[tabindex="-1"]:focus { outline: none; }
 .iz-sim__isv table { width: 100%; min-width: 480px; border-collapse: collapse; }
 .iz-sim__isv th, .iz-sim__isv td { padding: var(--iz-s-3) var(--iz-s-4); border-bottom: 1px solid var(--iz-line); text-align: left; vertical-align: top; }
 .iz-sim__isv th { background: var(--iz-bg-soft); font-weight: 700; }
-.iz-sim__isv td:last-child, .iz-sim__isv th:last-child { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.iz-sim__isv td:last-child, .iz-sim__isv tr:not(:first-child) th:last-child { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 /* ---------- Movimento ---------- */
 .iz-js .iz-reveal {

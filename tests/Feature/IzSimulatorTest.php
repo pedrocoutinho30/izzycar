@@ -238,12 +238,15 @@ class IzSimulatorTest extends TestCase
         $this->assertStringNotContainsString('sr-hero', $result);
     }
 
-    public function test_form_page_is_indexable_and_result_page_is_noindex(): void
+    public function test_neither_page_emits_a_robots_meta_like_the_previous_pages(): void
     {
         $sim = $this->storedResult();
 
-        $this->assertStringNotContainsString('noindex', $this->get(route('frontend.cost-simulator'))->getContent());
-        $this->assertStringContainsString('noindex', $this->get(route('frontend.cost-simulator.result', $sim->token))->getContent());
+        foreach ([route('frontend.cost-simulator'), route('frontend.cost-simulator.result', $sim->token)] as $url) {
+            $html = $this->get($url)->getContent();
+            $this->assertStringNotContainsString('noindex', $html);
+            $this->assertStringNotContainsString('name="robots"', $html);
+        }
     }
 
     public function test_server_errors_are_shown_next_to_each_field_with_aria_describedby(): void
