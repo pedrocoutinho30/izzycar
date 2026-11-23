@@ -154,7 +154,7 @@
     if (select) select.addEventListener('change', function () { if (initial && !select.value) reload(); else fn(); });
   }
   onChange(sel.brand, function () { models().then(years).then(fuels).then(update); });
-  if (sel.model) sel.model.addEventListener('change', function () { years().then(fuels).then(update); });
+  onChange(sel.model, function () { years().then(fuels).then(update); });
   onChange(sel.year, function () { fuels().then(update); });
   onChange(sel.fuel, update);
   form.addEventListener('submit', function (e) { e.preventDefault(); update(); });

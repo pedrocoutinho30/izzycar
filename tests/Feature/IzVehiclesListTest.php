@@ -291,4 +291,15 @@ class IzVehiclesListTest extends TestCase
         }
         $this->assertStringNotContainsString('vehicles-list-', file_get_contents(resource_path('views/frontend/vehicles-list.blade.php')));
     }
+
+    /** Página aberta já filtrada: o select de modelo também tem de recarregar ao voltar a "Todas". */
+    public function test_vehicles_js_wraps_the_model_select_like_the_other_filters(): void
+    {
+        $js = file_get_contents(public_path('js/izzy-vehicles.js'));
+
+        foreach (['brand', 'model', 'year', 'fuel'] as $name) {
+            $this->assertStringContainsString("onChange(sel.$name,", $js, "sel.$name sem onChange");
+        }
+        $this->assertStringNotContainsString("sel.model.addEventListener('change'", $js);
+    }
 }
