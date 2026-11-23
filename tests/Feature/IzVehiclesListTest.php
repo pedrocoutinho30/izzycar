@@ -191,6 +191,36 @@ class IzVehiclesListTest extends TestCase
         $this->assertStringContainsString(e(trans_choice('vehicles.count', 1)), $main);
     }
 
+    public function test_filtered_page_marks_the_form_and_keeps_a_path_to_the_full_list(): void
+    {
+        $this->vehicle(['brand' => 'BMW', 'model' => 'X1']);
+        $this->vehicle(['brand' => 'Audi', 'model' => 'A4']);
+
+        $filtered = $this->main($this->listing(['brand' => 'BMW']));
+
+        // O JS recarrega a página ao voltar a "todos" quando a página já vem filtrada (listas incompletas).
+        $this->assertMatchesRegularExpression('#<form[^>]*method="get"[^>]*data-veh-form data-initial-filtered="1"#', $filtered);
+        $this->assertStringContainsString('<option value="">'.e(__('vehicles.filters.all_brands')).'</option>', $filtered);
+        $this->assertMatchesRegularExpression('#<a href="'.preg_quote(route('vehicles.list'), '#').'"[^>]*data-veh-clear>#', $filtered);
+        $this->assertStringNotContainsString('<option value="Audi">', $filtered);
+
+        // O link de limpar leva à lista sem filtros, que volta a ter todas as marcas e não tem o marcador.
+        $full = $this->main($this->listing());
+        $this->assertStringContainsString('<option value="Audi">Audi</option>', $full);
+        $this->assertStringContainsString('<option value="BMW">BMW</option>', $full);
+        $this->assertStringNotContainsString('data-initial-filtered', $full);
+    }
+
+    public function test_zero_price_is_not_shown(): void
+    {
+        $this->vehicle(['brand' => 'Fiat', 'model' => 'Panda', 'asking_price' => 0]);
+
+        $main = $this->main($this->listing());
+
+        $this->assertStringContainsString('Fiat Panda', $main);
+        $this->assertStringNotContainsString('iz-veh-card__price', $main);
+    }
+
     public function test_empty_result_state(): void
     {
         $this->vehicle(['brand' => 'BMW']);

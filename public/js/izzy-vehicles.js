@@ -141,13 +141,26 @@
     return getJson('/combustiveis-por-marca-modelo-ano?' + q).then(function (list) { if (list) fill(sel.fuel, list, t.allFuels, sel.fuel.value); });
   }
 
-  if (sel.brand) sel.brand.addEventListener('change', function () { models().then(years).then(fuels).then(update); });
+  // Página aberta já filtrada: as opções do servidor são só as do filtro. Voltar a "todos" (ou limpar)
+  // recarrega a página para o servidor devolver as listas completas; sem filtros iniciais, tudo no lugar.
+  var initial = form.hasAttribute('data-initial-filtered');
+  function reload() {
+    var p = params();
+    if (!sel.brand || !sel.brand.value) p.delete('model');
+    var qs = p.toString();
+    location.assign(location.pathname + (qs ? '?' + qs : '')); // mesmo host (o action usa APP_URL)
+  }
+  function onChange(select, fn) {
+    if (select) select.addEventListener('change', function () { if (initial && !select.value) reload(); else fn(); });
+  }
+  onChange(sel.brand, function () { models().then(years).then(fuels).then(update); });
   if (sel.model) sel.model.addEventListener('change', function () { years().then(fuels).then(update); });
-  if (sel.year) sel.year.addEventListener('change', function () { fuels().then(update); });
-  if (sel.fuel) sel.fuel.addEventListener('change', update);
+  onChange(sel.year, function () { fuels().then(update); });
+  onChange(sel.fuel, update);
   form.addEventListener('submit', function (e) { e.preventDefault(); update(); });
   clears.forEach(function (c) {
     c.addEventListener('click', function (e) {
+      if (initial) return; // segue o link: lista completa vinda do servidor
       e.preventDefault();
       names.forEach(function (n) { if (sel[n]) sel[n].value = ''; });
       models().then(years).then(fuels).then(update);

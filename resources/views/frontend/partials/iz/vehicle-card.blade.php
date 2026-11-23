@@ -33,7 +33,7 @@
         @if($specs)
         <p class="iz-veh-card__specs">{{ implode(' · ', $specs) }}</p>
         @endif
-        @if(! $status && $vehicle->asking_price)
+        @if(! $status && (float) $vehicle->asking_price > 0)
         <p class="iz-veh-card__price">{{ iz_money((float) $vehicle->asking_price) }}</p>
         @endif
     </a>

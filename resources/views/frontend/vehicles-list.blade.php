@@ -99,7 +99,7 @@
             <x-iz.icon name="chevron-down" size="20" class="iz-veh-filters__chevron" />
         </button>
 
-        <form id="iz-veh-filters" class="iz-veh-filters__panel" method="get" action="{{ $listUrl }}" data-veh-form>
+        <form id="iz-veh-filters" class="iz-veh-filters__panel" method="get" action="{{ $listUrl }}" data-veh-form{!! $activeFilters ? ' data-initial-filtered="1"' : '' !!}>
             <h2 class="iz-visually-hidden">{{ __('vehicles.filters.title') }}</h2>
             <div class="iz-veh-filters__fields">
                 <div class="iz-field">
