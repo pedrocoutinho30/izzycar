@@ -10,6 +10,7 @@ use App\Http\Controllers\Frontend\ImportController;
 use App\Http\Controllers\Frontend\SellingController;
 use App\Http\Controllers\Frontend\VehiclesController;
 use App\Http\Controllers\Frontend\NewsController;
+use App\Http\Controllers\Frontend\SitemapController;
 use App\Http\Controllers\Frontend\CostSimulatorController;
 use App\Http\Controllers\Frontend\TradeInController;
 use App\Http\Controllers\Frontend\ConsignmentController;
@@ -38,6 +39,9 @@ Route::get('/simulador-custos/resultado/{token}', [CostSimulatorController::clas
 
 Route::get('/legalizacao/estado/{token}', [LegalizationStatusController::class, 'show'])->name('frontend.legalization.status');
 Route::get('/legalizacao/estado/{token}/fatura', [LegalizationStatusController::class, 'downloadInvoice'])->name('frontend.legalization.status.invoice');
+
+// Sitemap dinâmico (fora de blockInProd)
+Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('frontend.sitemap');
 
 // API pública
 Route::get('/extras', [ExtrasController::class, 'index'])->name('api.extras');
