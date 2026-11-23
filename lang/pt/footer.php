@@ -29,5 +29,14 @@ return [
     'social_label' => 'Redes sociais',
     'facebook' => 'Facebook',
     'instagram' => 'Instagram',
+    // Newsletter (mesmo endpoint e textos do rodapé antigo; a confirmação é feita por email).
+    'newsletter' => [
+        'title' => 'Newsletter',
+        'text' => 'Receba ofertas e novidades do mercado automóvel europeu.',
+        'label' => 'O seu email',
+        'submit' => 'Subscrever',
+        'success' => 'Subscrito! Obrigado.',
+        'error' => 'Erro. Tente novamente.',
+    ],
     'rights' => 'Todos os direitos reservados.',
 ];

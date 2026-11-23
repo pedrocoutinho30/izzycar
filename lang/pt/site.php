@@ -9,6 +9,7 @@ return [
         'menu_open' => 'Abrir menu',
         'menu_close' => 'Fechar menu',
     ],
+    'logo_alt' => 'Izzycar',
     'whatsapp' => [
         'label' => 'Falar connosco pelo WhatsApp',
         'message' => 'Olá, gostaria de obter mais informações.',

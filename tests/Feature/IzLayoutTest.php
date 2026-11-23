@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Setting;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Route;
 use Tests\RefreshesDatabaseWithoutMysqlOnlyMigrations;
 use Tests\TestCase;
@@ -229,5 +230,81 @@ class IzLayoutTest extends TestCase
         foreach (['nav.label', 'nav.menu', 'nav.cta.label', 'footer.services', 'footer.company', 'footer.contact', 'footer.cookies', 'site.cookies.text', 'site.cookies.accept', 'site.cookies.reject'] as $key) {
             $this->assertNotSame($key, __($key), "Falta a chave {$key}");
         }
+    }
+
+    public function test_theme_color_is_the_brand_bronze(): void
+    {
+        $this->assertStringContainsString('<meta name="theme-color" content="#92642D">', $this->page());
+    }
+
+    public function test_header_menu_and_footer_show_the_logo_from_settings(): void
+    {
+        $html = $this->page();
+
+        preg_match('#<header\b.*?</header>#s', $html, $h);
+        preg_match('#<div id="iz-menu".*?</nav>#s', $html, $m);
+        preg_match('#<footer\b.*?</footer>#s', $html, $f);
+        foreach (['header' => $h[0] ?? '', 'menu' => $m[0] ?? '', 'footer' => $f[0] ?? ''] as $where => $part) {
+            $this->assertMatchesRegularExpression(
+                '#<img src="[^"]*storage/settings/logo\.png" alt="Izzycar" width="\d+" height="\d+"#',
+                $part,
+                "Falta o logótipo no {$where}"
+            );
+        }
+        $this->assertSame('Izzycar', __('site.logo_alt'));
+        $this->assertStringNotContainsString('filter:', file_get_contents(public_path('css/izzy.css')));
+    }
+
+    public function test_logo_falls_back_to_a_local_file_without_the_setting(): void
+    {
+        Setting::where('label', 'logo')->delete();
+        Cache::flush();
+
+        $html = $this->page();
+
+        $this->assertMatchesRegularExpression('#<img src="[^"]*img/logo-transparente\.png" alt="Izzycar"#', $html);
+        $this->assertStringNotContainsString('src="'.asset('storage/').'"', $html);
+        $this->assertFileExists(public_path('img/logo-transparente.png'));
+    }
+
+    public function test_footer_has_the_newsletter_form_posting_to_the_legacy_endpoint(): void
+    {
+        $html = $this->page();
+        preg_match('#<footer\b.*?</footer>#s', $html, $m);
+        $footer = $m[0] ?? '';
+
+        preg_match('#<form\b[^>]*id="izNewsletterForm".*?</form>#s', $footer, $f);
+        $form = $f[0] ?? '';
+        $this->assertNotSame('', $form, 'Falta o formulário da newsletter no rodapé.');
+        $this->assertStringContainsString('action="'.route('newsletter.subscribe').'"', $form);
+        $this->assertStringContainsString('method="post"', $form);
+        $this->assertMatchesRegularExpression('#<input type="hidden" name="_token"#', $form);
+        $this->assertMatchesRegularExpression('#<label for="iz-newsletter-email"[^>]*>#', $form);
+        $this->assertMatchesRegularExpression('#<input [^>]*type="email"[^>]*name="email"[^>]*id="iz-newsletter-email"[^>]*required#', $form);
+        $this->assertStringContainsString('name="company_website"', $form);
+        $this->assertStringContainsString('name="_form_started"', $form);
+        $this->assertMatchesRegularExpression('#id="izNewsletterStatus"[^>]*role="status"[^>]*aria-live="polite"#', $footer);
+
+        // O script envia por fetch (JSON + CSRF), como o rodapé antigo
+        $this->assertStringContainsString("'X-CSRF-TOKEN': formData.get('_token')", $html);
+        $this->assertStringContainsString("'Accept': 'application/json'", $html);
+        $this->assertStringContainsString(__('footer.newsletter.success'), $html);
+
+        foreach (['newsletter.title', 'newsletter.text', 'newsletter.label', 'newsletter.submit', 'newsletter.success', 'newsletter.error'] as $key) {
+            $this->assertNotSame('footer.'.$key, __('footer.'.$key));
+        }
+    }
+
+    public function test_newsletter_form_fields_are_accepted_by_the_endpoint(): void
+    {
+        Mail::fake();
+
+        $this->postJson(route('newsletter.subscribe'), [
+            'email' => 'nova@example.com',
+            'company_website' => '',
+            '_form_started' => time() - 10,
+        ])->assertOk()->assertJson(['success' => true]);
+
+        $this->assertDatabaseHas('clients', ['email' => 'nova@example.com', 'lead_source' => 'newsletter_footer']);
     }
 }

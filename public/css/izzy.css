@@ -456,7 +456,7 @@ a:hover { color: var(--iz-text); }
 .iz-steps__nav [data-steps-next], .iz-steps__submit { margin-left: auto; }
 
 /* ---------- Header e menu móvel (contrato com o izzy.js) ---------- */
-html { scroll-padding-top: 88px; }
+html { scroll-padding-top: 96px; }
 .iz-header {
   position: sticky;
   top: 0;
@@ -474,7 +474,7 @@ html { scroll-padding-top: 88px; }
 .iz-js .iz-header[data-header="overlay"]:not(.is-solid) .iz-header__cta:hover { background: var(--iz-accent); color: #fff; }
 .iz-js .iz-header[data-header="overlay"]:not(.is-solid) :focus-visible { outline-color: var(--iz-accent-light); }
 
-.iz-header__bar { display: flex; align-items: center; justify-content: space-between; gap: var(--iz-s-6); min-height: 72px; }
+.iz-header__bar { display: flex; align-items: center; justify-content: space-between; gap: var(--iz-s-6); min-height: 80px; }
 .iz-brand {
   display: inline-flex;
   align-items: center;
@@ -531,7 +531,7 @@ html { scroll-padding-top: 88px; }
 /* Com JS, quem manda é .is-open: #iz-menu na URL já não deixa o menu preso */
 .iz-js .iz-menu:target:not(.is-open) { display: none; }
 .iz-lock, .iz-lock body { overflow: hidden; }
-.iz-menu__bar { display: flex; align-items: center; justify-content: space-between; min-height: 72px; }
+.iz-menu__bar { display: flex; align-items: center; justify-content: space-between; min-height: 80px; }
 .iz-menu__nav { margin-top: var(--iz-s-6); }
 .iz-menu__list li + li { border-top: 1px solid var(--iz-line); }
 .iz-menu__link {
@@ -621,6 +621,35 @@ main[tabindex="-1"]:focus { outline: none; }
 .iz-footer__list a, .iz-footer__social a { display: inline-flex; align-items: center; min-height: var(--iz-tap); overflow-wrap: anywhere; }
 .iz-footer__address { padding-block: var(--iz-s-2); }
 .iz-footer__bottom { margin-top: var(--iz-s-12); padding-top: var(--iz-s-6); border-top: 1px solid rgba(255, 255, 255, 0.14); font-size: var(--iz-fs-xs); }
+
+/* Newsletter no rodapé (escuro) */
+.iz-newsletter { margin-top: var(--iz-s-8); max-width: 26rem; }
+.iz-newsletter__text { margin-bottom: var(--iz-s-3); }
+.iz-newsletter__row { display: flex; flex-wrap: wrap; gap: var(--iz-s-2); }
+.iz-newsletter__input {
+  flex: 1 1 12rem;
+  min-width: 0;
+  min-height: var(--iz-tap);
+  padding: 0 var(--iz-s-4);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: var(--iz-radius);
+  background: transparent;
+  color: var(--iz-on-dark);
+  font: inherit;
+}
+.iz-newsletter__input::placeholder { color: var(--iz-on-dark-muted); }
+.iz-newsletter__input:focus-visible { outline: 2px solid var(--iz-accent-light); outline-offset: 0; border-color: var(--iz-accent-light); }
+.iz-footer .iz-newsletter__btn { min-height: var(--iz-tap); background: var(--iz-accent); color: #fff; }
+.iz-footer .iz-newsletter__btn:hover { background: #fff; color: var(--iz-dark); }
+.iz-newsletter__status:empty { display: none; }
+.iz-newsletter__status { margin-top: var(--iz-s-2); font-size: var(--iz-fs-xs); }
+.iz-newsletter__status.is-success { color: #4ade80; }
+.iz-newsletter__status.is-error { color: #f87171; }
+
+/* Logótipo (ficheiro original, sem filtros nem recoloração) */
+.iz-logo { display: block; }
+.iz-logo img { width: auto; height: 72px; }
+.iz-footer .iz-logo img { height: 96px; }
 
 /* ---------- Aviso de cookies (ids usados por frontend.partials.iz.analytics) ---------- */
 .iz-cookie {

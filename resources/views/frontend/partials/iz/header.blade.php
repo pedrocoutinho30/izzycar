@@ -5,7 +5,7 @@
 @endphp
 <header class="iz-header" id="iz-header" data-header="{{ $mode ?? 'solid' }}">
     <div class="iz-container iz-header__bar">
-        <a class="iz-brand" href="{{ localized_route('frontend.home') }}" aria-label="{{ __('nav.home') }}">{{ __('seo.site_name') }}</a>
+        <a class="iz-brand" href="{{ localized_route('frontend.home') }}" aria-label="{{ __('nav.home') }}">@include('frontend.partials.iz.logo', ['loading' => 'eager', 'priority' => true])</a>
 
         <nav class="iz-nav" aria-label="{{ __('nav.label') }}">
             <ul class="iz-nav__list">

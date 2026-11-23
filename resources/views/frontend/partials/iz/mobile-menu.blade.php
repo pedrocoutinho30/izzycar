@@ -8,7 +8,7 @@
 @endphp
 <div id="iz-menu" class="iz-menu" role="dialog" aria-modal="true" aria-label="{{ __('nav.menu') }}">
     <div class="iz-menu__bar">
-        <span class="iz-brand" aria-hidden="true">{{ __('seo.site_name') }}</span>
+        <span class="iz-brand" aria-hidden="true">@include('frontend.partials.iz.logo')</span>
         <a href="#" class="iz-icon-btn" data-menu-close aria-label="{{ __('site.a11y.menu_close') }}"><x-iz.icon name="close" /></a>
     </div>
 
