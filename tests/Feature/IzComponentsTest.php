@@ -123,6 +123,38 @@ class IzComponentsTest extends TestCase
         $this->assertStringContainsString('Enviar', $html);
     }
 
+    public function test_form_steps_server_error_on_later_step_is_marked_for_js_to_open(): void
+    {
+        // Erro de validação do servidor no passo 2: o markup marca o campo com aria-invalid
+        // dentro do painel 2, nenhum painel vem escondido, e o izzy.js abre o painel que o contém.
+        $html = Blade::render(
+            '<x-iz.form-steps :steps="[\'Um\', \'Dois\']">'
+            .'<fieldset class="iz-steps__panel" data-step="1"><x-iz.field name="name" label="Nome" /></fieldset>'
+            .'<fieldset class="iz-steps__panel" data-step="2"><x-iz.field name="email" label="Email" error="Inválido" /></fieldset>'
+            .'</x-iz.form-steps>'
+        );
+
+        $panel2 = substr($html, strpos($html, 'data-step="2"'));
+        $this->assertStringContainsString('aria-invalid="true"', $panel2);
+        $this->assertStringNotContainsString('aria-invalid', substr($html, 0, strpos($html, 'data-step="2"')));
+        $this->assertDoesNotMatchRegularExpression('/data-step="\d"[^>]*hidden/', $html);
+
+        $js = file_get_contents(public_path('js/izzy.js'));
+        $this->assertStringContainsString('[aria-invalid="true"]', substr($js, strpos($js, 'findIndex')));
+        $this->assertStringContainsString('[data-has-error]', $js);
+        $this->assertLessThanOrEqual(3584, strlen($js), 'izzy.js acima de 3.5 KB');
+    }
+
+    public function test_open_sans_and_montserrat_are_served_locally(): void
+    {
+        $css = file_get_contents(public_path('css/izzy.css'));
+
+        foreach (['open-sans/open-sans-latin-400-normal', 'open-sans/open-sans-latin-600-normal', 'montserrat/montserrat-latin-600-normal', 'montserrat/montserrat-latin-700-normal'] as $font) {
+            $this->assertStringContainsString("../fonts/{$font}.woff2", $css);
+            $this->assertSame('wOF2', substr((string) file_get_contents(public_path("fonts/{$font}.woff2")), 0, 4), $font);
+        }
+    }
+
     public function test_breadcrumb_marks_last_item_as_current_page(): void
     {
         $html = Blade::render('<x-iz.breadcrumb :items="[[\'label\' => \'Início\', \'url\' => \'/\'], [\'label\' => \'Importação\']]" />');

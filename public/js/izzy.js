@@ -19,10 +19,10 @@ A('[data-menu-toggle]').forEach(function(b){var m=d.getElementById(b.getAttribut
 b.addEventListener('click',function(e){e.preventDefault();var o=!m.classList.contains('is-open');if(o)op=b;menu(m,o)});
 m.addEventListener('click',function(e){var a=e.target.closest('a,[data-menu-close]');if(a&&!a.hasAttribute('data-menu-toggle')){if(a.hasAttribute('data-menu-close'))e.preventDefault();menu(m,false)}});
 d.addEventListener('keydown',function(e){if(e.key=='Escape'&&m.classList.contains('is-open'))menu(m,false)})});
-// Etapas: esconde só após carregar; abre a 1.ª com erro
+// Etapas: esconde só após carregar; abre a 1.ª com erro (data-has-error ou aria-invalid)
 A('[data-steps]').forEach(function(s){var P=A('[data-step]',s),n=P.length;if(n<2)return;
 var q=function(a){return s.querySelector('[data-steps-'+a+']')},pv=q('prev'),nx=q('next'),sb=q('submit'),lv=q('live'),M=A('[data-steps-mark]',s),
-i=Math.max(0,P.findIndex(function(p){return p.hasAttribute('data-has-error')}));
+i=Math.max(0,P.findIndex(function(p){return p.matches('[data-has-error]')||p.querySelector('[aria-invalid="true"]')}));
 function go(k,f){i=k;P.forEach(function(p,j){p.hidden=j!=i});
 M.forEach(function(m,j){m.classList.toggle('is-done',j<i);j==i?m.setAttribute('aria-current','step'):m.removeAttribute('aria-current')});
 pv.hidden=!i;nx.hidden=i==n-1;if(sb)sb.hidden=i!=n-1;
