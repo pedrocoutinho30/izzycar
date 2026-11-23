@@ -52,7 +52,10 @@ if (! function_exists('iz_number')) {
 if (! function_exists('iz_date')) {
     function iz_date($date, string $format = 'd MMM y'): string
     {
-        $ts = $date instanceof DateTimeInterface ? $date->getTimestamp() : strtotime((string) $date);
+        $ts = $date instanceof DateTimeInterface ? $date->getTimestamp() : strtotime(trim((string) $date));
+        if ($ts === false) { // nulo, vazio ou texto que não é data: nada de 1 jan 1970
+            return '';
+        }
         $f = new IntlDateFormatter(Locale::intl(), IntlDateFormatter::NONE, IntlDateFormatter::NONE, date_default_timezone_get(), IntlDateFormatter::GREGORIAN, $format);
 
         return (string) $f->format($ts);

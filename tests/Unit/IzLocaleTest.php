@@ -37,4 +37,13 @@ class IzLocaleTest extends TestCase
         $this->assertSame('pt', Locale::resolve($req));
         $this->assertFalse(Locale::isMultilingual());
     }
+
+    public function test_iz_date_devolve_vazio_para_valores_nulos_ou_invalidos(): void
+    {
+        $this->assertSame('', iz_date(null));
+        $this->assertSame('', iz_date(''));
+        $this->assertSame('', iz_date('   '));
+        $this->assertSame('', iz_date('not a date'));
+        $this->assertNotSame('', iz_date('2026-11-23'));
+    }
 }

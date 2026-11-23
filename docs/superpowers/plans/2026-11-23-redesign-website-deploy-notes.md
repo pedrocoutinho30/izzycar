@@ -18,6 +18,11 @@ pasta pública do domínio: os ficheiros de `public/` copiam-se à mão.
 
 ## 1. Ficheiros de `public/` a copiar à mão
 
+> **ATENÇÃO — copiar `public/` a partir da versão COMMITADA, não da árvore de trabalho** (por exemplo
+> `git show HEAD:public/css/izzy.css > destino/css/izzy.css`), porque a árvore pode ter edições por commitar do dono.
+> Verificar com `git status --short -- public`. Em 2026-11-23 mostra `M public/css/izzy.css` e
+> `M public/js/izzy-carousel.js`, ou seja, estes dois ficheiros diferem do HEAD e não devem ser copiados tal como estão.
+
 Lista exata de `git diff main..HEAD --name-status -- public` (A = novo, M = alterado):
 
 | Estado | Ficheiro |
