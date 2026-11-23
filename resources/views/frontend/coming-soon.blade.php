@@ -5,8 +5,8 @@
      aviso de cookies do layout); telefone e email vêm das definições (antes: +351 914 250 947 e
      "izzycarpt@gmail", sem domínio). Título e descrição iguais aos de antes. --}}
 @section('chrome', 'bare')
-@section('title', 'IzzyCar - Compre o seu carro com facilidade e segurança')
-@section('meta_description', 'IzzyCar - Compre o seu carro com facilidade e segurança. Rápido, prático e seguro, sem complicações.')
+@section('title', __('pages.coming_soon.title'))
+@section('meta_description', __('pages.coming_soon.description'))
 
 @php
     $s = App\Models\Setting::cached();
@@ -19,12 +19,12 @@
 <div class="iz-page-bare iz-page-soon">
     @include('frontend.partials.iz.bare-brand')
     <div class="iz-page-bare__card">
-        <h1 class="iz-h2">Brevemente disponível</h1>
-        <p class="iz-page-bare__text">Estamos a trabalhar para melhorar a sua experiência</p>
-        <p class="iz-page-bare__text">Em breve teremos novidades</p>
+        <h1 class="iz-h2">{{ __('pages.coming_soon.heading') }}</h1>
+        <p class="iz-page-bare__text">{{ __('pages.coming_soon.text') }}</p>
+        <p class="iz-page-bare__text">{{ __('pages.coming_soon.soon') }}</p>
 
         @if($csTel || $csEmail)
-        <h2 class="iz-eyebrow iz-page-soon__title">CONTACTOS</h2>
+        <h2 class="iz-eyebrow iz-page-soon__title">{{ __('pages.coming_soon.contacts') }}</h2>
         <ul class="iz-page-soon__list">
             @if($csTel)<li><a href="tel:{{ $csTel }}"><x-iz.icon name="phone" size="20" />{{ $csPhone }}</a></li>@endif
             @if($csEmail)<li><a href="mailto:{{ $csEmail }}"><x-iz.icon name="mail" size="20" />{{ $csEmail }}</a></li>@endif
@@ -36,7 +36,7 @@
             <li><a href="https://www.facebook.com/profile.php?id=61572831810539" target="_blank" rel="noopener noreferrer">{{ __('pages.coming_soon.facebook') }}</a></li>
         </ul>
 
-        <p class="iz-page-bare__note">© {{ date('Y') }} IzzyCar. Todos os direitos reservados.</p>
+        <p class="iz-page-bare__note">© {{ date('Y') }} IzzyCar. {{ __('footer.rights') }}</p>
     </div>
 </div>
 @endsection

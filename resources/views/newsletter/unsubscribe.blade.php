@@ -3,7 +3,7 @@
 {{-- Pedido de cancelamento da newsletter recebido (NewsletterController@unsubscribe). Página isolada como antes
      (chrome "bare"); volta ao site ao fim de 4 segundos (meta refresh e script, como antes). --}}
 @section('chrome', 'bare')
-@section('title', 'Pedido recebido')
+@section('title', __('pages.newsletter.unsubscribe_title'))
 
 @push('head')
 <meta http-equiv="refresh" content="4;url={{ url('/') }}">
@@ -13,13 +13,9 @@
 <div class="iz-page-bare">
     @include('frontend.partials.iz.bare-brand')
     <div class="iz-page-bare__card">
-        <h1 class="iz-h3">Pedido recebido</h1>
-        <p class="iz-page-bare__text">
-            Pedido recebido. Vamos tratar do cancelamento.
-        </p>
-        <p class="iz-page-bare__note">
-            Vai ser redirecionado para o site em 4 segundos.
-        </p>
+        <h1 class="iz-h3">{{ __('pages.newsletter.unsubscribe_title') }}</h1>
+        <p class="iz-page-bare__text">{{ __('pages.newsletter.unsubscribe_text') }}</p>
+        <p class="iz-page-bare__note">{{ __('pages.newsletter.unsubscribe_redirect') }}</p>
     </div>
 </div>
 @endsection

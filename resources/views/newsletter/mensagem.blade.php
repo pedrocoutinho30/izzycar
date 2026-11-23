@@ -12,7 +12,7 @@
     <div class="iz-page-bare__card">
         <h1 class="iz-h3">{{ $titulo }}</h1>
         <p class="iz-page-bare__text">{{ $mensagem }}</p>
-        <p class="iz-page-bare__back"><a href="{{ url('/') }}">Voltar ao site</a></p>
+        <p class="iz-page-bare__back"><a href="{{ url('/') }}">{{ __('pages.newsletter.back') }}</a></p>
     </div>
 </div>
 @endsection

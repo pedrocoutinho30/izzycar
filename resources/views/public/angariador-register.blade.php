@@ -2,16 +2,16 @@
 
 {{-- Candidatura a angariador (AngariadorRegistrationController@create/store, inalterado). Mesmo formulário da
      página antiga: POST multipart para public.angariador.register.store, @csrf, honeypot, os mesmos nomes de
-     campos, required e accept. A página antiga era isolada (sem header/rodapé do site); passa a ter o layout
+     campos, required e accept. Texto igual ao da página antiga (em lang/pt/pages.php, register.*). A página antiga era isolada (sem header/rodapé do site); passa a ter o layout
      do site, porque faz parte do percurso público /seja-angariador → candidatura. --}}
-@section('title', 'Candidatura a Angariador - Izzycar')
+@section('title', __('pages.register.title'))
 
 @section('content')
 <x-iz.section tone="soft" class="iz-service__hero">
     <header class="iz-service__head">
-        <p class="iz-eyebrow">Programa de Angariadores</p>
-        <h1 class="iz-h1 iz-service__title">Candidatura a Angariador</h1>
-        <p class="iz-lead iz-service__lead">Junte-se ao programa de angariadores Izzycar</p>
+        <p class="iz-eyebrow">{{ __('pages.angariador.program') }}</p>
+        <h1 class="iz-h1 iz-service__title">{{ __('pages.register.heading') }}</h1>
+        <p class="iz-lead iz-service__lead">{{ __('pages.register.lead') }}</p>
     </header>
 </x-iz.section>
 
@@ -37,40 +37,40 @@
         <p class="iz-page-form__note">{{ __('forms.required_note') }}</p>
 
         <div class="iz-page-form__grid">
-            <x-iz.field name="name" label="Nome" required autofocus autocomplete="given-name" />
-            <x-iz.field name="last_name" label="Apelido" required autocomplete="family-name" />
-            <x-iz.field name="email" type="email" label="Email" required autocomplete="email" />
-            <x-iz.field name="phone" type="tel" label="Telemóvel" placeholder="9XX XXX XXX" required autocomplete="tel" />
+            <x-iz.field name="name" :label="__('pages.register.name')" required autofocus autocomplete="given-name" />
+            <x-iz.field name="last_name" :label="__('pages.register.last_name')" required autocomplete="family-name" />
+            <x-iz.field name="email" type="email" :label="__('pages.register.email')" required autocomplete="email" />
+            <x-iz.field name="phone" type="tel" :label="__('pages.register.phone')" placeholder="9XX XXX XXX" required autocomplete="tel" />
         </div>
 
-        <x-iz.field name="location" label="Localização" placeholder="ex: Porto" optional />
+        <x-iz.field name="location" :label="__('pages.register.location')" :placeholder="__('pages.register.location_placeholder')" optional />
 
         <div class="iz-page-form__grid">
-            <x-iz.field name="nif" label="NIF" optional />
-            <x-iz.field name="iban" label="IBAN" placeholder="PT50..." optional />
+            <x-iz.field name="nif" :label="__('pages.register.nif')" optional />
+            <x-iz.field name="iban" :label="__('pages.register.iban')" placeholder="PT50..." optional />
         </div>
 
         <fieldset class="iz-page-form__group">
-            <legend class="iz-field__label">Documento de identificação</legend>
+            <legend class="iz-field__label">{{ __('pages.register.document') }}</legend>
             <p class="iz-field__hint">
-                Cartão de cidadão, passaporte ou carta de condução. JPG, PNG ou PDF, até 5 MB cada.
-                Usamos o documento apenas para confirmar a sua identidade; fica guardado de forma privada e só a administração o consulta.
+                {{ __('pages.register.document_hint') }}
+                {{ __('pages.register.document_privacy') }}
             </p>
             <div class="iz-page-form__grid">
-                <x-iz.field name="documento_frente" type="file" label="Frente" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" required />
-                <x-iz.field name="documento_verso" type="file" label="Verso" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" required />
+                <x-iz.field name="documento_frente" type="file" :label="__('pages.register.front')" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" required />
+                <x-iz.field name="documento_verso" type="file" :label="__('pages.register.back')" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" required />
             </div>
         </fieldset>
 
-        <x-iz.field name="message" label="Mensagem" optional>
-            <x-iz.input type="textarea" rows="3" placeholder="Fale-nos um pouco sobre si e porque quer ser angariador Izzycar" />
+        <x-iz.field name="message" :label="__('pages.register.message')" optional>
+            <x-iz.input type="textarea" rows="3" :placeholder="__('pages.register.message_placeholder')" />
         </x-iz.field>
 
-        <x-iz.button type="submit" icon="arrow-right">Enviar Candidatura</x-iz.button>
+        <x-iz.button type="submit" icon="arrow-right">{{ __('pages.register.submit') }}</x-iz.button>
     </form>
 
     <p class="iz-page-form__foot">
-        Ainda não sabe como funciona? <a href="{{ route('public.angariador.landing') }}">Conheça o programa de angariadores</a>
+        {{ __('pages.register.how_it_works') }} <a href="{{ route('public.angariador.landing') }}">{{ __('pages.register.know_program') }}</a>
     </p>
 </x-iz.section>
 @endsection

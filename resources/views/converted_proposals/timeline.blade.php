@@ -1,9 +1,9 @@
 @extends('layouts.iz')
 
 {{-- Linha do tempo pública da cotação convertida (ConvertedProposalController@detailTimeline, por tracking_code;
-     inalterado). Mesmos dados e textos da página antiga; noindex, nofollow mantido. Contactos do estado
+     inalterado). Mesmos dados e textos da página antiga (em lang/pt/pages.php, timeline.*); noindex, nofollow mantido. Contactos do estado
      "cancelado" vêm das definições (a página antiga tinha um telefone e um email de exemplo). --}}
-@section('title', 'Izzycar - Linha do Tempo da Cotação')
+@section('title', __('pages.timeline.title'))
 @section('robots', 'noindex, nofollow')
 
 @php
@@ -36,16 +36,16 @@
 <div class="iz-page-timeline">
     <x-iz.section tone="soft" class="iz-status__hero">
         <header class="iz-status__head">
-            <p class="iz-eyebrow">Acompanhamento em Tempo Real</p>
-            <h1 class="iz-h1 iz-status__title">Estado da Sua Importação</h1>
-            <p class="iz-lead iz-status__sub">Acompanhe cada etapa do processo de importação do seu veículo</p>
+            <p class="iz-eyebrow">{{ __('pages.timeline.eyebrow') }}</p>
+            <h1 class="iz-h1 iz-status__title">{{ __('pages.timeline.heading') }}</h1>
+            <p class="iz-lead iz-status__sub">{{ __('pages.timeline.subtitle') }}</p>
         </header>
     </x-iz.section>
 
     <x-iz.section>
         <div class="iz-page-timeline__grid">
             <section class="iz-page-timeline__vehicle" aria-labelledby="iz-tl-vehicle">
-                <p class="iz-eyebrow">O SEU VEÍCULO</p>
+                <p class="iz-eyebrow">{{ __('pages.timeline.vehicle') }}</p>
                 <h2 class="iz-h2" id="iz-tl-vehicle">{{ $convertedProposal->brand }} {{ $convertedProposal->modelCar }}</h2>
                 @if($convertedProposal->version)<p class="iz-page-timeline__version">{{ $convertedProposal->version }}</p>@endif
 
@@ -56,20 +56,20 @@
                         alt="{{ $convertedProposal->brand }} {{ $convertedProposal->modelCar }}"
                         width="640" height="400" loading="lazy" decoding="async">
                 </figure>
-                <a href="{{ route('proposals.detail', ['proposal_code' => $convertedProposal->proposal?->proposal_code ?? '']) }}" target="_blank" class="iz-link-arrow iz-page-timeline__quote">Ver Cotação <x-iz.icon name="arrow-right" size="18" /></a>
+                <a href="{{ route('proposals.detail', ['proposal_code' => $convertedProposal->proposal?->proposal_code ?? '']) }}" target="_blank" class="iz-link-arrow iz-page-timeline__quote">{{ __('pages.timeline.view_quote') }} <x-iz.icon name="arrow-right" size="18" /></a>
                 @endif
 
                 <dl class="iz-page-timeline__facts">
                     <div>
-                        <dt>Ano / Quilómetros</dt>
+                        <dt>{{ __('pages.timeline.year_km') }}</dt>
                         <dd>{{ $convertedProposal->year }} | {{ number_format($convertedProposal->km, 0, ',', '.') }} km</dd>
                     </div>
                     <div>
-                        <dt>Cliente</dt>
+                        <dt>{{ __('pages.timeline.client') }}</dt>
                         <dd>{{ $convertedProposal->client?->name ?? $convertedProposal->proposal?->client?->name }}</dd>
                     </div>
                     <div>
-                        <dt>Data da Cotação</dt>
+                        <dt>{{ __('pages.timeline.quote_date') }}</dt>
                         <dd>{{ \Carbon\Carbon::parse($convertedProposal->proposal?->created_at ?? $convertedProposal->created_at)->isoFormat('DD-MM-YYYY') }}</dd>
                     </div>
                 </dl>
@@ -78,12 +78,12 @@
             <div class="iz-page-timeline__process">
                 @if($isCancelled)
                 <section class="iz-page-card iz-page-timeline__cancelled" aria-labelledby="iz-tl-cancelled">
-                    <h2 class="iz-h3" id="iz-tl-cancelled">Processo Cancelado</h2>
-                    <p class="iz-page-card__text">O processo de importação foi cancelado. Para mais informações ou esclarecimentos, por favor contacte a nossa equipa.</p>
+                    <h2 class="iz-h3" id="iz-tl-cancelled">{{ __('pages.timeline.cancelled_title') }}</h2>
+                    <p class="iz-page-card__text">{{ __('pages.timeline.cancelled_text') }}</p>
                     @if($tlTel || $tlEmail)
                     <div class="iz-actions iz-page-card__actions">
-                        @if($tlTel)<x-iz.button :href="'tel:' . $tlTel" variant="secondary">Ligar</x-iz.button>@endif
-                        @if($tlEmail)<x-iz.button :href="'mailto:' . $tlEmail" variant="secondary">Email</x-iz.button>@endif
+                        @if($tlTel)<x-iz.button :href="'tel:' . $tlTel" variant="secondary">{{ __('pages.timeline.call') }}</x-iz.button>@endif
+                        @if($tlEmail)<x-iz.button :href="'mailto:' . $tlEmail" variant="secondary">{{ __('pages.timeline.email') }}</x-iz.button>@endif
                     </div>
                     @endif
                 </section>
@@ -106,9 +106,9 @@
                                 <div class="iz-page-timeline__step-head">
                                     <span class="iz-status__step-title">{{ $status['status'] }}</span>
                                     @if($isActive)
-                                    <span class="iz-status__badge">Concluído</span>
+                                    <span class="iz-status__badge">{{ __('pages.timeline.done') }}</span>
                                     @else
-                                    <span class="iz-page-timeline__pending">Pendente</span>
+                                    <span class="iz-page-timeline__pending">{{ __('pages.timeline.pending') }}</span>
                                     @endif
                                 </div>
                                 @if ($statusEntry)
@@ -117,7 +117,7 @@
                                 <p class="iz-page-timeline__notes">{{ $statusEntry->notes }}</p>
                                 @endif
                                 @else
-                                <p class="iz-page-timeline__date">Aguarda processamento</p>
+                                <p class="iz-page-timeline__date">{{ __('pages.timeline.waiting') }}</p>
                                 @endif
                             </div>
                         </li>
