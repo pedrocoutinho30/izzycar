@@ -10,15 +10,19 @@ else{io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isInte
 // Header sólido ao scroll
 var h=d.querySelector('[data-header]');
 if(h){var sc=function(){h.classList.toggle('is-solid',w.scrollY>8)};sc();w.addEventListener('scroll',sc,{passive:true})}
-// Menu: sem JS, link para #id (:target)
+// Menu: sem JS, :target; com JS, resto inert, Esc fecha, #id na URL abre
 var op;
 function menu(m,o){m.classList.toggle('is-open',o);R.classList.toggle('iz-lock',o);
+A('body>*').forEach(function(e){e.contains(m)||(e.inert=o)});
 A('[aria-controls="'+m.id+'"]').forEach(function(b){b.setAttribute('aria-expanded',o)});
 if(o){var f=m.querySelector('a,button');f&&f.focus()}else{op&&op.focus();if(location.hash=='#'+m.id)history.replaceState(null,'',location.pathname+location.search)}}
 A('[data-menu-toggle]').forEach(function(b){var m=d.getElementById(b.getAttribute('aria-controls'));if(!m)return;
 b.addEventListener('click',function(e){e.preventDefault();var o=!m.classList.contains('is-open');if(o)op=b;menu(m,o)});
 m.addEventListener('click',function(e){var a=e.target.closest('a,[data-menu-close]');if(a&&!a.hasAttribute('data-menu-toggle')){if(a.hasAttribute('data-menu-close'))e.preventDefault();menu(m,false)}});
-d.addEventListener('keydown',function(e){if(e.key=='Escape'&&m.classList.contains('is-open'))menu(m,false)})});
+d.addEventListener('keydown',function(e){if(e.key=='Escape'&&m.classList.contains('is-open'))menu(m,false)});
+if(location.hash=='#'+m.id){op=b;menu(m,true)}});
+// Cookies: reabre o aviso
+A('[data-cookie-prefs]').forEach(function(a){a.addEventListener('click',function(e){var c=d.getElementById('cookieModal');if(c){e.preventDefault();c.style.display='';c.querySelector('button').focus()}})});
 // Etapas: esconde só após carregar; abre a 1.ª com erro (data-has-error ou aria-invalid)
 A('[data-steps]').forEach(function(s){var P=A('[data-step]',s),n=P.length;if(n<2)return;
 var q=function(a){return s.querySelector('[data-steps-'+a+']')},pv=q('prev'),nx=q('next'),sb=q('submit'),lv=q('live'),M=A('[data-steps-mark]',s),

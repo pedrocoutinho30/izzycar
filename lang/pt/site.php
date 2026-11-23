@@ -11,6 +11,18 @@ return [
     ],
     'whatsapp' => [
         'label' => 'Falar connosco pelo WhatsApp',
+        'message' => 'Olá, gostaria de obter mais informações.',
+    ],
+    // Aviso de cookies do layout novo (mesmo texto do aviso atual).
+    'cookies' => [
+        'label' => 'Aviso de cookies',
+        'text' => 'Este site usa cookies para melhorar a sua experiência e analisar o tráfego. Ao continuar a navegar, ou ao clicar em "Aceitar", concorda com a sua utilização.',
+        'more' => 'Saber mais',
+        'accept' => 'Aceitar',
+        'reject' => 'Rejeitar',
+    ],
+    'language' => [
+        'label' => 'Idioma',
     ],
     'form' => [
         'optional' => 'opcional',

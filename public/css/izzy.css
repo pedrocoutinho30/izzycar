@@ -455,17 +455,66 @@ a:hover { color: var(--iz-text); }
 }
 .iz-steps__nav [data-steps-next], .iz-steps__submit { margin-left: auto; }
 
-/* ---------- Header e menu móvel (contrato com o izzy.js; estrutura na Task 4) ---------- */
+/* ---------- Header e menu móvel (contrato com o izzy.js) ---------- */
+html { scroll-padding-top: 88px; }
 .iz-header {
   position: sticky;
   top: 0;
   z-index: 50;
   background: var(--iz-bg);
   border-bottom: 1px solid var(--iz-line);
-  transition: background-color var(--iz-dur) var(--iz-ease), border-color var(--iz-dur) var(--iz-ease), color var(--iz-dur) var(--iz-ease);
+  color: var(--iz-text);
 }
-.iz-header[data-header="overlay"] { position: fixed; inset: 0 0 auto; background: transparent; border-bottom-color: transparent; color: var(--iz-on-dark); }
-.iz-header[data-header="overlay"].is-solid { background: var(--iz-bg); border-bottom-color: var(--iz-line); color: var(--iz-text); }
+/* Overlay: fixo sobre o hero; transparente só com JS e enquanto não há scroll (sem JS fica sólido).
+   A transição só existe a caminho do sólido: ao carregar (JS a pôr transparente) não há animação visível. */
+.iz-header[data-header="overlay"] { position: fixed; inset: 0 0 auto; }
+.iz-header.is-solid { transition: background-color var(--iz-dur) var(--iz-ease), border-color var(--iz-dur) var(--iz-ease), color var(--iz-dur) var(--iz-ease); }
+.iz-js .iz-header[data-header="overlay"]:not(.is-solid) { background: transparent; border-bottom-color: transparent; color: var(--iz-on-dark); }
+.iz-js .iz-header[data-header="overlay"]:not(.is-solid) .iz-header__cta { background: var(--iz-on-dark); color: var(--iz-dark); }
+.iz-js .iz-header[data-header="overlay"]:not(.is-solid) .iz-header__cta:hover { background: var(--iz-accent); color: #fff; }
+.iz-js .iz-header[data-header="overlay"]:not(.is-solid) :focus-visible { outline-color: var(--iz-accent-light); }
+
+.iz-header__bar { display: flex; align-items: center; justify-content: space-between; gap: var(--iz-s-6); min-height: 72px; }
+.iz-brand {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--iz-tap);
+  font-family: var(--iz-font-title);
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: inherit;
+  text-decoration: none;
+}
+.iz-brand:hover { color: inherit; }
+
+.iz-nav__list, .iz-menu__list, .iz-menu__contacts, .iz-footer__list, .iz-footer__social, .iz-language-switcher ul { margin: 0; padding: 0; list-style: none; }
+.iz-nav { display: none; }
+.iz-nav__list { display: flex; align-items: center; gap: var(--iz-s-1) var(--iz-s-6); }
+.iz-nav__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--iz-tap);
+  color: inherit;
+  font-family: var(--iz-font-title);
+  font-size: var(--iz-fs-sm);
+  font-weight: 600;
+  text-decoration: underline 1px transparent;
+  text-underline-offset: 0.45em;
+  transition: text-decoration-color var(--iz-dur) var(--iz-ease);
+}
+.iz-nav__link:hover { color: inherit; text-decoration-color: currentColor; }
+.iz-nav__link[aria-current="page"] { text-decoration-color: currentColor; text-decoration-thickness: 2px; }
+
+.iz-header__actions { display: flex; align-items: center; gap: var(--iz-s-3); }
+.iz-header__cta { display: none; min-height: var(--iz-tap); }
+.iz-header__lang { display: none; }
+@media (min-width: 600px) { .iz-header__cta { display: inline-flex; } }
+@media (min-width: 1024px) {
+  .iz-nav, .iz-header__lang { display: block; }
+  .iz-header .iz-header__toggle { display: none; }
+}
 
 .iz-menu {
   position: fixed;
@@ -473,13 +522,51 @@ a:hover { color: var(--iz-text); }
   z-index: 60;
   display: none;
   flex-direction: column;
-  padding: var(--iz-s-4) var(--iz-gutter) var(--iz-s-10);
+  padding: 0 var(--iz-gutter) var(--iz-s-10);
   background: var(--iz-bg);
   color: var(--iz-text);
   overflow-y: auto;
 }
 .iz-menu:target, .iz-menu.is-open { display: flex; }
+/* Com JS, quem manda é .is-open: #iz-menu na URL já não deixa o menu preso */
+.iz-js .iz-menu:target:not(.is-open) { display: none; }
 .iz-lock, .iz-lock body { overflow: hidden; }
+.iz-menu__bar { display: flex; align-items: center; justify-content: space-between; min-height: 72px; }
+.iz-menu__nav { margin-top: var(--iz-s-6); }
+.iz-menu__list li + li { border-top: 1px solid var(--iz-line); }
+.iz-menu__link {
+  display: flex;
+  align-items: center;
+  min-height: 64px;
+  color: var(--iz-text);
+  font-family: var(--iz-font-title);
+  font-size: clamp(1.5rem, 1.2rem + 1.5vw, 2rem);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+.iz-menu__link:hover, .iz-menu__link[aria-current="page"] { color: var(--iz-accent); }
+.iz-menu__foot { display: grid; gap: var(--iz-s-6); margin-top: auto; padding-top: var(--iz-s-10); }
+.iz-menu__cta { width: 100%; }
+.iz-menu__contacts a { display: inline-flex; align-items: center; gap: var(--iz-s-3); min-height: var(--iz-tap); color: var(--iz-text); text-decoration: none; overflow-wrap: anywhere; }
+.iz-menu__contacts a:hover { color: var(--iz-accent); }
+
+.iz-language-switcher ul { display: flex; gap: var(--iz-s-1); }
+.iz-language-switcher a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--iz-tap);
+  min-height: var(--iz-tap);
+  color: inherit;
+  font-size: var(--iz-fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+}
+.iz-language-switcher a:hover, .iz-language-switcher a[aria-current] { text-decoration: underline; text-underline-offset: 0.35em; }
+
+main[tabindex="-1"]:focus { outline: none; }
 
 .iz-icon-btn {
   display: inline-flex;
@@ -506,12 +593,48 @@ a:hover { color: var(--iz-text); }
   width: 56px;
   height: 56px;
   border-radius: var(--iz-radius-pill);
+  border: 1px solid rgba(255, 255, 255, 0.28); /* separa o botão do rodapé escuro */
   background: var(--iz-dark);
   color: var(--iz-on-dark);
   transition: background-color var(--iz-dur) var(--iz-ease);
 }
 .iz-fab:hover { background: var(--iz-accent); color: #fff; }
 .iz-fab:focus-visible { border-radius: var(--iz-radius-pill); }
+
+/* ---------- Rodapé ---------- */
+.iz-footer {
+  padding-block: clamp(56px, 2rem + 5vw, 96px) var(--iz-s-8);
+  background: var(--iz-dark);
+  color: var(--iz-on-dark-muted);
+  font-size: var(--iz-fs-sm);
+}
+.iz-footer a { color: var(--iz-on-dark-muted); text-decoration: none; }
+.iz-footer a:hover { color: var(--iz-on-dark); text-decoration: underline; }
+.iz-footer :focus-visible { outline-color: var(--iz-accent-light); }
+.iz-footer .iz-brand { color: var(--iz-on-dark); }
+.iz-footer__top { display: grid; gap: var(--iz-s-12); }
+@media (min-width: 900px) { .iz-footer__top { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); } }
+.iz-footer__tagline { margin-top: var(--iz-s-3); max-width: 32ch; }
+.iz-footer__social { display: flex; flex-wrap: wrap; gap: 0 var(--iz-s-5); margin-top: var(--iz-s-4); }
+.iz-footer__cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: var(--iz-s-10) var(--iz-s-8); }
+.iz-footer__title { margin-bottom: var(--iz-s-3); color: var(--iz-on-dark); font-size: var(--iz-fs-xs); font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; }
+.iz-footer__list a, .iz-footer__social a { display: inline-flex; align-items: center; min-height: var(--iz-tap); overflow-wrap: anywhere; }
+.iz-footer__address { padding-block: var(--iz-s-2); }
+.iz-footer__bottom { margin-top: var(--iz-s-12); padding-top: var(--iz-s-6); border-top: 1px solid rgba(255, 255, 255, 0.14); font-size: var(--iz-fs-xs); }
+
+/* ---------- Aviso de cookies (ids usados por frontend.partials.iz.analytics) ---------- */
+.iz-cookie {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 45;
+  padding-block: var(--iz-s-4) max(var(--iz-s-4), env(safe-area-inset-bottom));
+  background: var(--iz-bg);
+  border-top: 1px solid var(--iz-line);
+}
+.iz-cookie__inner { display: flex; flex-wrap: wrap; align-items: center; gap: var(--iz-s-3) var(--iz-s-6); }
+.iz-cookie__text { flex: 1 1 32rem; color: var(--iz-muted); font-size: var(--iz-fs-xs); line-height: 1.55; }
+.iz-cookie__actions { display: flex; gap: var(--iz-s-2); }
+.iz-cookie .iz-btn { min-height: var(--iz-tap); padding-inline: var(--iz-s-5); }
 
 /* ---------- Movimento ---------- */
 .iz-js .iz-reveal {
@@ -528,7 +651,7 @@ a:hover { color: var(--iz-text); }
 }
 
 @media print {
-  .iz-fab, .iz-header, .iz-menu, .iz-steps__nav { display: none !important; }
+  .iz-fab, .iz-header, .iz-menu, .iz-cookie, .iz-steps__nav { display: none !important; }
   .iz-section { padding-block: var(--iz-s-8); }
   .iz-section--dark { background: none; color: #000; }
 }
