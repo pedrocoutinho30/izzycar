@@ -28,7 +28,42 @@ class IzSeoTest extends TestCase
         $body = $res->getContent();
         $this->assertStringContainsString('<loc>'.route('frontend.import').'</loc>', $body);
         $this->assertStringNotContainsString('hreflang', $body);
-        $this->assertStringNotContainsString('localhost', str_replace(url('/'), '', $body));
+        preg_match_all('#<loc>([^<]*)</loc>#', $body, $m);
+        $this->assertGreaterThan(5, count($m[1]));
+        foreach ($m[1] as $loc) {
+            $this->assertStringStartsWith(url('/'), htmlspecialchars_decode($loc), 'URL do sitemap fora do domínio da app');
+        }
+    }
+
+    public function test_sitemap_skips_vehicles_without_reference_instead_of_failing(): void
+    {
+        V3Vehicle::unguard();
+        V3Vehicle::create(['reference' => null, 'brand' => 'Seat', 'model' => 'Leon', 'show_online' => true]);
+        V3Vehicle::create(['reference' => '', 'brand' => 'Seat', 'model' => 'Ibiza', 'show_online' => true]);
+        V3Vehicle::create(['reference' => 'IZ-OK', 'brand' => 'Audi', 'model' => 'A3', 'show_online' => true]);
+        V3Vehicle::reguard();
+
+        $body = $this->get('/sitemap.xml')->assertOk()->getContent();
+
+        $this->assertStringContainsString('/viaturas/audi/a3/IZ-OK', $body);
+        $this->assertStringNotContainsString('seat', $body);
+    }
+
+    public function test_sitemap_is_valid_xml_with_special_characters_in_urls(): void
+    {
+        V3Vehicle::unguard();
+        V3Vehicle::create(['reference' => 'IZ&1', 'brand' => 'Mercedes & Benz', 'model' => 'A<3', 'show_online' => true]);
+        V3Vehicle::reguard();
+        NewsArticle::unguard();
+        NewsArticle::create(['title' => 'Pais & filhos', 'slug' => 'pais&filhos', 'content' => 'x', 'status' => 'Publicado', 'published_at' => now()]);
+        NewsArticle::reguard();
+
+        $body = $this->get('/sitemap.xml')->assertOk()->getContent();
+
+        $xml = simplexml_load_string($body);
+        $this->assertNotFalse($xml, 'sitemap não é XML válido');
+        $this->assertStringNotContainsString('pais&filhos', $body);
+        $this->assertGreaterThan(0, preg_match_all('#<loc>[^<]*(pais|IZ)[^<]*</loc>#i', $body));
     }
 
     public function test_sitemap_has_hreflang_and_x_default_when_multilingual(): void

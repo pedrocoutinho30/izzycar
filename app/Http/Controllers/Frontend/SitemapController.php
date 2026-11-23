@@ -35,8 +35,11 @@ class SitemapController extends Controller
             $entries[] = ['path' => route($name, [], false), 'lastmod' => null];
         }
 
-        // Mesmo critério da página pública: show_online.
-        V3Vehicle::query()->where('show_online', true)->get()->each(function ($v) use (&$entries) {
+        // Mesmo critério da página pública: show_online. Sem referência não há URL de detalhe
+        // (route() lançaria exceção e deitaria abaixo o sitemap todo), por isso essas viaturas ficam de fora.
+        V3Vehicle::query()->where('show_online', true)
+            ->whereNotNull('reference')->where('reference', '!=', '')
+            ->get(['brand', 'model', 'reference', 'updated_at'])->each(function ($v) use (&$entries) {
             $entries[] = [
                 'path' => route('vehicles.details', [
                     'brand' => Str::slug($v->brand ?? ''),
