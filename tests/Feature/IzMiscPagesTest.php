@@ -1,0 +1,358 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Client;
+use App\Models\ConvertedProposal;
+use App\Models\Proposal;
+use App\Models\ProposalAttributeValue;
+use App\Models\VehicleAttribute;
+use App\Support\NewsletterLinks;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Notification;
+use Tests\RefreshesDatabaseWithoutMysqlOnlyMigrations;
+use Tests\TestCase;
+
+/**
+ * Páginas públicas soltas (Task 13): cotação pública e cotação expirada, linha do tempo da
+ * cotação convertida, programa de angariadores (landing, manual, candidatura), páginas da
+ * newsletter e /brevemente.
+ *
+ * A primeira parte caracteriza o comportamento antigo (estado HTTP, robots, conteúdo com
+ * função, formulários); tem de continuar verde depois da migração para layouts.iz.
+ */
+class IzMiscPagesTest extends TestCase
+{
+    use RefreshesDatabaseWithoutMysqlOnlyMigrations;
+
+    private Client $client;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Cache::forever('frontend_menus', collect());
+        Cache::forever('site_logo', '');
+        Mail::fake();
+        Notification::fake();
+        config(['mail.from.address' => 'geral@izzycar.pt']);
+
+        foreach (['email' => 'geral@izzycar.pt', 'phone' => '+351 928 459 346', 'facebook' => 'https://facebook.com/izzycar', 'insta' => 'https://instagram.com/izzycar'] as $label => $value) {
+            \App\Models\Setting::create(['title' => ucfirst($label), 'label' => $label, 'type' => 'text', 'value' => $value]);
+        }
+
+        $this->client = Client::create([
+            'name' => 'Maria Silva', 'email' => 'maria@example.com',
+            'is_lead' => true, 'lead_status' => 'nova',
+        ]);
+    }
+
+    // ---------- Auxiliares ----------
+
+    private function proposal(array $attributes = []): Proposal
+    {
+        return Proposal::create($attributes + [
+            'client_id' => $this->client->id, 'brand' => 'BMW', 'model' => 'i4', 'version' => 'eDrive40',
+            'fuel' => 'Elétrico', 'proposed_car_year_month' => '2023-05',
+            'transport_cost' => 1350, 'commission_cost' => 615, 'isv_cost' => 0, 'proposed_car_value' => 30000,
+            'iuc_cost' => 120,
+            'proposal_code' => 'BIC12345', 'status' => 'Pendente',
+        ]);
+    }
+
+    private function converted(array $attributes = []): ConvertedProposal
+    {
+        return ConvertedProposal::create($attributes + [
+            'client_id' => $this->client->id, 'status' => 'Transporte', 'brand' => 'BMW', 'modelCar' => 'i4',
+            'version' => 'eDrive40', 'year' => 2023, 'km' => 15000,
+        ]);
+    }
+
+    private function assertSeeAll(string $html, array $needles): void
+    {
+        foreach ($needles as $needle) {
+            $this->assertStringContainsString($needle, $html, "Falta: $needle");
+        }
+    }
+
+    private function robots(string $html): array
+    {
+        preg_match_all('/<meta name="robots" content="([^"]*)"/', $html, $m);
+
+        return $m[1];
+    }
+
+    // ==========================================================================
+    // Caracterização (comportamento antigo; deve manter-se)
+    // ==========================================================================
+
+    public function test_proposal_page_is_noindex_and_shows_the_quote(): void
+    {
+        $proposal = $this->proposal();
+        $attr = VehicleAttribute::create(['name' => 'Teto panorâmico', 'key' => 'teto', 'type' => 'boolean', 'order' => 1, 'attribute_group' => 'Conforto']);
+        ProposalAttributeValue::create(['proposal_id' => $proposal->id, 'attribute_id' => $attr->id, 'value' => '1']);
+
+        $html = $this->get(route('proposals.detail', 'BIC12345'))->assertOk()->getContent();
+
+        $this->assertContains('noindex, nofollow', $this->robots($html));
+        $this->assertStringContainsString('<title>BMW i4 — Cotação de Importação</title>', $html);
+        $this->assertSame(1, substr_count($html, '<h1'));
+        $this->assertMatchesRegularExpression('/<h1[^>]*>BMW i4<\/h1>/', $html);
+        $this->assertSeeAll($html, [
+            'Maria Silva', 'BIC12345', 'eDrive40', 'Total Chave na Mão', '31.965 €', '30.000 €', '1.965 €',
+            'Resumo de Custos', 'Preço do Veículo', 'Serviço Izzycar',
+            'O valor apresentado não inclui o IUC, uma vez que este é um imposto anual da responsabilidade do proprietário e é pago após a matrícula portuguesa, dentro do prazo legal.',
+            'Valor estimado: <strong>120 €/ano</strong>',
+            'Preço sem IVA (dedutível)', 'Para Empresas',
+            'Equipamento Incluído', 'Teto panorâmico', 'Conforto',
+            'Da Escolha à Entrega', 'O seu veículo em 5 etapas · ~31 dias no total', '21 dias úteis',
+            'Os prazos são aproximados e podem variar por motivos logísticos ou administrativos.',
+            'Formalização Contratual', 'Contrato de Prestação de Serviços', 'Contrato de Compra e Venda',
+            'Modelo de Pagamento', 'Na assinatura do contrato', 'Na entrega do veículo',
+            'Pagamento directo ao stand e ao Estado por transferência bancária',
+            'Pronto para Avançar?', 'tel:+351 928 459 346', 'mailto:geral@izzycar.pt',
+            'Aceitar Esta Cotação', 'Aceitar Cotação',
+        ]);
+    }
+
+    public function test_proposal_accept_modal_form_keeps_action_fields_and_scripts(): void
+    {
+        $this->proposal();
+
+        $html = $this->get(route('proposals.detail', 'BIC12345'))->assertOk()->getContent();
+
+        $this->assertStringContainsString('<form id="acceptForm" action="' . route('proposals.accept', 'BIC12345') . '" method="POST">', $html);
+        $this->assertMatchesRegularExpression('/<form id="acceptForm".*?name="_token".*?<\/form>/s', $html);
+        // Só os dados em falta do cliente (o email já existe).
+        foreach (['phone', 'address', 'postal_code', 'city', 'vat_number', 'identification_number', 'validate_identification_number'] as $name) {
+            $this->assertStringContainsString('name="' . $name . '"', $html);
+        }
+        $this->assertStringNotContainsString('name="email"', $html);
+        $this->assertSeeAll($html, [
+            'Confirmar Aceitação', 'Ao aceitar confirma que leu e concordou com todos os termos desta cotação.',
+            'id="acceptModal"', 'id="modalBackdrop"', 'id="modalSubmit"', 'type="date" name="validate_identification_number"',
+            'function openModal()', 'function closeModal()', "document.getElementById('acceptForm')",
+            "fetch(button.dataset.url", 'Impostos (ISV)',
+        ]);
+    }
+
+    public function test_proposal_page_shows_flash_messages(): void
+    {
+        $this->proposal();
+
+        $this->withSession(['success' => 'A proposta foi aceite. O cliente receberá um email com o contrato.'])
+            ->get(route('proposals.detail', 'BIC12345'))->assertOk()
+            ->assertSee('A proposta foi aceite. O cliente receberá um email com o contrato.');
+
+        $this->withSession(['error' => 'Esta cotação já foi aceite.'])
+            ->get(route('proposals.detail', 'BIC12345'))->assertOk()
+            ->assertSee('Esta cotação já foi aceite.');
+    }
+
+    public function test_accepted_proposal_shows_the_accepted_state_without_form(): void
+    {
+        $proposal = $this->proposal();
+        $this->converted(['proposal_id' => $proposal->id, 'status' => 'Iniciada']);
+
+        $html = $this->get(route('proposals.detail', 'BIC12345'))->assertOk()->getContent();
+
+        $this->assertStringContainsString('Cotação Aceite — Em Processamento', $html);
+        $this->assertStringNotContainsString('id="acceptForm"', $html);
+        $this->assertStringNotContainsString('Pronto para Avançar?', $html);
+    }
+
+    public function test_unknown_proposal_is_404(): void
+    {
+        $this->get(route('proposals.detail', 'NAOEXISTE'))->assertNotFound();
+    }
+
+    public function test_expired_proposal_page(): void
+    {
+        $proposal = $this->proposal();
+        $proposal->forceFill(['created_at' => now()->subDays(20)])->saveQuietly();
+
+        $html = $this->get(route('proposals.detail', 'BIC12345'))->assertOk()->getContent();
+
+        $this->assertContains('noindex, nofollow', $this->robots($html));
+        $this->assertSame(1, substr_count($html, '<h1'));
+        $this->assertSeeAll($html, [
+            '<title>Cotação Expirada</title>',
+            'Cotação Expirada', 'Esta cotação já não está disponível', '15 dias', 'BMW i4',
+            'foi criada a ' . now()->subDays(20)->format('d/m/Y') . ' e expirou a ' . now()->subDays(5)->format('d/m/Y'),
+            'O que posso fazer?', 'Pode pedir uma nova cotação actualizada ou entrar em contacto connosco directamente para esclarecimentos.',
+            'href="' . route('frontend.form-import') . '"', 'Pedir nova cotação',
+            'https://wa.me/351928459346?text=', 'Entrar em contacto',
+            'Tem dúvidas? Contacte-nos por email ou telefone e teremos todo o gosto em ajudar.',
+        ]);
+        $this->assertStringNotContainsString('acceptForm', $html);
+    }
+
+    public function test_timeline_page_shows_the_process(): void
+    {
+        $proposal = $this->proposal(['images' => 'proposals/bmw.jpg']);
+        $converted = $this->converted(['proposal_id' => $proposal->id]);
+        $converted->statusHistories()->create(['old_status' => null, 'new_status' => 'Iniciada']);
+        $converted->statusHistories()->create(['old_status' => 'Iniciada', 'new_status' => 'Transporte']);
+
+        $html = $this->get($converted->fresh()->trackingUrl())->assertOk()->getContent();
+
+        $this->assertContains('noindex, nofollow', $this->robots($html));
+        $this->assertSame(1, substr_count($html, '<h1'));
+        $this->assertSeeAll($html, [
+            'Izzycar - Linha do Tempo da Cotação',
+            'Estado da Sua Importação', 'Acompanhe cada etapa do processo de importação do seu veículo',
+            'BMW i4', 'eDrive40', 'Maria Silva', '2023 | 15.000 km', 'Data da Cotação',
+            'href="' . route('proposals.detail', 'BIC12345') . '"', 'Ver Cotação',
+            'Iniciada', 'Negociação Carro', 'Transporte', 'Concluido', 'Registo automóvel',
+            'Concluído', 'Pendente', 'Aguarda processamento', 'id="last-active-step"',
+        ]);
+        $this->assertStringNotContainsString('Processo Cancelado', $html);
+    }
+
+    public function test_timeline_cancelled_state_and_404(): void
+    {
+        $converted = $this->converted(['status' => 'Cancelado']);
+        $converted->statusHistories()->create(['old_status' => 'Iniciada', 'new_status' => 'Cancelado']);
+
+        $this->get($converted->fresh()->trackingUrl())->assertOk()
+            ->assertSee('Processo Cancelado')
+            ->assertSee('O processo de importação foi cancelado. Para mais informações ou esclarecimentos, por favor contacte a nossa equipa.');
+
+        $this->get(route('converted-proposals.timeline', ['bmw', 'i4', 'x', 'codigo-errado']))->assertNotFound();
+    }
+
+    public function test_angariador_landing_is_indexable_with_its_copy_and_links(): void
+    {
+        $html = $this->get(route('public.angariador.landing'))->assertOk()->getContent();
+
+        $this->assertNotContains('noindex, nofollow', $this->robots($html));
+        $this->assertStringNotContainsString('noindex', $html);
+        $this->assertSame(1, substr_count($html, '<h1'));
+        $this->assertSeeAll($html, [
+            'Torna-te Angariador Izzycar | Ganha Comissões a Indicar Importações',
+            'Conhece pessoas interessadas em importar um carro? Torna-te angariador Izzycar: partilha o teu link pessoal e recebe uma comissão por cada negócio fechado. A Izzycar trata de todo o resto.',
+            'Programa de Angariadores', 'Torna-te Angariador',
+            'Não precisas de saber nada sobre importação de carros.',
+            'Uma Forma Simples de Ganhar Dinheiro Extra', 'Zero Conhecimento Técnico', 'O Teu Link Pessoal',
+            'fica associada a ti durante 30 dias', 'Comissão Por Cada Negócio', 'paga até 48 horas após a entrega do veículo ao cliente',
+            'Tudo Num Painel', 'id="como-funciona"', 'href="#como-funciona"', 'Do Registo à Comissão em 4 Passos',
+            'Candidata-te', 'Recebe o Teu Link', 'Partilha e Acompanha', 'Recebe a Tua Comissão',
+            '100€', 'por cada proposta convertida em negócio',
+            'Valor de referência, gerado automaticamente quando a lead aceita a proposta e pago até 48h após a entrega do veículo.',
+            'Tudo o Que Precisas, Num Só Lugar', 'Comissão Pendente &amp; Recebida',
+            'Pronto Para Começares a Ganhar?',
+            'href="' . route('public.angariador.register') . '"', 'Candidatar-me a Angariador',
+            'href="' . route('public.manual.angariador') . '"', 'Já Sou Angariador — Ver Manual',
+            'href="' . route('login') . '"', 'Iniciar Sessão',
+        ]);
+    }
+
+    public function test_angariador_manual_is_noindex_follow_and_keeps_its_content(): void
+    {
+        $this->get(route('public.manual.angariador'))->assertRedirect(route('login'));
+
+        $html = $this->actingAs($this->backofficeUser('admin'))
+            ->get(route('public.manual.angariador'))->assertOk()->getContent();
+
+        $this->assertContains('noindex, follow', $this->robots($html));
+        $this->assertSame(1, substr_count($html, '<h1'));
+        $this->assertSame(4, substr_count($html, '<details'));
+        $this->assertSeeAll($html, [
+            'Manual do Angariador - Izzycar', 'Manual do Angariador', 'Guia completo do programa de angariadores Izzycar',
+            'Comece Aqui', 'Como Funciona', 'Cotações &amp; Comissões', 'Deveres &amp; Regras',
+            'Texto de Apresentação', 'O valor ronda, em média, os <strong>2.500 €</strong>',
+            'Regras Importantes', 'Nunca garantas um preço final', 'Regra de Ouro',
+            'https://izzycar.pt/formulario-importacao?angariador=O_TEU_CODIGO',
+            'o código fica guardado 30 dias',
+            'img/manual/painel.png', 'img/manual/leads.png', 'img/manual/contactos.png', 'img/manual/comissoes.png',
+            'Quando é Paga', 'Pagamento efetuado até <strong>48 horas</strong> após a entrega.',
+            'Respeitar a confidencialidade', 'Quero Ser Angariador Izzycar',
+            'href="' . route('public.angariador.register') . '"',
+        ]);
+    }
+
+    public function test_angariador_registration_form_keeps_its_contract(): void
+    {
+        $html = $this->get(route('public.angariador.register'))->assertOk()->getContent();
+
+        $this->assertSame(1, substr_count($html, '<h1'));
+        $this->assertStringContainsString('<title>Candidatura a Angariador - Izzycar</title>', $html);
+        $this->assertStringNotContainsString('noindex', $html);
+        $this->assertMatchesRegularExpression('/<form method="POST" action="' . preg_quote(route('public.angariador.register.store'), '/') . '" enctype="multipart\/form-data"/', $html);
+        $this->assertSeeAll($html, [
+            'name="_token"', 'name="company_website"', 'name="_form_started"',
+            'Candidatura a Angariador', 'Junte-se ao programa de angariadores Izzycar',
+            'Documento de identificação', 'Cartão de cidadão, passaporte ou carta de condução. JPG, PNG ou PDF, até 5 MB cada.',
+            'Usamos o documento apenas para confirmar a sua identidade; fica guardado de forma privada e só a administração o consulta.',
+            'Enviar Candidatura', 'Ainda não sabe como funciona?',
+            'href="' . route('public.angariador.landing') . '"', 'Conheça o programa de angariadores',
+        ]);
+        foreach (['name', 'last_name', 'email', 'phone', 'location', 'nif', 'iban', 'message', 'documento_frente', 'documento_verso'] as $name) {
+            $this->assertStringContainsString('name="' . $name . '"', $html);
+        }
+        foreach (['name', 'last_name', 'email', 'phone', 'documento_frente', 'documento_verso'] as $name) {
+            $this->assertMatchesRegularExpression('/<(input|textarea)[^>]*name="' . $name . '"[^>]*required/', $html, "required em $name");
+        }
+        $this->assertSame(2, substr_count($html, 'accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf"'));
+    }
+
+    public function test_angariador_registration_shows_success_errors_and_old_input(): void
+    {
+        $this->withSession(['success' => 'Candidatura enviada com sucesso! A nossa equipa vai analisar o seu registo e entrará em contacto em breve.'])
+            ->get(route('public.angariador.register'))->assertOk()
+            ->assertSee('Candidatura enviada com sucesso!');
+
+        $this->from(route('public.angariador.register'))
+            ->post(route('public.angariador.register.store'), ['name' => 'Rita', 'email' => 'nao-e-email', '_form_started' => time() - 10])
+            ->assertRedirect(route('public.angariador.register'))
+            ->assertSessionHasErrors(['last_name', 'email', 'phone', 'documento_frente', 'documento_verso']);
+
+        $this->followingRedirects()
+            ->from(route('public.angariador.register'))
+            ->post(route('public.angariador.register.store'), ['name' => 'Rita', '_form_started' => time() - 10])
+            ->assertOk()
+            ->assertSee('Envie a frente do documento de identificação.')
+            ->assertSee('value="Rita"', false);
+    }
+
+    public function test_newsletter_confirmation_pages(): void
+    {
+        $client = Client::create(['name' => 'Ana', 'email' => 'ana@example.com', 'is_lead' => false, 'newsletter_consent' => false]);
+
+        $html = $this->get(NewsletterLinks::confirm($client->id))->assertOk()->getContent();
+        $this->assertContains('noindex', $this->robots($html));
+        $this->assertSame(1, substr_count($html, '<h1'));
+        $this->assertSeeAll($html, ['<title>Subscrição confirmada', 'Obrigado! A sua subscrição da newsletter da Izzycar está confirmada.', 'href="' . url('/') . '"', 'Voltar ao site']);
+
+        $html = $this->get(route('newsletter.confirm', $client->id))->assertForbidden()->getContent();
+        $this->assertContains('noindex', $this->robots($html));
+        $this->assertSeeAll($html, ['Link inválido ou expirado', 'Este link de confirmação não é válido ou já expirou. Volte a subscrever a newsletter no site.']);
+
+        $this->get(route('newsletter.unsubscribe', ['email' => 'ana@example.com']))->assertForbidden()
+            ->assertSee('Link inválido')
+            ->assertSee('Use o link "Deixar de subscrever" do email mais recente que recebeu');
+    }
+
+    public function test_newsletter_unsubscribe_page_redirects_home(): void
+    {
+        $html = $this->get(NewsletterLinks::unsubscribe('ana@example.com'))->assertOk()->getContent();
+
+        $this->assertSame(1, substr_count($html, '<h1'));
+        $this->assertSeeAll($html, [
+            '<title>Pedido recebido', 'Pedido recebido. Vamos tratar do cancelamento.', 'Vai ser redirecionado para o site em 4 segundos.',
+            '<meta http-equiv="refresh" content="4;url=' . url('/') . '">',
+            'window.location.href = "' . url('/') . '"',
+        ]);
+    }
+
+    public function test_coming_soon_page(): void
+    {
+        $html = $this->get(route('frontend.coming-soon'))->assertOk()->getContent();
+
+        $this->assertSeeAll($html, [
+            'Brevemente disponível', 'Estamos a trabalhar para melhorar a sua experiência', 'Em breve teremos novidades',
+            'https://www.instagram.com/izzycarpt/', 'https://www.facebook.com/profile.php?id=61572831810539',
+        ]);
+    }
+}
