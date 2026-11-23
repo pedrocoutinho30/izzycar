@@ -1,6 +1,9 @@
 <!doctype html>
 {{-- Layout novo do site público (design system iz). As páginas ainda não migradas usam frontend.partials.layout.
      Secções: title, meta_description, robots (ou seo, com <x-iz.seo>), header (solid|overlay), content.
+     chrome (full|bare): "bare" tira header, menu móvel, rodapé e WhatsApp flutuante, para páginas que nunca
+     os tiveram (p. ex. /brevemente, mensagens da newsletter); aviso de cookies e analytics mantêm-se.
+     $no_footer = true (como no layout antigo) tira só o rodapé. O <body> leva data-layout="iz" (e data-chrome).
      Stacks: head, styles, scripts. --}}
 @php
     $s = App\Models\Setting::cached();
@@ -13,6 +16,7 @@
     $iz_locale = app()->getLocale();
     $iz_html_lang = str_replace('_', '-', config("locales.available.$iz_locale.regional") ?: $iz_locale);
     $iz_header = trim($__env->yieldContent('header', 'solid')) === 'overlay' ? 'overlay' : 'solid';
+    $iz_bare = trim($__env->yieldContent('chrome', 'full')) === 'bare';
 @endphp
 <html lang="{{ $iz_html_lang }}">
 <head>
@@ -47,21 +51,25 @@
     @stack('head')
     @stack('styles')
 </head>
-<body id="top">
+<body id="top" data-layout="iz" data-chrome="{{ $iz_bare ? 'bare' : 'full' }}">
     <a class="iz-skip-link" href="#conteudo">{{ __('site.a11y.skip') }}</a>
 
+    @unless($iz_bare)
     @include('frontend.partials.iz.header', ['mode' => $iz_header])
     @include('frontend.partials.iz.mobile-menu')
+    @endunless
 
     <main id="conteudo" tabindex="-1">
         @yield('content')
     </main>
 
-    @if(!isset($no_footer) || !$no_footer)
+    @if(!$iz_bare && (!isset($no_footer) || !$no_footer))
     @include('frontend.partials.iz.footer')
     @endif
 
+    @unless($iz_bare)
     <x-iz.whatsapp-fab :number="$iz_phone" :message="__('site.whatsapp.message')" />
+    @endunless
 
     @include('frontend.partials.iz.cookie-banner')
     @include('frontend.partials.iz.analytics')

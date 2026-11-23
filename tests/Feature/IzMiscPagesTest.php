@@ -355,4 +355,168 @@ class IzMiscPagesTest extends TestCase
             'https://www.instagram.com/izzycarpt/', 'https://www.facebook.com/profile.php?id=61572831810539',
         ]);
     }
+
+    // ==========================================================================
+    // Novo design (layouts.iz)
+    // ==========================================================================
+
+    /** @return array<string, array{0: string, 1: list<string>, 2: string}> página => [html, robots, chrome] */
+    private function migratedPages(): array
+    {
+        $this->proposal();
+        $expired = $this->proposal(['proposal_code' => 'EXP99999']);
+        $expired->forceFill(['created_at' => now()->subDays(20)])->saveQuietly();
+        $converted = $this->converted();
+        $converted->statusHistories()->create(['old_status' => null, 'new_status' => 'Iniciada']);
+        $client = Client::create(['name' => 'Ana', 'email' => 'ana@example.com', 'is_lead' => false]);
+
+        $pages = [
+            'proposta' => [$this->get(route('proposals.detail', 'BIC12345'))->assertOk()->getContent(), ['noindex, nofollow'], 'full'],
+            'expirada' => [$this->get(route('proposals.detail', 'EXP99999'))->assertOk()->getContent(), ['noindex, nofollow'], 'full'],
+            'linha do tempo' => [$this->get($converted->fresh()->trackingUrl())->assertOk()->getContent(), ['noindex, nofollow'], 'full'],
+            'seja angariador' => [$this->get(route('public.angariador.landing'))->assertOk()->getContent(), [], 'full'],
+            'registo' => [$this->get(route('public.angariador.register'))->assertOk()->getContent(), ['index, follow'], 'full'],
+            'newsletter confirmada' => [$this->get(NewsletterLinks::confirm($client->id))->assertOk()->getContent(), ['noindex'], 'bare'],
+            'newsletter inválida' => [$this->get(route('newsletter.confirm', $client->id))->assertForbidden()->getContent(), ['noindex'], 'bare'],
+            'newsletter cancelada' => [$this->get(NewsletterLinks::unsubscribe('ana@example.com'))->assertOk()->getContent(), ['index, follow'], 'bare'],
+            'brevemente' => [$this->get(route('frontend.coming-soon'))->assertOk()->getContent(), ['index, follow'], 'bare'],
+        ];
+        $pages['manual'] = [$this->actingAs($this->backofficeUser('admin'))->get(route('public.manual.angariador'))->assertOk()->getContent(), ['noindex, follow'], 'full'];
+
+        return $pages;
+    }
+
+    public function test_migrated_pages_use_the_iz_layout_and_keep_their_robots(): void
+    {
+        foreach ($this->migratedPages() as $page => [$html, $robots, $chrome]) {
+            $this->assertStringContainsString('data-layout="iz"', $html, $page);
+            $this->assertStringContainsString('data-chrome="' . $chrome . '"', $html, $page);
+            $this->assertStringContainsString('<html lang="pt-PT">', $html, $page);
+            $this->assertStringContainsString('css/izzy.css', $html, $page);
+            $this->assertSame(1, substr_count($html, '<h1'), "Um só h1: $page");
+            foreach (['css/bootstrap.min.css', 'cdn.jsdelivr.net', 'fonts.googleapis.com', 'font-awesome', 'jquery'] as $legacy) {
+                $this->assertStringNotContainsString($legacy, $html, "$page carrega $legacy");
+            }
+            $this->assertSame($robots, $this->robots($html), "robots: $page");
+            $this->assertSame(1, substr_count($html, '<title>'), "Um só title: $page");
+            $this->assertMatchesRegularExpression('/^<!doctype html>/i', ltrim($html), "Nada antes do doctype: $page");
+        }
+    }
+
+    public function test_bare_chrome_hides_header_footer_and_fab_but_keeps_consent(): void
+    {
+        foreach ($this->migratedPages() as $page => [$html, , $chrome]) {
+            if ($chrome === 'bare') {
+                $this->assertStringNotContainsString('id="iz-header"', $html, $page);
+                $this->assertStringNotContainsString('id="iz-menu"', $html, $page);
+                $this->assertStringNotContainsString('class="iz-footer', $html, $page);
+                $this->assertStringNotContainsString('class="iz-fab', $html, $page);
+                $this->assertStringContainsString('id="cookieModal"', $html, $page);
+                $this->assertStringContainsString('class="iz-page-bare__brand" href="' . url('/') . '"', $html, $page);
+            } else {
+                $this->assertStringContainsString('id="iz-header"', $html, $page);
+            }
+        }
+    }
+
+    public function test_proposal_page_keeps_no_footer_and_does_not_clash_with_the_design_system(): void
+    {
+        $this->proposal();
+
+        $html = $this->get(route('proposals.detail', 'BIC12345'))->assertOk()->getContent();
+
+        $this->assertStringNotContainsString('class="iz-footer', $html);
+        // As classes e variáveis próprias da cotação não podem colidir com as do izzy.css.
+        $this->assertDoesNotMatchRegularExpression('/--iz-[a-z-]+\s*:/', $html);
+        $main = \Illuminate\Support\Str::between($html, '<main id="conteudo"', '</main>');
+        $this->assertDoesNotMatchRegularExpression('/class="[^"]*\biz-/', $main);
+        $this->assertStringContainsString('class="izp-hero"', $html);
+        $this->assertStringContainsString("document.querySelectorAll('.izp-reveal')", $html);
+        // OG globais que o layout antigo dava (pré-visualização do link no WhatsApp).
+        $this->assertSeeAll($html, [
+            '<meta property="og:site_name" content="Izzycar">', '<meta property="og:locale" content="pt_PT">',
+            '<meta property="og:type" content="website">', '<meta property="og:image:width" content="1200">',
+            '<meta property="og:image:height" content="630">',
+        ]);
+    }
+
+    public function test_expired_and_timeline_pages_use_the_design_system(): void
+    {
+        $proposal = $this->proposal(['images' => 'proposals/bmw.jpg']);
+        $converted = $this->converted(['proposal_id' => $proposal->id]);
+        $converted->statusHistories()->create(['old_status' => null, 'new_status' => 'Iniciada']);
+        $converted->statusHistories()->create(['old_status' => 'Iniciada', 'new_status' => 'Transporte']);
+
+        $html = $this->get($converted->fresh()->trackingUrl())->assertOk()->getContent();
+        $this->assertStringContainsString('role="progressbar"', $html);
+        $this->assertMatchesRegularExpression('/<li[^>]*id="last-active-step"[^>]*aria-current="step"/', $html);
+        $this->assertStringContainsString('src="' . asset('storage/proposals/bmw.jpg') . '"', $html);
+        $this->assertStringNotContainsString('class="row', $html);
+
+        $cancelled = $this->converted(['status' => 'Cancelado']);
+        $html = $this->get($cancelled->fresh()->trackingUrl())->assertOk()->getContent();
+        $this->assertStringContainsString('href="tel:+351928459346"', $html);
+        $this->assertStringContainsString('href="mailto:geral@izzycar.pt"', $html);
+        $this->assertStringNotContainsString('+351123456789', $html);
+        $this->assertStringNotContainsString('info@izzycar.pt', $html);
+
+        $proposal->forceFill(['created_at' => now()->subDays(20)])->saveQuietly();
+        $html = $this->get(route('proposals.detail', 'BIC12345'))->assertOk()->getContent();
+        $this->assertStringContainsString('class="iz-btn iz-btn--primary"', $html);
+        $this->assertStringNotContainsString('bi bi-', $html);
+    }
+
+    public function test_angariador_pages_use_the_design_system(): void
+    {
+        $html = $this->get(route('public.angariador.landing'))->assertOk()->getContent();
+        $this->assertStringContainsString('<link rel="canonical" href="' . route('public.angariador.landing') . '">', $html);
+        $this->assertStringContainsString('property="og:title"', $html);
+        $this->assertMatchesRegularExpression('/<h1[^>]*>Torna-te Angariador Izzycar<\/h1>/', $html);
+        $this->assertStringNotContainsString('bi bi-', $html);
+        $this->assertStringNotContainsString('class="al-', $html);
+
+        $html = $this->actingAs($this->backofficeUser('admin'))->get(route('public.manual.angariador'))->assertOk()->getContent();
+        $this->assertStringNotContainsString('material-symbols-outlined', $html);
+        $this->assertSame(4, substr_count($html, '<summary'));
+        $this->assertMatchesRegularExpression('/<summary[^>]*>\s*<h2/', $html);
+    }
+
+    public function test_angariador_registration_uses_accessible_fields(): void
+    {
+        $html = $this->get(route('public.angariador.register'))->assertOk()->getContent();
+
+        foreach (['name', 'last_name', 'email', 'phone', 'location', 'nif', 'iban', 'message', 'documento_frente', 'documento_verso'] as $name) {
+            $this->assertMatchesRegularExpression('/<label for="' . $name . '"/', $html, "label de $name");
+            $this->assertMatchesRegularExpression('/id="' . $name . '"/', $html, "id de $name");
+        }
+        $this->assertStringContainsString(__('forms.required_note'), $html);
+        $this->assertStringContainsString('class="iz-input"', $html);
+        $this->assertStringNotContainsString('form-control', $html);
+
+        $html = $this->followingRedirects()
+            ->from(route('public.angariador.register'))
+            ->post(route('public.angariador.register.store'), ['name' => 'Rita', '_form_started' => time() - 10])
+            ->assertOk()->getContent();
+        $this->assertMatchesRegularExpression('/name="last_name"[^>]*aria-invalid="true"/', $html);
+        $this->assertMatchesRegularExpression('/id="documento_frente-error"[^>]*>Envie a frente do documento de identificação\./', $html);
+        $this->assertStringContainsString('role="alert"', $html);
+    }
+
+    public function test_coming_soon_has_one_h1_and_no_tracking_before_consent(): void
+    {
+        $html = $this->get(route('frontend.coming-soon'))->assertOk()->getContent();
+
+        $this->assertMatchesRegularExpression('/<h1[^>]*>Brevemente disponível<\/h1>/', $html);
+        $this->assertStringNotContainsString('<script async src="https://www.googletagmanager.com', $html);
+        // Hotjar só no carregador que espera pelo consentimento (partials/iz/analytics).
+        $this->assertSame(1, substr_count($html, 'static.hotjar.com'));
+        $this->assertStringContainsString('href="tel:+351928459346"', $html);
+        $this->assertStringContainsString('href="mailto:geral@izzycar.pt"', $html);
+    }
+
+    public function test_new_copy_lives_in_lang_pages(): void
+    {
+        $this->assertIsArray(trans('pages'));
+        $this->assertNotSame('pages.timeline.progress', __('pages.timeline.progress'));
+    }
 }
