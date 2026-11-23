@@ -1,10 +1,14 @@
-/* Izzycar: formulário de importação (frontend.import-form-page). Melhoria progressiva:
-   sem JS o formulário faz um POST normal, com todos os passos e blocos visíveis.
-   Com JS: blocos condicionais (data-show-when + data-cond-required), modelos por marca,
-   fotos da retoma acumuladas e envio AJAX como no formulário anterior (o controller responde em JSON). */
+/* Izzycar: formulários públicos em etapas (importação [data-import-form]; avaliação de consignação e
+   retomas [data-iz-form]). Melhoria progressiva: sem JS o formulário faz um POST normal, com todos os
+   passos e blocos visíveis.
+   Com JS: blocos condicionais (data-show-when + data-cond-required), modelos por marca (select com
+   optgroups), fotos acumuladas (input[data-photos], ou retoma_photos[] na importação), maiúsculas em
+   [data-uppercase] e envio AJAX como nos formulários anteriores (os controllers respondem em JSON).
+   Mensagem de sucesso: #id em data-success (por omissão #import-success); alerta: seletor em data-alert
+   (por omissão [data-import-alert]); botão de envio: [data-import-submit] ou [data-iz-submit]. */
 (function (d, w) {
   'use strict';
-  var form = d.querySelector('[data-import-form]');
+  var form = d.querySelector('[data-import-form], [data-iz-form]');
   if (!form) return;
   var T = {};
   try { T = JSON.parse(form.getAttribute('data-i18n') || '{}'); } catch (e) {}
@@ -28,9 +32,14 @@
     sync();
   });
 
-  // Modelos da marca escolhida (sem JS: todos, agrupados por marca)
+  // Maiúsculas (p. ex. matrícula)
+  all('[data-uppercase]').forEach(function (f) {
+    f.addEventListener('input', function () { f.value = f.value.toUpperCase(); });
+  });
+
+  // Modelos da marca escolhida (sem JS: todos, agrupados por marca). Só com <select> nos dois campos.
   var brand = form.elements.brand, model = form.elements.model;
-  if (brand && model) {
+  if (brand && model && brand.tagName === 'SELECT' && model.tagName === 'SELECT') {
     var groups = {}, blank = model.options[0].cloneNode(true);
     all('optgroup', model).forEach(function (g) { groups[g.label] = [].slice.call(g.children); });
     var fill = function () {
@@ -46,8 +55,8 @@
     fill();
   }
 
-  // Fotos da retoma: acumula seleções (máx. 10, 5 MB cada), com miniaturas e remoção
-  var photos = one('input[type=file][name="retoma_photos[]"]'), files = [],
+  // Fotos: acumula seleções (máx. 10, 5 MB cada), com miniaturas e remoção
+  var photos = one('input[type=file][data-photos]') || one('input[type=file][name="retoma_photos[]"]'), files = [],
       list = one('[data-photo-list]'), count = one('[data-photo-count]'), perr = one('[data-photo-error]');
   function render(msg) {
     all('img', list).forEach(function (i) { URL.revokeObjectURL(i.src); });
@@ -130,15 +139,18 @@
   });
 
   // Envio AJAX (resposta JSON do controller); sem fetch, segue o POST normal
-  var btn = one('[data-import-submit]'), label = btn && one('[data-label]', btn),
-      alertBox = d.querySelector('[data-import-alert]'), ok = d.getElementById('import-success'), idle = label ? label.textContent : '';
+  var btn = one('[data-import-submit], [data-iz-submit]'), label = btn && one('[data-label]', btn),
+      alertBox = d.querySelector(form.getAttribute('data-alert') || '[data-import-alert]'),
+      ok = d.getElementById(form.getAttribute('data-success') || 'import-success'), idle = label ? label.textContent : '';
   function fail(msg) { alertBox.textContent = msg; alertBox.hidden = false; }
   form.addEventListener('submit', function (e) {
     if (!w.fetch || !w.FormData) return;
     e.preventDefault();
     var fd = new FormData(form);
-    fd.delete('retoma_photos[]');
-    files.forEach(function (f) { fd.append('retoma_photos[]', f); });
+    if (photos) {
+      fd.delete(photos.name);
+      files.forEach(function (f) { fd.append(photos.name, f); });
+    }
     btn.disabled = true;
     btn.setAttribute('aria-busy', 'true');
     if (label) label.textContent = T.sending;

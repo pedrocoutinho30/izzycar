@@ -822,6 +822,15 @@ main[tabindex="-1"]:focus { outline: none; }
 .iz-status__link { display: inline-flex; align-items: center; min-height: var(--iz-tap); font-weight: 600; color: var(--iz-accent); text-decoration: underline; text-underline-offset: 0.25em; }
 .iz-status__link:hover { color: var(--iz-text); }
 
+/* ---------- Consignação e retomas (formulários; só classes iz-sell-) ---------- */
+.iz-sell-form__choices { display: grid; gap: 0 var(--iz-s-8); }
+@media (min-width: 600px) { .iz-sell-form__choices--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.iz-sell-form__hint { display: block; color: var(--iz-muted); }
+.iz-sell-form__plate .iz-input { text-transform: uppercase; }
+.iz-sell-form__plate .iz-input::placeholder { text-transform: none; }
+.iz-sell-form__spaced { margin-top: var(--iz-s-6); }
+.iz-import-form .iz-heading + .iz-import-form__success, .iz-import-form .iz-heading + .iz-import-form__alert, .iz-import-form .iz-heading + form { margin-top: var(--iz-s-8); }
+
 /* ---------- Movimento ---------- */
 .iz-js .iz-reveal {
   opacity: 0;

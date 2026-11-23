@@ -3,10 +3,17 @@
 {{-- Página de serviço de legalização (spec §7), sobre <x-iz.service-page>.
      Dados do LegalizationController@getLegalizationPage (inalterado): $data (Page "legalizacao-automovel";
      $data->contents é uma Collection com subtitle, content e enum = passos {title, content}, todos do CMS).
-     O texto do CMS continua a ser editado no backoffice; o texto fixo está em lang/pt/legalization_page.php. --}}
+     O texto do CMS continua a ser editado no backoffice; o texto fixo está em lang/pt/legalization_page.php.
+     O SellingController@getSellingPage (inalterado) também renderiza esta view, com a página "venda-automovel"
+     (mesmos campos: subtitle, content, enum = enum_venda). Nesse caso o texto fixo vem de lang/pt/selling.php,
+     sem o texto nem os dados estruturados da legalização. --}}
 @php
     use App\Support\RichText;
     use Illuminate\Support\HtmlString;
+
+    // Página de venda (mesma estrutura, outro texto fixo, outra rota)
+    $isSelling = ($data->slug ?? null) === 'venda-automovel';
+    $t = $isSelling ? 'selling' : 'legalization_page';
 
     $seo = $data->seo;
     $seoKeywords = trim(($seo->meta_keywords ?? '').', '.($seo->meta_secundary_keywords ?? ''), ', ');
@@ -16,14 +23,23 @@
     $pageDescription = $cms->get('content');
     $cmsSteps = is_array($cms->get('enum')) ? array_values($cms->get('enum')) : [];
 
-    $faqItems = collect(__('legalization_page.faq.items'))->map(fn ($i) => $i + ['text' => $i['a']])->all();
+    $faqItems = $isSelling ? [] : collect(__('legalization_page.faq.items'))->map(fn ($i) => $i + ['text' => $i['a']])->all();
 
     $phone = preg_replace('/[^\d+]/', '', (string) \App\Models\Setting::cachedValue('phone', ''));
-    $pageUrl = route('frontend.legalization');
+    $pageUrl = route($isSelling ? 'frontend.selling' : 'frontend.legalization');
+    $ctaUrl = $isSelling ? route('vehicles.list') : route('frontend.form-import');
 
     // Dados estruturados: os mesmos tipos e texto da página anterior (Service, BreadcrumbList, HowTo),
-    // mais a FAQPage da FAQ visível.
-    $jsonLd = [[
+    // mais a FAQPage da FAQ visível. Na venda só o BreadcrumbList (não há texto de serviço/FAQ para a venda).
+    $breadcrumbLd = [
+        '@context' => 'https://schema.org',
+        '@type' => 'BreadcrumbList',
+        'itemListElement' => [
+            ['@type' => 'ListItem', 'position' => 1, 'name' => __('site.breadcrumb_home'), 'item' => route('frontend.home')],
+            ['@type' => 'ListItem', 'position' => 2, 'name' => __($t.'.schema.breadcrumb'), 'item' => $pageUrl],
+        ],
+    ];
+    $jsonLd = $isSelling ? [$breadcrumbLd] : [[
         '@context' => 'https://schema.org',
         '@type' => 'Service',
         'name' => __('legalization_page.schema.service.name'),
@@ -49,15 +65,8 @@
             'availability' => 'https://schema.org/InStock',
             'url' => $pageUrl,
         ],
-    ], [
-        '@context' => 'https://schema.org',
-        '@type' => 'BreadcrumbList',
-        'itemListElement' => [
-            ['@type' => 'ListItem', 'position' => 1, 'name' => __('site.breadcrumb_home'), 'item' => route('frontend.home')],
-            ['@type' => 'ListItem', 'position' => 2, 'name' => __('legalization_page.schema.breadcrumb'), 'item' => $pageUrl],
-        ],
-    ]];
-    if ($cmsSteps) {
+    ], $breadcrumbLd];
+    if ($cmsSteps && ! $isSelling) {
         $jsonLd[] = [
             '@context' => 'https://schema.org',
             '@type' => 'HowTo',
@@ -71,7 +80,7 @@
             ])->all(),
         ];
     }
-    $jsonLd[] = [
+    if ($faqItems) $jsonLd[] = [
         '@context' => 'https://schema.org',
         '@type' => 'FAQPage',
         'mainEntity' => collect($faqItems)->map(fn ($i) => [
@@ -83,7 +92,7 @@
 @endphp
 
 @section('seo')
-<x-iz.seo :seo="$seo" :title="($seo->title ?? null) ?: __('legalization_page.title')" :canonical="($seo->canonical_url ?? null) ?: $pageUrl" />
+<x-iz.seo :seo="$seo" :title="($seo->title ?? null) ?: __($t.'.title')" :canonical="($seo->canonical_url ?? null) ?: $pageUrl" />
 @if($seoKeywords)
 <meta name="keywords" content="{{ $seoKeywords }}">
 @endif
@@ -97,30 +106,32 @@
 
 @section('content')
 <x-iz.service-page
-    class="iz-legalization"
-    :eyebrow="__('legalization_page.eyebrow')"
-    :title="__('legalization_page.title')"
+    :class="$isSelling ? 'iz-selling' : 'iz-legalization'"
+    :eyebrow="__($t.'.eyebrow')"
+    :title="__($t.'.title')"
     :subtitle="$pageSubtitle"
-    :breadcrumb="[['label' => __('site.breadcrumb_home'), 'url' => route('frontend.home')], ['label' => __('legalization_page.breadcrumb')]]"
-    :for-whom-title="__('legalization_page.for_whom.title')"
-    :includes-title="__('legalization_page.includes.title')"
-    :steps-eyebrow="__('legalization_page.steps.eyebrow')"
-    :steps-title="__('legalization_page.steps.title')"
-    :faq-eyebrow="__('legalization_page.faq.eyebrow')"
-    :faq-title="__('legalization_page.faq.title')"
-    :cta-title="__('legalization_page.cta.title')"
-    :cta-text="__('legalization_page.cta.text')">
+    :breadcrumb="[['label' => __('site.breadcrumb_home'), 'url' => route('frontend.home')], ['label' => __($t.'.breadcrumb')]]"
+    :for-whom-title="$isSelling ? null : __($t.'.for_whom.title')"
+    :includes-title="$isSelling ? null : __($t.'.includes.title')"
+    :steps-eyebrow="__($t.'.steps.eyebrow')"
+    :steps-title="__($t.'.steps.title')"
+    :faq-eyebrow="$isSelling ? null : __($t.'.faq.eyebrow')"
+    :faq-title="$isSelling ? null : __($t.'.faq.title')"
+    :cta-title="__($t.'.cta.title')"
+    :cta-text="__($t.'.cta.text')">
 
     <x-slot:actions>
-        <x-iz.button :href="route('frontend.form-import')" icon="arrow-right">{{ __('legalization_page.cta_primary') }}</x-iz.button>
+        <x-iz.button :href="$ctaUrl" icon="arrow-right">{{ __($t.'.cta_primary') }}</x-iz.button>
     </x-slot:actions>
 
     @if(filled($pageDescription))
     <x-slot:intro>{!! RichText::display($pageDescription) !!}</x-slot:intro>
     @endif
 
-    <x-slot:for_whom><x-iz.check-list :items="__('legalization_page.for_whom.items')" /></x-slot:for_whom>
-    <x-slot:includes><x-iz.check-list :items="__('legalization_page.includes.items')" /></x-slot:includes>
+    @unless($isSelling)
+    <x-slot:for_whom><x-iz.check-list :items="__($t.'.for_whom.items')" /></x-slot:for_whom>
+    <x-slot:includes><x-iz.check-list :items="__($t.'.includes.items')" /></x-slot:includes>
+    @endunless
 
     @if($cmsSteps)
     <x-slot:steps>
@@ -132,15 +143,17 @@
     </x-slot:steps>
     @endif
 
+    @if($faqItems)
     <x-slot:faq>
         <x-iz.faq :items="collect($faqItems)->map(fn ($i) => ['q' => $i['q'], 'a' => $i['a']])->all()" class="iz-reveal" />
     </x-slot:faq>
+    @endif
 
     <x-slot:cta>
-        <x-iz.button :href="route('frontend.form-import')" icon="arrow-right">{{ __('legalization_page.cta_primary') }}</x-iz.button>
+        <x-iz.button :href="$ctaUrl" icon="arrow-right">{{ __($t.'.cta_primary') }}</x-iz.button>
         @if($phone !== '')
         <x-iz.button :href="'tel:'.$phone" variant="secondary">
-            <x-iz.icon name="phone" size="20" />{{ __('legalization_page.cta_phone') }}
+            <x-iz.icon name="phone" size="20" />{{ __($t.'.cta_phone') }}
         </x-iz.button>
         @endif
     </x-slot:cta>

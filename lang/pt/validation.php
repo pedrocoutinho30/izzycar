@@ -2,7 +2,7 @@
 
 // Tradução parcial: as restantes mensagens de validação caem no fallback (lang/en).
 // Aqui ficam as da política de palavras-passe (Password::defaults()) e as que ela usa,
-// e as das regras do formulário de importação (ImportController::submitFormImport), que sem
+// e as das regras dos formulários públicos (importação, avaliação de consignação, retomas), que sem
 // tradução apareciam ao visitante como a chave crua ("validation.accepted").
 return [
     'accepted' => 'Tem de aceitar :attribute.',
@@ -60,5 +60,21 @@ return [
         'year_min' => 'ano mínimo',
         'km_max' => 'quilómetros máximo',
         'gearbox' => 'caixa',
+        // Avaliação de consignação e retomas (nomes neutros, partilhados com outros formulários)
+        'brand' => 'marca',
+        'model' => 'modelo',
+        'year' => 'ano',
+        'fuel' => 'combustível',
+        'km' => 'quilómetros',
+        'kilometers' => 'quilómetros',
+        'plate' => 'matrícula',
+        'condition' => 'estado geral',
+        'body_type' => 'tipo de carroçaria',
+        'sale_type' => 'tipo de venda',
+        'privacy_consent' => 'o tratamento dos dados pessoais',
+    ],
+    'custom' => [
+        // Consentimento obrigatório (required|accepted): a mesma frase do "accepted".
+        'privacy_consent' => ['required' => 'Tem de aceitar o tratamento dos dados pessoais.'],
     ],
 ];
