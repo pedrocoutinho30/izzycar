@@ -1,3 +1,106 @@
 # Redesign do site público — notas de deploy
 
-- Sitemap: não copiar o `public/sitemap.xml` estático. A rota dinâmica `frontend.sitemap` só responde se o ficheiro for removido da pasta pública do domínio (o ficheiro estático tem precedência no servidor).
+Ramo `redesign/website-premium-i18n`. Publicar só depois de autorização do Pedro. O `git pull` **não** atualiza a
+pasta pública do domínio: os ficheiros de `public/` copiam-se à mão.
+
+## 0. Obrigatório no servidor, depois do `git pull`
+
+1. **`composer dump-autoload -o`** — o `composer.json` passa a carregar `app/helpers_i18n.php` (`autoload.files`:
+   `localized_route()`, `locale_url()`, `iz_money()`, `iz_number()`, `iz_date()`). Sem isto **todas** as páginas
+   públicas dão erro 500 ("Call to undefined function localized_route()"). Não há dependências novas (nem composer
+   nem npm): só regenerar o autoload.
+2. `php artisan view:clear` e `php artisan cache:clear` (as views compiladas antigas e as caches públicas — menus,
+   logótipo, definições — têm de ser refeitas).
+3. **Sem migrations.** O redesign não acrescenta nenhuma (`git diff main..HEAD -- database` vazio). Não correr
+   `migrate` por causa deste deploy.
+4. `.env` de produção: `APP_LOCALE` e `APP_FALLBACK_LOCALE` têm de estar ausentes ou a `pt` (o `config/app.php`
+   passou o valor por omissão de `en` para `pt`; se o `.env` tiver `en`, os textos de `lang/pt` não aparecem).
+
+## 1. Ficheiros de `public/` a copiar à mão
+
+Lista exata de `git diff main..HEAD --name-status -- public` (A = novo, M = alterado):
+
+| Estado | Ficheiro |
+|---|---|
+| A | `public/css/izzy.css` |
+| A | `public/js/izzy.js` |
+| A | `public/js/izzy-carousel.js` |
+| A | `public/js/izzy-import-form.js` |
+| A | `public/js/izzy-news.js` |
+| A | `public/js/izzy-simulator.js` |
+| A | `public/js/izzy-vehicle-detail.js` |
+| A | `public/js/izzy-vehicles.js` |
+| A | `public/fonts/montserrat/montserrat-latin-600-normal.woff2` |
+| A | `public/fonts/montserrat/montserrat-latin-700-normal.woff2` |
+| A | `public/fonts/montserrat/OFL.txt` |
+| A | `public/fonts/open-sans/open-sans-latin-400-normal.woff2` |
+| A | `public/fonts/open-sans/open-sans-latin-600-normal.woff2` |
+| A | `public/fonts/open-sans/OFL.txt` |
+
+- Sem imagens novas: as que as páginas novas usam (`img/hero-640.webp`, `img/hero-1024.webp`, `img/logo-*`,
+  `img/manual/*`) já estão no `main`.
+- Copiar **todos** os JS: sem o `izzy-import-form.js` o formulário de importação/consignação/retomas mostra JSON
+  em bruto depois de enviar; sem o `izzy.js` o menu móvel e o aviso de cookies não funcionam.
+- Apagados no ramo, sem uso em nenhuma view (D): `public/css/layout.css`, `public/css/original.css`,
+  `public/js/click-scroll.js`. **Não é preciso apagá-los no servidor** (ninguém os pede); podem ficar.
+- Nada mais muda em `public/` (`.htaccess`, `index.php`, `sw.js`, `manifest`, `robots.txt` iguais ao `main`).
+
+## 2. Sitemap
+
+- Não copiar o `public/sitemap.xml` do repositório. A rota dinâmica `/sitemap.xml` (`frontend.sitemap`) só
+  responde se **não** houver ficheiro `sitemap.xml` na pasta pública do domínio (o ficheiro estático tem precedência
+  no servidor): remover o existente.
+- **Atenção (decisão do Pedro):** o agendador corre `sitemap:generate` todos os dias (`app/Console/Kernel.php`) e
+  esse comando grava `public_path('sitemap.xml')`. Se o `public_path()` de produção for a pasta servida, o ficheiro
+  estático volta a aparecer no dia seguinte e tapa a rota dinâmica. Opções: desligar a linha do agendador (alteração
+  de uma linha, fora do âmbito do redesign) ou manter o ficheiro gerado e aceitar que a rota fica só de reserva.
+
+## 3. Definições (`settings`) esperadas em produção
+
+- `phone` em formato internacional (`+351 9XX XXX XXX`): o WhatsApp (botão flutuante, home, detalhe de viatura,
+  importação) usa os dígitos deste valor em `wa.me/…` e precisa do indicativo.
+- `email`: rodapé, /brevemente, linha do tempo cancelada (se faltar, o bloco esconde-se).
+- `logo`: header, menu móvel e rodapé (sem a definição usa o ficheiro local `img/logo-transparente.png`).
+- `address`, `facebook`, `insta`, `vat_number`: rodapé, JSON-LD e páginas legais.
+- `maintenance_mode`: continua a servir `/brevemente` (agora no layout novo, em modo "bare").
+
+## 4. Depois de copiar
+
+Percorrer em 360/768/1280 px: `/`, `/importacao`, `/formulario-importacao`, `/legalizacao`, `/viaturas` + um
+detalhe, `/consignacao`, `/retomas`, `/venda`, `/simulador-custos`, `/noticias` + uma notícia, `/politica-privacidade`,
+`/termos-condicoes`, `/seja-angariador`, `/registo-angariador`, `/brevemente`, `/sitemap.xml`. Enviar um formulário de teste (importação) e confirmar a
+mensagem de sucesso (não JSON). Lighthouse manual (Performance, Acessibilidade, SEO).
+
+## 5. Pontos para o Pedro decidir/confirmar (do registo do trabalho)
+
+Detalhe e texto novo por página em `.superpowers/sdd/2026-11-23-redesign-website/pedro-review.md`.
+
+- **/retomas** dava 500 desde 2025-12-03 (view apagada); foi recriada (com honeypot). Confirmar se a página deve
+  existir (o rodapé já não a liga). Confirmar o sentido de **/venda** (CTA "Ver viaturas") e que a página CMS
+  `venda-automovel` existe (sem ela, 404).
+- **Simulador de custos:** o email ao cliente soma +300 € aos serviços, a página de resultado soma +200 €
+  (`CostSimulatorController`, lógica não alterada) — escolher o valor e corrigir à parte.
+- Envio sem JavaScript dos formulários públicos devolve JSON em bruto (o controller responde sempre JSON) — aprovar
+  um redirect para pedidos não-JSON numa alteração à parte.
+- `lang/pt/validation.php` (global, também afeta o backoffice): mensagens/atributos acrescentados (`phone` →
+  "telemóvel", `condition` → "estado geral", `gearbox` → "caixa", `max.array` fala em "ficheiros") — confirmar
+  ou neutralizar.
+- Home: deixou de ter a ligação de avaliação Google e o CTA "Simular custos" no hero; "custos explicados antes de
+  decidir" é um compromisso novo; a foto do hero parece gerada — enviar uma foto real. Testemunhos reais (escondidos
+  se não houver).
+- Logótipo só existe a dourado (~3:1 sobre o fundo escuro do rodapé) — considerar variante clara.
+- Viaturas: cartões sem WhatsApp/partilha/potência no desktop; cartão mostra `year` (não `year_label`); detalhe
+  sem a barra fixa "Pedir informações" nem os selos "Compra Segura/Processo Transparente"; "Resposta em menos de 24
+  horas." mantido.
+- Legalização: o JSON-LD diz "cálculo e pagamento de ISV" / "cotação gratuitamente", diferente do texto visível;
+  confirmar que cada processo tem página de estado.
+- Simulador: página de resultado (mostra o nome do cliente) continua indexável como antes — recomenda-se noindex.
+- Notícias: saiu a barra lateral "Serviços" (ligações internas).
+- /brevemente (também página de manutenção) responde 200 indexável — recomenda-se 503 ou noindex. Contactos de
+  /brevemente e da linha do tempo cancelada passam a vir das definições.
+- /registo-angariador passou a ter header e rodapé do site (antes isolada).
+- Proposta pública: migração mínima (estilo antigo mantido) — o "novo estilo" fica como trabalho futuro.
+  `/definir-password` não foi migrada (é do backoffice).
+- Termos: duas datas diferentes ("Junho de 2026" no topo, "Janeiro de 2026" no fim) — já era assim; escolher.
+- Cookie `iz_locale` ficou fora da encriptação (`EncryptCookies::$except`) para o JS o ler — reverter é 1 linha.
+- O seletor de idioma só aparece com mais de um idioma em `config/locales.php`; hoje só `pt`.
