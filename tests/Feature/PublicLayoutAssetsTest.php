@@ -46,19 +46,20 @@ class PublicLayoutAssetsTest extends TestCase
 
     public function test_scripts_are_deferred_and_unused_plugins_removed(): void
     {
-        // Nenhuma página pública usa já o layout antigo (privacidade e termos passaram a layouts.iz, Task 14):
-        // renderiza-se o próprio layout antigo com um conteúdo mínimo.
-        $html = \Illuminate\Support\Facades\Blade::render("@extends('frontend.partials.layout')\n@section('content')x@endsection");
+        // Antes verificava o layout antigo (frontend.partials.layout, removido na Task 15). Agora as páginas
+        // públicas reais (layouts.iz): todo o <script src> é diferido e não há jQuery, Bootstrap nem plugins antigos.
+        foreach (['frontend.privacy', 'frontend.terms', 'frontend.news', 'vehicles.list'] as $route) {
+            $html = $this->get(route($route))->assertOk()->getContent();
 
-        foreach (['jquery.min.js', 'bootstrap.bundle.min.js', 'custom.js'] as $file) {
-            $this->assertMatchesRegularExpression('#<script src="[^"]*js/' . preg_quote($file, '#') . '" defer></script>#', $html);
+            preg_match_all('#<script\b[^>]*\bsrc="[^"]*"[^>]*>#', $html, $m);
+            $this->assertNotEmpty($m[0], $route);
+            foreach ($m[0] as $tag) {
+                $this->assertMatchesRegularExpression('#\s(defer|async)[\s>]#', $tag, $route . ': ' . $tag);
+            }
+            foreach (['jquery', 'bootstrap.bundle', 'custom.js', 'jquery.sticky.js', 'click-scroll.js'] as $legacy) {
+                $this->assertStringNotContainsString($legacy, $html, $route . ': ' . $legacy);
+            }
         }
-        $this->assertStringNotContainsString('jquery.sticky.js', $html);
-        $this->assertStringNotContainsString('click-scroll.js', $html);
-
-        // Ordem: jQuery antes de bootstrap e custom.js
-        $this->assertLessThan(strpos($html, 'bootstrap.bundle.min.js'), strpos($html, 'jquery.min.js'));
-        $this->assertLessThan(strpos($html, 'custom.js'), strpos($html, 'bootstrap.bundle.min.js'));
     }
 
     public function test_footer_and_layout_use_cached_settings(): void

@@ -67,13 +67,18 @@ class PublicPerformancePhase2Test extends TestCase
         $this->assertSame(1, substr_count($html, '<h1'));
     }
 
-    public function test_mobile_footer_titles_are_h2(): void
+    public function test_footer_titles_are_h2(): void
     {
-        // Rodapé do layout antigo; privacidade passou a layouts.iz (Task 14), por isso renderiza-se o layout antigo.
-        $html = \Illuminate\Support\Facades\Blade::render("@extends('frontend.partials.layout')\n@section('content')x@endsection");
+        // Antes verificava o rodapé móvel do layout antigo (removido na Task 15). Agora o rodapé de layouts.iz numa
+        // página real: todos os títulos são <h2> (sem saltos de nível) e a coluna de contacto existe.
+        $html = $this->get(route('frontend.privacy'))->assertOk()->getContent();
+        preg_match('#<footer\b.*?</footer>#s', $html, $m);
+        $footer = $m[0] ?? '';
 
-        $this->assertStringNotContainsString('<h5 class="footer-mobile-title"', $html);
-        $this->assertStringContainsString('<h2 class="footer-mobile-title">Contacto</h2>', $html);
+        $this->assertNotSame('', $footer);
+        $this->assertDoesNotMatchRegularExpression('#<h[13-6]\b#', $footer);
+        $this->assertGreaterThanOrEqual(3, preg_match_all('#<h2 class="iz-footer__title[^"]*"#', $footer));
+        $this->assertStringContainsString('<h2 class="iz-footer__title" id="iz-footer-contact">' . e(__('footer.contact')) . '</h2>', $footer);
     }
 
     public function test_swiper_css_only_on_pages_with_carousel(): void
