@@ -31,6 +31,7 @@ return [
         'select' => 'Selecione',
     ],
     // Títulos por omissão de <x-iz.service-page> (cada página pode passar os seus).
+    'carousel' => ['prev' => 'Anterior', 'next' => 'Seguinte'],
     'service' => [
         'for_whom' => 'Para quem é',
         'includes' => 'O que inclui',

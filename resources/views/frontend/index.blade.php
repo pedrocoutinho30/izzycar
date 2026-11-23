@@ -1,7 +1,7 @@
 @extends('layouts.iz')
 
 {{-- Homepage (spec §6): hero, serviços, como funciona, confiança, viaturas em destaque e CTA final.
-     Dados do VehiclesController@index: $page (seo), $last_vehicles, $partners. $reviews/$media não são mostrados (sem testemunhos na home). --}}
+     Dados do VehiclesController@index: $page (seo), $last_vehicles, $reviews (testemunhos publicados). --}}
 @php
     $seo = $page->seo;
     $seoKeywords = trim(($seo->meta_keywords ?? '').', '.($seo->meta_secundary_keywords ?? ''), ', ');
@@ -71,7 +71,7 @@
     </ol>
 </x-iz.section>
 
-{{-- 4. Confiança e transparência (sem números, testemunhos nem avaliações) --}}
+{{-- 4. Confiança e transparência --}}
 <x-iz.section class="iz-home-trust">
     <div class="iz-home-trust__grid">
         <x-iz.heading :eyebrow="__('home.trust.eyebrow')" :title="__('home.trust.title')" class="iz-reveal" />
@@ -87,26 +87,31 @@
             @endforeach
         </ul>
     </div>
+</x-iz.section>
 
-    @if(($partners ?? collect())->isNotEmpty())
-    <div class="iz-home-partners iz-reveal">
-        <h3 class="iz-home-partners__title">{{ __('home.trust.partners') }}</h3>
-        <ul class="iz-home-partners__list">
-            @foreach($partners as $partner)
-            <li>
-                @if($partner->url)
-                <a href="{{ $partner->url }}" target="_blank" rel="noopener noreferrer" title="{{ $partner->name }}">
-                    <img src="{{ asset('storage/' . $partner->image_thumb) }}" alt="{{ $partner->name }}" width="107" height="70" loading="lazy" decoding="async">
-                </a>
-                @else
-                <img src="{{ asset('storage/' . $partner->image_thumb) }}" alt="{{ $partner->name }}" width="107" height="70" loading="lazy" decoding="async">
+{{-- 4b. Testemunhos (só publicados; texto original, apenas encurtado) --}}
+@php $homeReviews = ($reviews ?? collect())->filter(fn ($r) => filled($r->comment))->take(9); @endphp
+@if($homeReviews->isNotEmpty())
+<x-iz.section tone="soft" class="iz-home-testimonials">
+    <x-iz.heading :eyebrow="__('home.testimonials.eyebrow')" :title="__('home.testimonials.title')" class="iz-reveal" />
+    <x-iz.carousel :label="__('home.testimonials.title')" class="iz-carousel--quotes">
+        <ul class="iz-carousel__track iz-quotes" data-carousel-track>
+            @foreach($homeReviews as $review)
+            @php $stars = max(0, min(5, (int) round($review->rating ?? 0))); @endphp
+            <li class="iz-quote">
+                @if($stars > 0)
+                <div class="iz-stars" role="img" aria-label="{{ __('home.testimonials.rating', ['rating' => $stars]) }}">
+                    @for($i = 1; $i <= 5; $i++)<x-iz.icon name="star" size="20" @class(['iz-stars__star', 'is-on' => $i <= $stars]) />@endfor
+                </div>
                 @endif
+                <blockquote class="iz-quote__text">{{ Str::limit(trim($review->comment), 260) }}</blockquote>
+                <p class="iz-quote__by"><strong>{{ $review->name }}</strong>@if($review->origin && isset(App\Models\Testimonial::ORIGINS[$review->origin])) <span>· {{ App\Models\Testimonial::ORIGINS[$review->origin] }}</span>@endif</p>
             </li>
             @endforeach
         </ul>
-    </div>
-    @endif
+    </x-iz.carousel>
 </x-iz.section>
+@endif
 
 {{-- 5. Viaturas em destaque (só com stock publicado) --}}
 @if($last_vehicles->isNotEmpty())

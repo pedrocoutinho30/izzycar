@@ -7,6 +7,7 @@
     'includesTitle' => null,
     'stepsEyebrow' => null,
     'stepsTitle' => null,
+    'stepsCarousel' => false,
     'faqEyebrow' => null,
     'faqTitle' => null,
     'ctaTitle' => null,
@@ -63,7 +64,13 @@
     @if($filled($steps ?? null))
     <x-iz.section tone="soft" id="passos">
         <x-iz.heading :eyebrow="$stepsEyebrow" :title="$stepsTitle ?? __('site.service.steps')" class="iz-reveal" />
+        @if($stepsCarousel)
+        <x-iz.carousel :label="$stepsTitle ?? __('site.service.steps')" class="iz-carousel--steps">
+            <ol class="iz-step-list iz-service__steps iz-carousel__track" data-carousel-track>{{ $demote($steps) }}</ol>
+        </x-iz.carousel>
+        @else
         <ol class="iz-step-list iz-service__steps">{{ $demote($steps) }}</ol>
+        @endif
     </x-iz.section>
     @endif
 

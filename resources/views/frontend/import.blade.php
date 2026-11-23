@@ -128,6 +128,7 @@
     :includes-title="__('import.page.includes.title')"
     :steps-eyebrow="__('import.page.steps.eyebrow')"
     :steps-title="__('import.page.steps.title')"
+    :steps-carousel="true"
     :faq-eyebrow="__('import.page.faq.eyebrow')"
     :faq-title="__('import.page.faq.title')"
     :cta-title="__('import.page.cta.title')"

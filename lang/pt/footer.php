@@ -10,15 +10,11 @@ return [
     'service_links' => [
         ['label' => 'Importação', 'route' => 'frontend.import'],
         ['label' => 'Legalização', 'route' => 'frontend.legalization'],
-        ['label' => 'Consignação', 'route' => 'frontend.consignment'],
-        ['label' => 'Retomas', 'route' => 'frontend.trade-in'],
-        ['label' => 'Venda', 'route' => 'frontend.selling'],
         ['label' => 'Simulador de custos', 'route' => 'frontend.cost-simulator'],
     ],
     'company_links' => [
         ['label' => 'Viaturas', 'route' => 'vehicles.list'],
         ['label' => 'Notícias', 'route' => 'frontend.news'],
-        ['label' => 'Ser angariador', 'route' => 'public.angariador.landing'],
         ['label' => 'Política de privacidade', 'route' => 'frontend.privacy'],
         ['label' => 'Termos e condições', 'route' => 'frontend.terms'],
     ],

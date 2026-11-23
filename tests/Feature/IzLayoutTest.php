@@ -214,13 +214,18 @@ class IzLayoutTest extends TestCase
         $footer = $m[0] ?? '';
         $this->assertNotSame('', $footer, 'Falta o <footer>.');
 
-        foreach (['frontend.trade-in', 'frontend.selling', 'frontend.consignment', 'frontend.privacy', 'frontend.terms'] as $name) {
+        foreach (['frontend.privacy', 'frontend.terms'] as $name) {
             $this->assertStringContainsString('href="'.localized_route($name).'"', $footer, $name);
+        }
+        foreach (['frontend.trade-in', 'frontend.selling', 'frontend.consignment', 'public.angariador.landing'] as $name) {
+            $this->assertStringNotContainsString('href="'.localized_route($name).'"', $footer, $name);
         }
         $this->assertStringContainsString('href="tel:+351912345678"', $footer);
         $this->assertStringContainsString('href="mailto:geral@exemplo.pt"', $footer);
         $this->assertStringContainsString('href="https://www.facebook.com/exemplo"', $footer);
         $this->assertStringContainsString('href="https://www.instagram.com/exemplo/"', $footer);
+        $this->assertMatchesRegularExpression('#<a class="iz-footer__social-link" href="https://wa\.me/351912345678"[^>]*aria-label="WhatsApp"><svg#', $footer);
+        $this->assertMatchesRegularExpression('#href="https://www\.facebook\.com/exemplo"[^>]*aria-label="Facebook"><svg#', $footer);
         $this->assertMatchesRegularExpression('#<a [^>]*data-cookie-prefs#', $footer);
         $this->assertSame(3, substr_count($footer, 'class="iz-footer__title"'));
     }

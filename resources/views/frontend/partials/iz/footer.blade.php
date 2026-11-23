@@ -8,6 +8,7 @@
     $socials = array_filter([
         'facebook' => $iz_fb ?? null,
         'instagram' => $iz_ig ?? null,
+        'whatsapp' => $footWa ? 'https://wa.me/'.$footWa : null,
     ]);
 @endphp
 <footer class="iz-footer" aria-label="{{ __('footer.label') }}">
@@ -19,7 +20,7 @@
                 @if($socials)
                 <ul class="iz-footer__social" aria-label="{{ __('footer.social_label') }}">
                     @foreach($socials as $key => $url)
-                    <li><a href="{{ $url }}" target="_blank" rel="noopener">{{ __('footer.'.$key) }}</a></li>
+                    <li><a class="iz-footer__social-link" href="{{ $url }}" target="_blank" rel="noopener" aria-label="{{ __('footer.'.$key) }}"><x-iz.icon :name="$key" size="22" /></a></li>
                     @endforeach
                 </ul>
                 @endif
@@ -65,9 +66,6 @@
                     <ul class="iz-footer__list">
                         @if($footPhone)
                         <li><a href="tel:{{ preg_replace('/[^\d+]/', '', $footPhone) }}">{{ $footPhone }}</a></li>
-                        @endif
-                        @if($footWa)
-                        <li><a href="https://wa.me/{{ $footWa }}" target="_blank" rel="noopener">{{ __('footer.whatsapp') }}</a></li>
                         @endif
                         @if($footEmail)
                         <li><a href="mailto:{{ $footEmail }}">{{ $footEmail }}</a></li>

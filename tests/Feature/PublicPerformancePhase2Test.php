@@ -128,24 +128,6 @@ class PublicPerformancePhase2Test extends TestCase
         $this->assertNull(app(ThumbnailService::class)->generate('partners/nao-existe.png', 280));
     }
 
-    public function test_home_partner_logos_use_thumbnail_when_available_and_lazy_attrs(): void
-    {
-        Storage::fake('public');
-        $with = UploadedFile::fake()->image('a.png', 800, 522)->storeAs('partners', 'with.png', 'public');
-        app(ThumbnailService::class)->generate($with, ThumbnailService::PARTNER_WIDTH);
-        $without = UploadedFile::fake()->image('b.png', 800, 522)->storeAs('partners', 'without.png', 'public');
-
-        Partner::create(['name' => 'Com', 'image' => $with, 'show_on_site' => true]);
-        Partner::create(['name' => 'Sem', 'image' => $without, 'show_on_site' => true]);
-
-        $html = $this->home();
-
-        $this->assertStringContainsString('storage/partners/with-280w.webp', $html);
-        $this->assertStringNotContainsString('storage/partners/with.png', $html);
-        $this->assertStringContainsString('storage/partners/without.png', $html); // fallback ao original
-        $this->assertSame(2, preg_match_all('#<img src="[^"]*partners/[^"]*" alt="[^"]*" width="107" height="70" loading="lazy" decoding="async">#', $html));
-    }
-
     public function test_logo_srcset_only_when_variant_exists(): void
     {
         Storage::fake('public');

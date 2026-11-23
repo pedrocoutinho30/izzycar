@@ -74,7 +74,12 @@ return [
                 'text' => 'Da procura à legalização, tratamos de tudo até o carro estar pronto a conduzir.',
             ],
         ],
-        'partners' => 'Parceiros',
+    ],
+
+    'testimonials' => [
+        'eyebrow' => 'Testemunhos',
+        'title' => 'O que dizem os nossos clientes',
+        'rating' => ':rating em 5 estrelas',
     ],
 
     'vehicles' => [

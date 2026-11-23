@@ -118,20 +118,34 @@ class IzHomeTest extends TestCase
         }
     }
 
-    public function test_no_statistics_testimonials_or_ratings(): void
+    public function test_shows_only_published_testimonials_without_statistics(): void
     {
         Testimonial::create(['name' => 'Cliente Exemplo', 'rating' => 5, 'comment' => 'Comentário de teste', 'origin' => 'google', 'published' => true]);
+        Testimonial::create(['name' => 'Cliente Oculto', 'rating' => 5, 'comment' => 'Não publicado', 'origin' => 'google', 'published' => false]);
 
         $html = $this->home();
         $content = substr($html, strpos($html, '<main'), strpos($html, '</main>') - strpos($html, '<main'));
 
-        $this->assertStringNotContainsStringIgnoringCase('testimonial', $content);
-        $this->assertStringNotContainsString('Cliente Exemplo', $content);
+        $this->assertStringContainsString(e(__('home.testimonials.title')), $content);
+        $this->assertStringContainsString('Cliente Exemplo', $content);
+        $this->assertStringContainsString('Comentário de teste', $content);
+        $this->assertStringContainsString('aria-label="'.e(__('home.testimonials.rating', ['rating' => 5])).'"', $content);
+        $this->assertSame(5, substr_count($content, 'iz-stars__star is-on'));
+        $this->assertStringNotContainsString('Cliente Oculto', $content);
         $this->assertStringNotContainsString('Google Reviews', $content);
-        $this->assertDoesNotMatchRegularExpression('#\+\s?\d+|\d+\s?\+|\d+\s?%|\d+\s+(clientes|viaturas|carros|anos)#iu', strip_tags($content));
-        foreach (['melhor', 'imperdí'] as $superlative) {
-            $this->assertStringNotContainsStringIgnoringCase($superlative, strip_tags($content));
-        }
+        $this->assertStringNotContainsString('aggregateRating', $html);
+    }
+
+    public function test_testimonials_block_hidden_without_testimonials(): void
+    {
+        $this->assertStringNotContainsString(e(__('home.testimonials.title')), $this->home());
+    }
+
+    public function test_home_does_not_show_partners(): void
+    {
+        \App\Models\Partner::create(['name' => 'Parceiro X', 'image' => 'partners/x.png', 'show_on_site' => true]);
+
+        $this->assertStringNotContainsString('partners/x.png', $this->home());
     }
 
     public function test_featured_vehicles_block_shows_published_vehicles_with_price_and_link(): void

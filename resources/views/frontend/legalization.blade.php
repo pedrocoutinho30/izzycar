@@ -115,6 +115,7 @@
     :includes-title="$isSelling ? null : __($t.'.includes.title')"
     :steps-eyebrow="__($t.'.steps.eyebrow')"
     :steps-title="__($t.'.steps.title')"
+    :steps-carousel="true"
     :faq-eyebrow="$isSelling ? null : __($t.'.faq.eyebrow')"
     :faq-title="$isSelling ? null : __($t.'.faq.title')"
     :cta-title="__($t.'.cta.title')"

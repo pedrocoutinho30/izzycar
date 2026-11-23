@@ -11,7 +11,6 @@ use App\Support\VehicleCache;
 use Illuminate\Support\Facades\Cache;
 use \App\Models\Page;
 use App\Models\Testimonial;
-use App\Models\Partner;
 
 class VehiclesController extends Controller
 {
@@ -87,9 +86,7 @@ class VehiclesController extends Controller
             ->with('contents')
             ->firstOrFail();
 
-        $partners = Partner::where('show_on_site', true)->whereNotNull('image')->get();
-
-        return view('frontend.index', compact('vehicles_count', 'last_vehicles', 'vehicles', 'page', 'reviews', 'media', 'partners'));
+        return view('frontend.index', compact('vehicles_count', 'last_vehicles', 'vehicles', 'page', 'reviews', 'media'));
     }
 
     public function vehicles(Request $request)
