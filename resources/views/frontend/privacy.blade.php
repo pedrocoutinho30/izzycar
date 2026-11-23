@@ -2,7 +2,8 @@
 
 {{-- Política de Privacidade (/politica-privacidade).
      O texto jurídico (introdução e secções dentro de [data-legal-body]) é o da página anterior, palavra por palavra e com a
-     mesma pontuação: só mudou o invólucro (classes iz-legal-*, ícones decorativos retirados, tabela de conservação em <table>).
+     mesma pontuação: só mudou o invólucro (classes iz-legal-*, ícones decorativos retirados, tabela de conservação em <table>, com cabeçalhos de linha e o
+     título da secção como nome acessível — sem <caption>, para o texto jurídico ficar igual).
      Só o microtexto de interface (eyebrow, subtítulo, rótulos do índice) está em lang/pt/legal.php.
      O teste IzLegalPagesTest compara o texto desta zona com tests/Fixtures/legal/privacy.txt. --}}
 @php
@@ -11,7 +12,6 @@ $email    = $settings->where('label', 'email')->first()->value ?? 'geral@izzycar
 $phone    = $settings->where('label', 'phone')->first()->value ?? '';
 $address  = $settings->where('label', 'address')->first()->value != 0 ? $settings->where('label', 'address')->first()->value :  'Rua Bento Landureza, 245 3720-261 Oliveira de Azeméis, Portugal';
 $vat      = $settings->where('label', 'vat_number')->first()->value ?? '';
-
 
 $sections = __('legal.privacy.sections');
 $updated = __('legal.privacy.updated');
@@ -64,9 +64,9 @@ $updated = __('legal.privacy.updated');
                     <div class="iz-legal-sec__body">
                         <p>A entidade responsável pelo tratamento dos seus dados pessoais é:</p>
                         <div class="iz-legal-box">
-                            <div class="iz-legal-box__row"><strong>Izzycar</strong></div>
-                            <div class="iz-legal-box__row">NIF: <strong>{{ $vat }}</strong></div>
-                            <div class="iz-legal-box__row">{{ $address }}</div>
+                            <div><strong>Izzycar</strong></div>
+                            <div>NIF: <strong>{{ $vat }}</strong></div>
+                            <div>{{ $address }}</div>
                         </div>
                         <div class="iz-legal-chips">
                             <a href="mailto:{{ $email }}" class="iz-legal-chip">
@@ -140,16 +140,16 @@ $updated = __('legal.privacy.updated');
 
                 {{-- 05 --}}
                 <section class="iz-legal-sec" id="conservacao">
-                    <h2>Conservação dos dados</h2>
+                    <h2 id="conservacao-titulo">Conservação dos dados</h2>
                     <div class="iz-legal-sec__body">
                         <p>Os dados pessoais são conservados pelo período estritamente necessário à finalidade para que foram recolhidos:</p>
-                        <div class="iz-legal-table-wrap"><table class="iz-legal-table">
+                        <div class="iz-legal-table-wrap"><table class="iz-legal-table" aria-labelledby="conservacao-titulo">
                                 <thead><tr><th scope="col">Tipo de dados</th><th scope="col">Prazo de conservação</th></tr></thead>
                                 <tbody>
-                                    <tr><td>Pedidos de cotação / contacto</td><td>2 anos após o último contacto</td></tr>
-                                    <tr><td>Contratos e documentação de serviços</td><td>10 anos (obrigação legal fiscal)</td></tr>
-                                    <tr><td>Dados de newsletter</td><td>Até cancelar a subscrição</td></tr>
-                                    <tr><td>Dados de navegação / cookies analíticos</td><td>13 meses</td></tr>
+                                    <tr><th scope="row">Pedidos de cotação / contacto</th><td>2 anos após o último contacto</td></tr>
+                                    <tr><th scope="row">Contratos e documentação de serviços</th><td>10 anos (obrigação legal fiscal)</td></tr>
+                                    <tr><th scope="row">Dados de newsletter</th><td>Até cancelar a subscrição</td></tr>
+                                    <tr><th scope="row">Dados de navegação / cookies analíticos</th><td>13 meses</td></tr>
                                 </tbody>
                             </table></div>
                         <p>Findo o prazo, os dados são eliminados ou anonimizados de forma irreversível.</p>
@@ -167,7 +167,7 @@ $updated = __('legal.privacy.updated');
                             <li>Plataformas de email marketing (quando subscreveu a newsletter)</li>
                             <li>Autoridades públicas, quando exigido por lei</li>
                         </ul>
-                        <div class="iz-legal-note iz-legal-note--ok">
+                        <div class="iz-legal-note">
                             <span><strong>Nunca vendemos os seus dados pessoais a terceiros</strong> nem os partilhamos para fins comerciais não relacionados com os nossos serviços.</span>
                         </div>
                     </div>

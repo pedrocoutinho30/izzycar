@@ -2,7 +2,7 @@
 
 {{-- Termos e Condições (/termos-condicoes).
      O texto jurídico (introdução e secções dentro de [data-legal-body]) é o da página anterior, palavra por palavra e com a
-     mesma pontuação: só mudou o invólucro (classes iz-legal-*, ícones decorativos retirados, tabela de conservação em <table>).
+     mesma pontuação: só mudou o invólucro (classes iz-legal-*, ícones decorativos retirados).
      Só o microtexto de interface (eyebrow, subtítulo, rótulos do índice) está em lang/pt/legal.php.
      O teste IzLegalPagesTest compara o texto desta zona com tests/Fixtures/legal/terms.txt. --}}
 @php
@@ -11,7 +11,6 @@ $email    = $settings->where('label', 'email')->first()->value ?? 'geral@izzycar
 $phone    = $settings->where('label', 'phone')->first()->value ?? '';
 $address  = $settings->where('label', 'address')->first()->value != 0 ? $settings->where('label', 'address')->first()->value :  'Rua Bento Landureza, 245 3720-261 Oliveira de Azeméis, Portugal';
 $vat      = $settings->where('label', 'vat_number')->first()->value ?? '';
-
 
 $sections = __('legal.terms.sections');
 $updated = __('legal.terms.updated');
@@ -64,10 +63,10 @@ $updated = __('legal.terms.updated');
                     <div class="iz-legal-sec__body">
                         <p>Os presentes Termos e Condições regulam a utilização do website <strong>www.izzycar.pt</strong> e a contratação de serviços prestados pela Izzycar.</p>
                         <div class="iz-legal-box">
-                            <div class="iz-legal-box__row"><strong>Izzycar</strong></div>
-                            <div class="iz-legal-box__row">NIF: <strong>{{ $vat }}</strong></div>
-                            <div class="iz-legal-box__row">{{ $address }}</div>
-                            <div class="iz-legal-box__row"><a href="mailto:{{ $email }}">{{ $email }}</a></div>
+                            <div><strong>Izzycar</strong></div>
+                            <div>NIF: <strong>{{ $vat }}</strong></div>
+                            <div>{{ $address }}</div>
+                            <div><a href="mailto:{{ $email }}">{{ $email }}</a></div>
                         </div>
                         <p>A Izzycar reserva o direito de alterar estes Termos a qualquer momento. As alterações entram em vigor a partir da data de publicação no website.</p>
                     </div>
@@ -197,7 +196,7 @@ $updated = __('legal.terms.updated');
                     <div class="iz-legal-sec__body">
                         <p>Estes Termos e Condições são regidos e interpretados de acordo com a <strong>lei portuguesa</strong>.</p>
                         <p>Em caso de litígio decorrente da utilização do website ou dos serviços prestados, as partes deverão procurar, em primeiro lugar, uma resolução amigável. Caso não seja possível, será competente o tribunal da comarca da sede da Izzycar, salvo disposição legal imperativa em contrário.</p>
-                        <div class="iz-legal-note iz-legal-note--ok">
+                        <div class="iz-legal-note">
                             <span>Para resolução alternativa de litígios de consumo, o utilizador pode recorrer ao <strong>Centro de Arbitragem de Conflitos de Consumo</strong> ou a outras entidades de RAL registadas em Portugal.</span>
                         </div>
                     </div>

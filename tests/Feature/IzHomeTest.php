@@ -172,7 +172,7 @@ class IzHomeTest extends TestCase
         $html = $this->home();
 
         $this->assertStringContainsString('Volvo', $html);
-        $this->assertStringContainsString(e(__('home.vehicles.status.reservado')), $html);
+        $this->assertStringContainsString(e(__('vehicles.status.reservado')), $html);
         $this->assertStringNotContainsString('img/no-image.png', $html);
     }
 

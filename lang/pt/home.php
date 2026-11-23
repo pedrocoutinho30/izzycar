@@ -86,11 +86,6 @@ return [
         'eyebrow' => 'Viaturas',
         'title' => 'Viaturas em destaque',
         'all' => 'Ver todas as viaturas',
-        'km' => ':km km',
-        'status' => [
-            'reservado' => 'Reservado',
-            'vendido' => 'Vendido',
-        ],
     ],
 
     'cta' => [
