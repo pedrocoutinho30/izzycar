@@ -10,6 +10,7 @@ return [
         'menu_close' => 'Fechar menu',
     ],
     'logo_alt' => 'Izzycar',
+    'breadcrumb_home' => 'Início',
     'whatsapp' => [
         'label' => 'Falar connosco pelo WhatsApp',
         'message' => 'Olá, gostaria de obter mais informações.',
@@ -28,6 +29,14 @@ return [
     'form' => [
         'optional' => 'opcional',
         'select' => 'Selecione',
+    ],
+    // Títulos por omissão de <x-iz.service-page> (cada página pode passar os seus).
+    'service' => [
+        'for_whom' => 'Para quem é',
+        'includes' => 'O que inclui',
+        'steps' => 'Como funciona',
+        'faq' => 'Perguntas frequentes',
+        'cta' => 'Fale connosco',
     ],
     'form_steps' => [
         'label' => 'Etapas do formulário',

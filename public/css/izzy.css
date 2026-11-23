@@ -726,6 +726,75 @@ main[tabindex="-1"]:focus { outline: none; }
 .iz-home-vehicle__specs { margin-top: var(--iz-s-1); font-size: var(--iz-fs-sm); color: var(--iz-muted); }
 .iz-home-vehicle__price { margin-top: var(--iz-s-2); font-family: var(--iz-font-title); font-weight: 600; }
 
+/* ---------- Página de serviço (x-iz.service-page, x-iz.check-list; classes iz-service-, iz-check-list) ---------- */
+.iz-service__hero { padding-block: clamp(var(--iz-s-8), 1.5rem + 3vw, var(--iz-s-16)) clamp(var(--iz-s-12), 2rem + 4vw, var(--iz-s-20)); }
+.iz-service__crumbs { margin-bottom: clamp(var(--iz-s-6), 3vw, var(--iz-s-10)); }
+.iz-service__head { max-width: 48rem; }
+.iz-service__title { max-width: 20ch; }
+.iz-service__lead { margin-top: var(--iz-s-6); }
+.iz-service__actions { margin-top: var(--iz-s-10); }
+.iz-service__fit--flush { padding-top: 0; }
+.iz-service__fit-grid { display: grid; gap: var(--iz-s-12) var(--iz-s-16); }
+.iz-service__fit-title { margin-bottom: var(--iz-s-5); }
+@media (min-width: 900px) { .iz-service__fit-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.iz-service__cta { border-bottom: 1px solid rgba(255, 255, 255, 0.14); }
+.iz-check-list { margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--iz-line); }
+.iz-check-list__item { display: flex; align-items: flex-start; gap: var(--iz-s-3); padding-block: var(--iz-s-4); border-top: 1px solid var(--iz-line); }
+.iz-check-list__icon { flex: none; margin-top: 3px; color: var(--iz-accent); }
+
+/* ---------- Importação (frontend.import e formulário; só classes iz-import-) ---------- */
+.iz-import-rich { overflow-wrap: break-word; }
+.iz-import-rich > * + * { margin-top: 0.8em; }
+.iz-import-rich ul, .iz-import-rich ol { padding-left: 1.25em; }
+.iz-import-rich img { max-width: 100%; height: auto; }
+.iz-import-list { display: grid; gap: 0 var(--iz-s-12); margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--iz-line); }
+.iz-import-list__item { padding-block: var(--iz-s-8); border-top: 1px solid var(--iz-line); }
+.iz-import-list__title { font-size: var(--iz-fs-h3); font-weight: 600; letter-spacing: -0.005em; }
+.iz-import-list__text { margin-top: var(--iz-s-3); max-width: var(--iz-measure); color: var(--iz-muted); }
+.iz-import-list__tag { margin-top: var(--iz-s-3); font-size: var(--iz-fs-xs); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--iz-accent); }
+.iz-import-costs__link { margin-top: var(--iz-s-8); }
+@media (min-width: 900px) {
+  .iz-import-list--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); border-bottom: 0; }
+  .iz-import-list__item--cost { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 6fr) minmax(0, 2fr); gap: var(--iz-s-8); }
+  .iz-import-list__item--cost > * { margin-top: 0; }
+  .iz-import-list__item--cost .iz-import-list__tag { grid-column: 3; text-align: right; }
+}
+
+.iz-import-form__note { margin-bottom: var(--iz-s-8); font-size: var(--iz-fs-sm); color: var(--iz-muted); }
+.iz-import-form__grid { display: grid; gap: var(--iz-s-6); }
+.iz-import-form__grid .iz-field + .iz-field { margin-top: 0; }
+.iz-import-form__grid + .iz-field, .iz-import-form__grid + .iz-import-form__radios { margin-top: var(--iz-s-6); }
+@media (min-width: 600px) { .iz-import-form__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.iz-import-form__cond { margin-top: var(--iz-s-6); }
+.iz-import-form__group, .iz-import-form__radios { min-width: 0; padding: 0; border: 0; }
+.iz-import-form__group { margin: var(--iz-s-8) 0 0; padding-top: var(--iz-s-6); border-top: 1px solid var(--iz-line); }
+.iz-import-form__legend, .iz-import-form__radios > legend { float: left; width: 100%; padding: 0; }
+.iz-import-form__legend { margin-bottom: var(--iz-s-5); font-family: var(--iz-font-title); font-weight: 600; }
+.iz-import-form__legend + *, .iz-import-form__radios > legend + * { clear: both; }
+.iz-import-form__radios { display: block; margin: var(--iz-s-6) 0 0; }
+.iz-import-form__radios > legend { margin-bottom: var(--iz-s-1); }
+.iz-import-form__radio-row { display: flex; flex-wrap: wrap; gap: 0 var(--iz-s-8); }
+.iz-import-form__split { margin-top: var(--iz-s-8); padding-top: var(--iz-s-6); border-top: 1px solid var(--iz-line); }
+.iz-import-form__split + .iz-import-form__group { border-top: 0; padding-top: 0; }
+.iz-import-form__notice { margin-bottom: var(--iz-s-6); padding: var(--iz-s-4) var(--iz-s-5); border-left: 2px solid var(--iz-accent-light); background: var(--iz-bg-soft); font-size: var(--iz-fs-sm); }
+.iz-import-form__consents { margin-top: var(--iz-s-6); }
+.iz-import-form__privacy { display: flex; align-items: center; gap: var(--iz-s-2); margin-top: var(--iz-s-6); font-size: var(--iz-fs-sm); color: var(--iz-muted); }
+.iz-import-form__success { display: flex; align-items: flex-start; gap: var(--iz-s-4); padding: var(--iz-s-6); border: 1px solid var(--iz-line); border-left: 2px solid var(--iz-accent); border-radius: var(--iz-radius); }
+.iz-import-form__success[hidden], .iz-import-form__alert[hidden] { display: none; }
+.iz-import-form__success:focus { outline: none; }
+.iz-import-form__success:focus-visible { outline: var(--iz-focus); outline-offset: 2px; }
+.iz-import-form__success p { margin-top: var(--iz-s-2); color: var(--iz-muted); }
+.iz-import-form__success-icon { flex: none; color: var(--iz-accent); }
+.iz-import-form__alert { margin-bottom: var(--iz-s-6); padding: var(--iz-s-4) var(--iz-s-5); border: 1px solid var(--iz-danger); border-radius: var(--iz-radius); font-size: var(--iz-fs-sm); font-weight: 600; color: var(--iz-danger); }
+.iz-import-photos .iz-input { padding-block: var(--iz-s-2); cursor: pointer; }
+.iz-import-photos__count:empty { display: none; }
+.iz-import-photos__list { display: flex; flex-wrap: wrap; gap: var(--iz-s-4); margin: var(--iz-s-4) 0 0; padding: var(--iz-s-3) var(--iz-s-3) 0 0; list-style: none; }
+.iz-import-photos__list li { position: relative; }
+.iz-import-photos__list img { display: block; width: 72px; height: 72px; object-fit: cover; border-radius: var(--iz-radius-sm); }
+.iz-import-photos__remove { position: absolute; top: -14px; right: -14px; z-index: 1; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: #fff; font-size: 1.125rem; line-height: 1; cursor: pointer; }
+.iz-import-photos__remove::before { content: ''; position: absolute; inset: 9px; z-index: -1; border-radius: 50%; background: var(--iz-dark); }
+.iz-import-photos__remove:hover::before { background: var(--iz-danger); }
+
 /* ---------- Movimento ---------- */
 .iz-js .iz-reveal {
   opacity: 0;
