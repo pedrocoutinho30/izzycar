@@ -21,6 +21,8 @@
     $filled = fn ($s) => isset($s) && trim((string) $s) !== '';
     $hasForWhom = $filled($for_whom ?? null);
     $hasIncludes = $filled($includes ?? null);
+    // O único <h1> da página é o título do cabeçalho: um <h1> vindo do texto do CMS passa a <h2>.
+    $demote = fn ($s) => new Illuminate\Support\HtmlString(preg_replace(['#<h1(?=[\s>/])#i', '#</h1\s*>#i'], ['<h2', '</h2>'], (string) $s));
 @endphp
 <div {{ $attributes->class('iz-service') }}>
     <x-iz.section tone="soft" class="iz-service__hero">
@@ -35,7 +37,7 @@
 
     @if($filled($intro ?? null))
     <x-iz.section class="iz-service__intro">
-        <div class="iz-prose iz-reveal">{{ $intro }}</div>
+        <div class="iz-prose iz-reveal">{{ $demote($intro) }}</div>
     </x-iz.section>
     @endif
 
@@ -45,13 +47,13 @@
             @if($hasForWhom)
             <div class="iz-reveal">
                 <h2 class="iz-h3 iz-service__fit-title">{{ $forWhomTitle ?? __('site.service.for_whom') }}</h2>
-                {{ $for_whom }}
+                {{ $demote($for_whom) }}
             </div>
             @endif
             @if($hasIncludes)
             <div class="iz-reveal">
                 <h2 class="iz-h3 iz-service__fit-title">{{ $includesTitle ?? __('site.service.includes') }}</h2>
-                {{ $includes }}
+                {{ $demote($includes) }}
             </div>
             @endif
         </div>
@@ -61,16 +63,16 @@
     @if($filled($steps ?? null))
     <x-iz.section tone="soft" id="passos">
         <x-iz.heading :eyebrow="$stepsEyebrow" :title="$stepsTitle ?? __('site.service.steps')" class="iz-reveal" />
-        <ol class="iz-step-list iz-service__steps">{{ $steps }}</ol>
+        <ol class="iz-step-list iz-service__steps">{{ $demote($steps) }}</ol>
     </x-iz.section>
     @endif
 
-    {{ $slot }}
+    {{ $demote($slot) }}
 
     @if($filled($faq ?? null))
     <x-iz.section id="faq" class="iz-service__faq">
         <x-iz.heading :eyebrow="$faqEyebrow" :title="$faqTitle ?? __('site.service.faq')" class="iz-reveal" />
-        {{ $faq }}
+        {{ $demote($faq) }}
     </x-iz.section>
     @endif
 

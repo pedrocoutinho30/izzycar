@@ -27,7 +27,7 @@ return [
                 'Pesquisa e negociação da viatura.',
                 'Verificação da viatura antes da compra.',
                 'Transporte até Portugal.',
-                'ISV, inspeção e matrícula.',
+                'Tratamento do ISV, inspeção e matrícula.',
                 'Acompanhamento do início ao fim.',
             ],
         ],

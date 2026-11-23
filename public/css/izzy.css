@@ -795,6 +795,33 @@ main[tabindex="-1"]:focus { outline: none; }
 .iz-import-photos__remove::before { content: ''; position: absolute; inset: 9px; z-index: -1; border-radius: 50%; background: var(--iz-dark); }
 .iz-import-photos__remove:hover::before { background: var(--iz-danger); }
 
+/* ---------- Estado da legalização (frontend.legalizations.status; só classes iz-status- e iz-progress) ---------- */
+.iz-status__hero { padding-block: clamp(var(--iz-s-12), 2rem + 4vw, var(--iz-s-20)); }
+.iz-status__head { max-width: 40rem; }
+.iz-status__title { font-size: clamp(2rem, 1.4rem + 2.6vw, 3.25rem); }
+.iz-status__sub { margin-top: var(--iz-s-4); }
+.iz-status__progress { margin-top: var(--iz-s-8); max-width: 24rem; }
+.iz-status__progress-label { margin-bottom: var(--iz-s-2); font-size: var(--iz-fs-sm); color: var(--iz-muted); }
+.iz-progress { height: 8px; border-radius: var(--iz-radius-pill); background: var(--iz-line); overflow: hidden; }
+.iz-progress__fill { display: block; height: 100%; border-radius: var(--iz-radius-pill); background: var(--iz-accent); transition: width 600ms var(--iz-ease); }
+.iz-status__pct { margin-top: var(--iz-s-2); font-family: var(--iz-font-title); font-size: var(--iz-fs-h3); font-weight: 600; }
+.iz-status__block + .iz-status__block { margin-top: var(--iz-s-12); }
+.iz-status__note { margin-top: var(--iz-s-1); font-size: var(--iz-fs-sm); color: var(--iz-muted); }
+.iz-status__steps, .iz-status__docs { margin: var(--iz-s-5) 0 0; padding: 0; list-style: none; border-bottom: 1px solid var(--iz-line); }
+.iz-status__step, .iz-status__doc { display: flex; flex-wrap: wrap; align-items: center; gap: var(--iz-s-3); min-height: var(--iz-tap); padding-block: var(--iz-s-3); border-top: 1px solid var(--iz-line); }
+.iz-status__marker, .iz-status__doc-mark { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border: 1px solid var(--iz-line-strong); border-radius: 50%; font-size: var(--iz-fs-sm); font-weight: 600; color: var(--iz-muted); }
+.iz-status__doc-mark { width: 24px; height: 24px; }
+.iz-status__step.is-done .iz-status__marker, .iz-status__doc.is-ok .iz-status__doc-mark { border-color: var(--iz-accent); background: var(--iz-accent); color: #fff; }
+.iz-status__step-title, .iz-status__doc > span:last-child { flex: 1 1 10rem; min-width: 0; }
+.iz-status__step.is-done .iz-status__step-title { color: var(--iz-muted); }
+.iz-status__step.is-current .iz-status__marker { border-color: var(--iz-accent); color: var(--iz-accent); }
+.iz-status__step.is-current .iz-status__step-title { font-weight: 600; }
+.iz-status__badge { padding: 2px var(--iz-s-3); border: 1px solid var(--iz-accent); border-radius: var(--iz-radius-pill); font-size: var(--iz-fs-xs); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--iz-accent); }
+.iz-status__invoice { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--iz-s-6); padding: var(--iz-s-6); border: 1px solid var(--iz-line); border-radius: var(--iz-radius); }
+.iz-status__footer { margin-top: var(--iz-s-12); font-size: var(--iz-fs-sm); color: var(--iz-muted); }
+.iz-status__link { display: inline-flex; align-items: center; min-height: var(--iz-tap); font-weight: 600; color: var(--iz-accent); text-decoration: underline; text-underline-offset: 0.25em; }
+.iz-status__link:hover { color: var(--iz-text); }
+
 /* ---------- Movimento ---------- */
 .iz-js .iz-reveal {
   opacity: 0;
