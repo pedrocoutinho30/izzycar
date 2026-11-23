@@ -87,7 +87,9 @@ class PublicPerformancePhase2Test extends TestCase
         ]);
         $html = $this->get(route('vehicles.details', ['brand' => 'porsche', 'model' => 'taycan', 'id' => $vehicle->reference]))
             ->assertOk()->getContent();
-        $this->assertStringContainsString(self::SWIPER_CSS, $html);
+        // Detalhe novo (layouts.iz): galeria própria, sem Swiper (CSS nem JS)
+        $this->assertStringNotContainsString(self::SWIPER_CSS, $html);
+        $this->assertStringNotContainsString('swiper-bundle', $html);
     }
 
     public function test_listing_renders(): void

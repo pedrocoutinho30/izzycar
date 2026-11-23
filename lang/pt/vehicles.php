@@ -61,4 +61,92 @@ return [
         'text' => 'Procuramos e importamos o carro que quer.',
         'button' => 'Pedir proposta de importação',
     ],
+
+    // Detalhe de viatura (/viaturas/{marca}/{modelo}/{referência}).
+    'detail' => [
+        // SEO: mesmos textos da página anterior (não mudar sem cuidado: posições no Google).
+        'seo' => [
+            'title' => ':name Usado à Venda | Izzycar',
+            'og_title' => ':name | Izzycar',
+            'desc_intro' => ':name à venda na Izzycar.',
+            'desc_year' => 'Ano :year.',
+            'desc_km' => ':km km.',
+            'desc_price' => ':price €.',
+            'desc_outro' => 'Carros usados de qualidade em Portugal.',
+        ],
+
+        'gallery' => [
+            'label' => 'Fotografias da viatura',
+            'photo_alt' => ':vehicle, fotografia :n',
+            'no_photo' => 'Sem fotografias',
+            'thumbs' => 'Escolher fotografia',
+            'show' => 'Ver fotografia :n',
+            'prev' => 'Fotografia anterior',
+            'next' => 'Fotografia seguinte',
+            'close' => 'Fechar',
+            'counter' => ':current / :total',
+            'viewer' => 'Fotografias ampliadas',
+        ],
+
+        'price' => 'Preço',
+        'vat' => 'IVA dedutível',
+
+        'facts' => [
+            'title' => 'Ficha resumida',
+            'year' => 'Ano',
+            'km' => 'Quilómetros',
+            'km_value' => ':km km',
+            'fuel' => 'Combustível',
+            'displacement' => 'Cilindrada',
+            'displacement_value' => ':value cc',
+            'power' => 'Potência',
+            'power_value' => ':value cv',
+            'gearbox' => 'Transmissão',
+            'range' => 'Autonomia',
+            'empty' => 'Não indicado',
+        ],
+
+        'equipment' => [
+            'title' => 'Equipamento e características',
+        ],
+
+        'cta' => [
+            'contact' => 'Pedir informações',
+            'whatsapp' => 'WhatsApp',
+            'whatsapp_label' => 'Falar pelo WhatsApp sobre esta viatura',
+            // Mensagem pré-preenchida, igual à anterior.
+            'whatsapp_message' => 'Olá, gostaria de saber mais informações sobre o veículo :vehicle (:reference) Link: :url',
+            'back' => 'Voltar às viaturas',
+        ],
+
+        'share' => [
+            'title' => 'Partilhar',
+            'copy' => 'Copiar link',
+            'copied' => 'Link copiado.',
+            'whatsapp' => 'Partilhar no WhatsApp',
+            'facebook' => 'Partilhar no Facebook',
+        ],
+
+        'contact' => [
+            'title' => 'Pedir mais informações',
+            'text' => 'Resposta em menos de 24 horas.',
+            'label' => 'Pedido de informações sobre esta viatura',
+            'name' => 'Nome',
+            'name_placeholder' => 'O seu nome',
+            'phone' => 'Telefone / telemóvel',
+            'phone_placeholder' => '9XX XXX XXX',
+            'email' => 'Email',
+            'email_placeholder' => 'email@exemplo.pt',
+            'message' => 'Mensagem',
+            'message_placeholder' => 'Olá, gostaria de saber mais sobre este veículo…',
+            'submit' => 'Enviar pedido',
+            'success_title' => 'Pedido enviado',
+        ],
+
+        'related' => [
+            'title' => 'Outras viaturas',
+            'text' => 'Poderá também gostar',
+            'all' => 'Ver todas',
+        ],
+    ],
 ];
