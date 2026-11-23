@@ -469,4 +469,31 @@ class IzVehicleDetailTest extends TestCase
         $this->assertStringNotContainsString(__('vehicles.detail.facts.displacement'), $main);
         $this->assertStringContainsString(__('vehicles.detail.facts.range'), $main);
     }
+
+    public function test_phone_input_has_no_maxlength(): void
+    {
+        // "+351 912 345 678" tem 16 caracteres: um maxlength cortaria o número sem aviso (o modal antigo não tinha).
+        $form = $this->contactForm($this->page($this->fullVehicle()));
+
+        preg_match('#<input type="tel" name="phone"[^>]*>#', $form, $m);
+        $this->assertNotEmpty($m);
+        $this->assertStringNotContainsString('maxlength', $m[0]);
+    }
+
+    public function test_gallery_has_visible_keyboard_focus_rules(): void
+    {
+        $css = file_get_contents(public_path('css/izzy.css'));
+
+        // Foto: contorno por dentro (a faixa tem overflow) e anel branco para contraste sobre a imagem
+        $this->assertMatchesRegularExpression('#\.iz-vd-gallery__open:focus-visible\s*\{[^}]*outline:\s*3px solid var\(--iz-accent\);[^}]*outline-offset:\s*-3px#', $css);
+        $this->assertMatchesRegularExpression('#\.iz-vd-gallery__open:focus-visible::after\s*\{[^}]*border:\s*2px solid \#fff#', $css);
+        // Miniatura: foco exterior, com folga no contentor para não ser cortado
+        $this->assertMatchesRegularExpression('#\.iz-vd-gallery__thumb:focus-visible\s*\{[^}]*outline:\s*var\(--iz-focus\);[^}]*outline-offset:\s*2px#', $css);
+        $this->assertMatchesRegularExpression('#\.iz-vd-gallery__thumbs\s*\{[^}]*padding:\s*var\(--iz-s-1\)#', $css);
+        // Estado atual é uma borda, distinto do contorno de foco; nenhum contorno transparente a anular o foco
+        $this->assertMatchesRegularExpression('#\.iz-vd-gallery__thumb\[aria-current\]\s*\{[^}]*border-color:\s*var\(--iz-accent\)#', $css);
+        $this->assertDoesNotMatchRegularExpression('#\.iz-vd-[a-z_-]+\s*\{[^}]*outline:\s*2px solid transparent#', $css);
+        // Ampliação: anel branco sobre fundo escuro
+        $this->assertMatchesRegularExpression('#\.iz-vd-lightbox :focus-visible\s*\{[^}]*outline-color:\s*\#fff#', $css);
+    }
 }

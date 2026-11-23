@@ -293,7 +293,7 @@
         <p class="iz-import-form__note">{{ __('forms.required_note') }}</p>
         <div class="iz-import-form__grid">
             <x-iz.field name="name" :label="__('vehicles.detail.contact.name')" :placeholder="__('vehicles.detail.contact.name_placeholder')" required autocomplete="name" maxlength="255" />
-            <x-iz.field name="phone" type="tel" :label="__('vehicles.detail.contact.phone')" :placeholder="__('vehicles.detail.contact.phone_placeholder')" required autocomplete="tel" inputmode="tel" maxlength="15" />
+            <x-iz.field name="phone" type="tel" :label="__('vehicles.detail.contact.phone')" :placeholder="__('vehicles.detail.contact.phone_placeholder')" required autocomplete="tel" inputmode="tel" />
         </div>
         <x-iz.field name="email" type="email" :label="__('vehicles.detail.contact.email')" :placeholder="__('vehicles.detail.contact.email_placeholder')" optional autocomplete="email" maxlength="255" />
         <x-iz.field name="message" :label="__('vehicles.detail.contact.message')">
