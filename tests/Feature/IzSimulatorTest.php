@@ -210,4 +210,186 @@ class IzSimulatorTest extends TestCase
         $this->assertSame(1, substr_count($this->get(route('frontend.cost-simulator'))->getContent(), '<h1'));
         $this->assertSame(1, substr_count($this->get(route('frontend.cost-simulator.result', $sim->token))->getContent(), '<h1'));
     }
+
+    // ---------- Novo design (layouts.iz) ----------
+
+    private function postInvalid(array $over = [])
+    {
+        return $this->followingRedirects()->from(route('frontend.cost-simulator'))
+            ->post(route('frontend.cost-simulator.calculate'), $this->payload($over));
+    }
+
+    public function test_pages_use_the_new_layout_with_seo_and_route_canonicals(): void
+    {
+        $sim = $this->storedResult();
+        $form = $this->get(route('frontend.cost-simulator'))->getContent();
+        $result = $this->get(route('frontend.cost-simulator.result', $sim->token))->getContent();
+
+        foreach ([$form, $result] as $html) {
+            $this->assertStringContainsString('iz-skip-link', $html);
+            $this->assertStringContainsString('css/izzy.css', $html);
+        }
+        $this->assertStringContainsString('<link rel="canonical" href="'.route('frontend.cost-simulator').'">', $form);
+        $this->assertStringContainsString('<link rel="canonical" href="'.route('frontend.cost-simulator.result', $sim->token).'">', $result);
+        $this->assertStringContainsString('"@type":"WebApplication"', $form);
+        $this->assertStringContainsString('"@type":"BreadcrumbList"', $form);
+        $this->assertStringContainsString(route('frontend.cost-simulator'), $form);
+        $this->assertStringNotContainsString('sc-hero', $form);
+        $this->assertStringNotContainsString('sr-hero', $result);
+    }
+
+    public function test_form_page_is_indexable_and_result_page_is_noindex(): void
+    {
+        $sim = $this->storedResult();
+
+        $this->assertStringNotContainsString('noindex', $this->get(route('frontend.cost-simulator'))->getContent());
+        $this->assertStringContainsString('noindex', $this->get(route('frontend.cost-simulator.result', $sim->token))->getContent());
+    }
+
+    public function test_server_errors_are_shown_next_to_each_field_with_aria_describedby(): void
+    {
+        $html = $this->postInvalid(['name' => '', 'email' => 'nao-e-email', 'phone' => '123', 'data_processing_consent' => ''])->getContent();
+
+        foreach (['name', 'email', 'phone', 'data_processing_consent'] as $f) {
+            $this->assertMatchesRegularExpression('/<(input|select)[^>]+id="'.$f.'"[^>]*aria-invalid="true"[^>]*aria-describedby="[^"]*'.$f.'-error|<(input|select)[^>]+id="'.$f.'"[^>]*aria-describedby="[^"]*'.$f.'-error[^>]*aria-invalid="true"/', $html, "Sem aria no campo $f");
+            $this->assertStringContainsString('id="'.$f.'-error"', $html);
+        }
+        $this->assertStringContainsString('O nome é obrigatório.', $html);
+        $this->assertStringContainsString('Por favor, insira um número de telemóvel português válido.', $html);
+    }
+
+    public function test_value_error_is_shown_on_the_value_field(): void
+    {
+        $html = $this->postInvalid(['valor_carro' => '100'])->getContent();
+
+        $this->assertStringContainsString('id="valor_carro-error"', $html);
+        $this->assertStringContainsString('O valor do carro deve estar entre 500€ e 999.999€.', $html);
+        $this->assertMatchesRegularExpression('/id="valor_carro"[^>]*aria-describedby="[^"]*valor_carro-error/', $html);
+    }
+
+    public function test_old_input_is_kept_including_the_model_and_selects(): void
+    {
+        $html = $this->postInvalid(['name' => '', 'brand' => 'BMW', 'model' => 'Série 3', 'combustivel' => 'diesel', 'co2' => '99', 'valor_carro' => '25000'])->getContent();
+
+        $this->assertStringContainsString('value="maria@exemplo.pt"', $html);
+        $this->assertStringContainsString('value="99"', $html);
+        $this->assertStringContainsString('value="25000"', $html);
+        $this->assertMatchesRegularExpression('/<option value="Série 3"\s+selected/', $html);
+        $this->assertMatchesRegularExpression('/<option value="diesel"\s+selected/', $html);
+    }
+
+    public function test_unticked_newsletter_stays_unticked_after_an_error(): void
+    {
+        $html = $this->postInvalid(['name' => '', 'newsletter_consent' => null])->getContent();
+
+        $this->assertMatchesRegularExpression('/<input[^>]+name="newsletter_consent"/', $html);
+        $this->assertDoesNotMatchRegularExpression('/<input[^>]+name="newsletter_consent"[^>]*\schecked/', $html);
+    }
+
+    public function test_limite_error_is_shown_as_an_alert_for_people_without_js(): void
+    {
+        for ($i = 0; $i < 5; $i++) {
+            $this->post(route('frontend.cost-simulator.calculate'), $this->payload());
+        }
+        $html = $this->postInvalid()->getContent();
+
+        $this->assertMatchesRegularExpression('/role="alert"[^>]*>\s*Enviou muitos pedidos seguidos/', $html);
+    }
+
+    public function test_without_js_every_conditional_block_is_visible_and_nothing_is_hidden(): void
+    {
+        $html = $this->get(route('frontend.cost-simulator'))->getContent();
+        $main = substr($html, strpos($html, '<main'), strpos($html, '</main>') - strpos($html, '<main'));
+
+        foreach (['cilindrada', 'tipo_medicao', 'co2', 'emissao_particulas', 'tipo_veiculo', 'autonomia'] as $f) {
+            $this->assertStringContainsString('name="'.$f.'"', $main);
+        }
+        $this->assertStringNotContainsString('display:none', $main);
+        $this->assertDoesNotMatchRegularExpression('/<[^>]+\shidden[\s>][^>]*>/', preg_replace('/<p class="iz-import-form__alert"[^>]*hidden[^>]*>/', '', $main));
+        $this->assertStringContainsString('required', $main);
+    }
+
+    public function test_form_loads_its_own_deferred_script_without_inline_scripts(): void
+    {
+        $html = $this->get(route('frontend.cost-simulator'))->getContent();
+
+        $this->assertMatchesRegularExpression('#<script src="[^"]*js/izzy-simulator\.js\?v=\d*" defer></script>#', $html);
+        $this->assertFileExists(public_path('js/izzy-simulator.js'));
+        $this->assertStringNotContainsString('bootstrap.Tooltip', $html);
+        $this->assertStringNotContainsString('data-bs-toggle', $html);
+    }
+
+    public function test_labels_privacy_link_and_newsletter_default(): void
+    {
+        $html = $this->get(route('frontend.cost-simulator'))->getContent();
+
+        foreach (['pais_matricula', 'estado_viatura', 'brand', 'model', 'data_matricula', 'combustivel', 'cilindrada', 'tipo_medicao', 'co2', 'emissao_particulas', 'tipo_veiculo', 'autonomia', 'valor_carro', 'name', 'email', 'phone', 'data_processing_consent', 'newsletter_consent'] as $id) {
+            $this->assertStringContainsString('for="'.$id.'"', $html, "Sem label para $id");
+        }
+        $this->assertStringContainsString('href="'.route('frontend.privacy').'"', $html);
+        $this->assertMatchesRegularExpression('/<input[^>]+name="newsletter_consent"[^>]+checked/', $html);
+        $this->assertDoesNotMatchRegularExpression('/<input[^>]+name="data_processing_consent"[^>]+checked/', $html);
+    }
+
+    public function test_result_values_use_pt_format_with_two_decimals_and_no_nan(): void
+    {
+        $sim = $this->storedResult();
+        $html = $this->get(route('frontend.cost-simulator.result', $sim->token))->getContent();
+        $nbsp = "\u{00A0}";
+
+        foreach (['33'.$nbsp.'654,56', '30'.$nbsp.'000,00', '1'.$nbsp.'234,56', '2'.$nbsp.'320,00'] as $v) {
+            $this->assertStringContainsString($v.$nbsp.'€', str_replace('&nbsp;', $nbsp, $html), "Falta $v €");
+        }
+        $this->assertStringNotContainsString('NaN', $html);
+        // fora da tabela do ISV (texto guardado pelo controller, onde as células ficam coladas ao strip_tags)
+        $this->assertDoesNotMatchRegularExpression('/€\s*(&nbsp;)?\s*\d/', strip_tags(preg_replace('#<table.*</table>#s', '', $html)));
+        $this->assertDoesNotMatchRegularExpression('/\d{1,3}\.\d{3},\d{2}\s*€\s*<\/(div|dd|p|strong)/', preg_replace('#<table.*</table>#s', '', $html));
+        $this->assertStringNotContainsString('data-count', $html);
+    }
+
+    public function test_result_keeps_the_texts_and_every_cost_line(): void
+    {
+        $sim = $this->storedResult();
+        $html = $this->get(route('frontend.cost-simulator.result', $sim->token))->getContent();
+
+        foreach (['Olá, Maria Silva!', 'Aqui está a estimativa de custos para importar o seu veículo para Portugal.', 'Total Chave na Mão (estimativa)',
+            'Decomposição de Custos', 'Valor do Carro', 'Preço de aquisição no país de origem', 'Imposto sobre veículos — calculado automaticamente',
+            'Serviços Izzycar', 'Transporte · IPO · IMT · Matrícula · Gestão do processo', 'Total Chave na Mão',
+            'Valores estimados. Para uma cotação vinculativa e personalizada, contacte-nos.', 'Nova Simulação', 'Quero Importar',
+            'Detalhe do Cálculo ISV'] as $t) {
+            $this->assertStringContainsString($t, $html, "Falta: $t");
+        }
+    }
+
+    public function test_isv_detail_is_hidden_when_isv_is_zero(): void
+    {
+        $sim = $this->storedResult(['isv_cost' => 0, 'isv_table' => '', 'total_cost' => 32420, 'token' => 'tok-'.str_repeat('b', 44)]);
+        $html = $this->get(route('frontend.cost-simulator.result', $sim->token))->getContent();
+
+        $this->assertStringNotContainsString('Detalhe do Cálculo ISV', $html);
+        $this->assertStringNotContainsString('NaN', $html);
+    }
+
+    public function test_isv_table_is_in_a_scrollable_labelled_region(): void
+    {
+        $sim = $this->storedResult();
+        $html = $this->get(route('frontend.cost-simulator.result', $sim->token))->getContent();
+
+        $this->assertMatchesRegularExpression('/<div class="iz-sim__isv"[^>]*role="region"[^>]*aria-labelledby="[^"]+"[^>]*tabindex="0"/', $html);
+    }
+
+    public function test_result_escapes_the_client_name(): void
+    {
+        $sim = $this->storedResult();
+        $sim->client->update(['name' => '<script>x</script>']);
+        $html = $this->get(route('frontend.cost-simulator.result', $sim->token))->getContent();
+
+        $this->assertStringNotContainsString('<script>x</script>', $html);
+    }
+
+    public function test_lang_file_has_the_static_texts(): void
+    {
+        $this->assertSame('Simulação concluída', __('simulator.result.eyebrow'));
+        $this->assertIsArray(__('simulator.form.fields'));
+    }
 }

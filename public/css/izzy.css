@@ -947,6 +947,39 @@ main[tabindex="-1"]:focus { outline: none; }
   .iz-vd-lightbox__prev, .iz-vd-lightbox__next { top: auto; bottom: var(--iz-s-4); margin-top: 0; }
 }
 
+/* ---------- Simulador de custos (frontend.cost-simulator, resultado; só classes iz-sim-) ---------- */
+.iz-sim__pills { display: flex; flex-wrap: wrap; gap: var(--iz-s-2) var(--iz-s-6); margin: var(--iz-s-6) 0 0; padding: 0; list-style: none; font-size: var(--iz-fs-sm); }
+.iz-sim__pills li { display: inline-flex; align-items: center; gap: var(--iz-s-2); }
+.iz-sim__pills .iz-icon { color: var(--iz-accent); }
+.iz-sim__group { min-width: 0; margin: 0 0 var(--iz-s-10); padding: 0; border: 0; }
+.iz-sim__group legend { float: left; width: 100%; padding: 0; }
+.iz-sim__group legend + * { clear: both; }
+.iz-sim__group-text { margin: var(--iz-s-1) 0 var(--iz-s-6); color: var(--iz-muted); }
+.iz-sim__cond[hidden] { display: none; }
+.iz-sim__cond .iz-field { height: 100%; align-content: start; }
+.iz-sim__live { min-height: 1.5em; margin: 0; font-size: var(--iz-fs-sm); color: var(--iz-muted); }
+.iz-sim__live:empty { display: none; }
+.iz-sim__live.is-error { color: var(--iz-danger); font-weight: 600; }
+.iz-sim__submit { margin-top: var(--iz-s-8); }
+.iz-sim__hero-total { display: grid; gap: var(--iz-s-1); margin: var(--iz-s-8) 0 0; }
+.iz-sim__hero-total-label { font-size: var(--iz-fs-sm); color: var(--iz-muted); }
+.iz-sim__hero-total-value { font-family: var(--iz-font-title); font-size: var(--iz-fs-h2); font-weight: 700; line-height: var(--iz-lh-tight); }
+.iz-sim__costs { margin: var(--iz-s-8) 0 0; border-bottom: 1px solid var(--iz-line); }
+.iz-sim__cost { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--iz-s-2) var(--iz-s-6); padding-block: var(--iz-s-5); border-top: 1px solid var(--iz-line); }
+.iz-sim__cost dt { font-weight: 600; }
+.iz-sim__cost dt span { display: block; margin-top: var(--iz-s-1); font-size: var(--iz-fs-sm); font-weight: 400; color: var(--iz-muted); }
+.iz-sim__cost dd { margin: 0; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.iz-sim__cost--total { border-top: 2px solid var(--iz-dark); font-family: var(--iz-font-title); font-size: var(--iz-fs-h3); font-weight: 700; }
+.iz-sim__disclaimer { margin-top: var(--iz-s-4); font-size: var(--iz-fs-sm); color: var(--iz-muted); }
+.iz-sim__actions { display: flex; flex-wrap: wrap; gap: var(--iz-s-4); margin-top: var(--iz-s-8); }
+.iz-sim__isv-wrap { margin-top: var(--iz-s-16); }
+.iz-sim__isv { margin-top: var(--iz-s-6); overflow-x: auto; font-size: var(--iz-fs-sm); }
+.iz-sim__isv:focus-visible { outline: var(--iz-focus); outline-offset: 2px; }
+.iz-sim__isv table { width: 100%; min-width: 480px; border-collapse: collapse; }
+.iz-sim__isv th, .iz-sim__isv td { padding: var(--iz-s-3) var(--iz-s-4); border-bottom: 1px solid var(--iz-line); text-align: left; vertical-align: top; }
+.iz-sim__isv th { background: var(--iz-bg-soft); font-weight: 700; }
+.iz-sim__isv td:last-child, .iz-sim__isv th:last-child { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
 /* ---------- Movimento ---------- */
 .iz-js .iz-reveal {
   opacity: 0;
