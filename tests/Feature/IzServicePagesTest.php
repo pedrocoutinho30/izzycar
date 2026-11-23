@@ -401,4 +401,32 @@ class IzServicePagesTest extends TestCase
             $this->assertNotSame($key, __($key), "Falta a chave $key");
         }
     }
+
+    public function test_trade_in_only_offers_brands_that_have_models(): void
+    {
+        $bmw = Brand::create(['name' => 'BMW']);
+        ModelCar::create(['name' => 'i4', 'brand_id' => $bmw->id]);
+        Brand::create(['name' => 'MarcaSemModelos']);
+
+        $html = $this->get(route('frontend.trade-in'))->assertOk()->getContent();
+
+        $this->assertStringContainsString('<option value="BMW"', $html);
+        $this->assertStringNotContainsString('MarcaSemModelos', $html);
+    }
+
+    /** Mensagem do antispam (rate limit) para quem navega sem JavaScript. */
+    public function test_forms_render_the_rate_limit_error_without_javascript(): void
+    {
+        $msg = 'Enviou muitos pedidos seguidos. Aguarde alguns minutos.';
+        $errors = (new \Illuminate\Support\ViewErrorBag)->put('default', new \Illuminate\Support\MessageBag(['limite' => $msg]));
+
+        $clean = $this->get(route('frontend.trade-in'))->assertOk()->getContent();
+        $this->assertStringNotContainsString($msg, $clean);
+
+        foreach (['frontend.trade-in', 'consignment.evaluation', 'frontend.form-import'] as $route) {
+            $html = $this->withSession(['errors' => $errors])->get(route($route))->assertOk()->getContent();
+
+            $this->assertMatchesRegularExpression('#<p class="iz-import-form__alert" role="alert"[^>]*>'.preg_quote($msg, '#').'</p>#', $html, $route);
+        }
+    }
 }

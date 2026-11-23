@@ -31,6 +31,9 @@
     $errorFields = collect($errors->keys())->map(fn ($k) => Str::before($k, '.'));
     $stepError = fn (int $n) => $errorFields->intersect($stepFields[$n])->isNotEmpty();
 
+    // Só marcas com modelos: o select de modelo é obrigatório e fica desativado quando a marca não tem nenhum.
+    $brands = $brands->filter(fn ($b) => $b->models->isNotEmpty());
+
     $oldModel = (string) old('model');
     $oldExtras = (array) old('extras', []);
     $oldSaleType = (string) old('sale_type');
@@ -103,6 +106,9 @@
                 <p>{{ __('trade_in.form.success_text') }}</p>
             </div>
         </div>
+        @error('limite')
+        <p class="iz-import-form__alert" role="alert" tabindex="-1" autofocus>{{ $message }}</p>
+        @enderror
         <p class="iz-import-form__alert" role="alert" data-form-alert hidden></p>
 
         <form action="{{ route('frontend.trade-in-submit') }}" method="post" id="tradeInForm"

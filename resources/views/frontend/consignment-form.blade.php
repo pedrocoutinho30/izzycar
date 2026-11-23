@@ -60,6 +60,9 @@
             <p>{{ __('consignment.form.success_text') }}</p>
         </div>
     </div>
+    @error('limite')
+    <p class="iz-import-form__alert" role="alert" tabindex="-1" autofocus>{{ $message }}</p>
+    @enderror
     <p class="iz-import-form__alert" role="alert" data-form-alert hidden></p>
 
     <form action="{{ route('consignment.evaluation.submit') }}" method="post" enctype="multipart/form-data" id="efForm"
