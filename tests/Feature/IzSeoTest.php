@@ -89,4 +89,59 @@ class IzSeoTest extends TestCase
         $index = Blade::render('<x-iz.seo title="X" />');
         $this->assertStringNotContainsString('noindex', $index);
     }
+
+    private function metaContent(string $html, string $attr, string $key): ?string
+    {
+        return preg_match('#<meta '.$attr.'="'.preg_quote($key, '#').'"\s+content="([^"]*)"#', $html, $m) ? html_entity_decode($m[1]) : null;
+    }
+
+    public function test_component_honours_every_seo_record_field(): void
+    {
+        $seo = (object) [
+            'title' => 'T-seo', 'meta_description' => 'D-seo', 'meta_image' => 'https://x.test/meta.png',
+            'canonical_url' => 'https://x.test/canon', 'og_title' => 'OGT', 'og_description' => 'OGD',
+            'og_image' => 'https://x.test/og.png', 'og_url' => 'https://x.test/og-url', 'og_type' => 'article',
+            'twitter_card' => 'summary', 'twitter_title' => 'TWT', 'twitter_description' => 'TWD',
+            'twitter_image' => 'https://x.test/tw.png',
+        ];
+        $html = Blade::render('<x-iz.seo :seo="$seo" title="Prop" description="PropD" />', ['seo' => $seo]);
+
+        $this->assertStringContainsString('<title>Prop | ', $html);
+        $this->assertSame('PropD', $this->metaContent($html, 'name', 'description'));
+        $this->assertStringContainsString('<link rel="canonical" href="https://x.test/canon">', $html);
+        $this->assertSame('OGT', $this->metaContent($html, 'property', 'og:title'));
+        $this->assertSame('OGD', $this->metaContent($html, 'property', 'og:description'));
+        $this->assertSame('https://x.test/og.png', $this->metaContent($html, 'property', 'og:image'));
+        $this->assertSame('https://x.test/og-url', $this->metaContent($html, 'property', 'og:url'));
+        $this->assertSame('article', $this->metaContent($html, 'property', 'og:type'));
+        $this->assertSame('summary', $this->metaContent($html, 'name', 'twitter:card'));
+        $this->assertSame('TWT', $this->metaContent($html, 'name', 'twitter:title'));
+        $this->assertSame('TWD', $this->metaContent($html, 'name', 'twitter:description'));
+        $this->assertSame('https://x.test/tw.png', $this->metaContent($html, 'name', 'twitter:image'));
+    }
+
+    public function test_component_falls_back_and_emits_no_empty_social_tags(): void
+    {
+        $seo = (object) [
+            'title' => 'T-seo', 'meta_description' => '', 'meta_image' => 'https://x.test/meta.png',
+            'canonical_url' => 'https://x.test/canon', 'og_title' => '', 'og_description' => '', 'og_image' => '',
+            'og_url' => '', 'og_type' => '', 'twitter_card' => '', 'twitter_title' => '', 'twitter_description' => '', 'twitter_image' => '',
+        ];
+        $html = Blade::render('<x-iz.seo :seo="$seo" description="Desc" />', ['seo' => $seo]);
+
+        $this->assertSame('T-seo', $this->metaContent($html, 'property', 'og:title'));
+        $this->assertSame('Desc', $this->metaContent($html, 'property', 'og:description'));
+        $this->assertSame('https://x.test/canon', $this->metaContent($html, 'property', 'og:url'));
+        $this->assertSame('website', $this->metaContent($html, 'property', 'og:type'));
+        $this->assertSame('summary_large_image', $this->metaContent($html, 'name', 'twitter:card'));
+        $this->assertSame('https://x.test/meta.png', $this->metaContent($html, 'property', 'og:image'));
+        $this->assertSame('https://x.test/meta.png', $this->metaContent($html, 'name', 'twitter:image'));
+        $this->assertDoesNotMatchRegularExpression('#<meta (property|name)="(og|twitter):[a-z:_]+"\s+content=""#', $html);
+
+        $bare = Blade::render('<x-iz.seo title="X" description="" />');
+        $this->assertDoesNotMatchRegularExpression('#<meta (property|name)="(og|twitter):[a-z:_]+"\s+content=""#', $bare);
+        $this->assertStringNotContainsString('og:image', $bare);
+        $this->assertStringNotContainsString('twitter:image', $bare);
+    }
 }
+

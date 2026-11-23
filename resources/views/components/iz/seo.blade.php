@@ -6,7 +6,7 @@
     $title = $title ?? ($seo->title ?? null);
     $fullTitle = ($title ? $title.' | ' : '').__('seo.title_suffix');
     $description = $description ?? ($seo->meta_description ?? __('seo.default_description'));
-    $image = $image ?? ($seo->og_image ?? $seo->meta_image ?? null);
+    $image = $image ?: (($seo->og_image ?? null) ?: ($seo->meta_image ?? null));
     $canonical = $canonical ?? ($seo->canonical_url ?? null);
 
     // Caminho sem host nem prefixo de idioma, base dos URLs alternativos.
@@ -20,6 +20,12 @@
     $ogDescription = ($seo->og_description ?? null) ?: $description;
     $twTitle = ($seo->twitter_title ?? null) ?: ($title ?? __('seo.site_name'));
     $twDescription = ($seo->twitter_description ?? null) ?: $description;
+    // Restantes campos do registo SEO, como no partial antigo (frontend.partials.seo): og_url, og_type, twitter_card, twitter_image.
+    $ogUrl = ($seo->og_url ?? null) ?: $canonicalUrl;
+    $ogType = ($seo->og_type ?? null) ?: $type;
+    $twImageRaw = ($seo->twitter_image ?? null) ?: $image;
+    $twImageUrl = $twImageRaw ? (preg_match('#^https?://#', $twImageRaw) ? $twImageRaw : url($twImageRaw)) : null;
+    $twCard = ($seo->twitter_card ?? null) ?: 'summary_large_image';
 @endphp
 <title>{{ $fullTitle }}</title>
 <meta name="description" content="{{ $description }}">
@@ -34,17 +40,21 @@
 <link rel="alternate" hreflang="x-default" href="{{ locale_url($basePath, Locale::defaultLocale()) }}">
 @endif
 <meta property="og:title" content="{{ $ogTitle }}">
+@if($ogDescription !== '')
 <meta property="og:description" content="{{ $ogDescription }}">
-<meta property="og:url" content="{{ $canonicalUrl }}">
-<meta property="og:type" content="{{ $type }}">
+@endif
+<meta property="og:url" content="{{ $ogUrl }}">
+<meta property="og:type" content="{{ $ogType }}">
 <meta property="og:site_name" content="{{ __('seo.site_name') }}">
 <meta property="og:locale" content="{{ $regional }}">
 @if($imageUrl)
 <meta property="og:image" content="{{ $imageUrl }}">
 @endif
-<meta name="twitter:card" content="{{ $imageUrl ? 'summary_large_image' : 'summary' }}">
+<meta name="twitter:card" content="{{ $twCard }}">
 <meta name="twitter:title" content="{{ $twTitle }}">
+@if($twDescription !== '')
 <meta name="twitter:description" content="{{ $twDescription }}">
-@if($imageUrl)
-<meta name="twitter:image" content="{{ $imageUrl }}">
+@endif
+@if($twImageUrl)
+<meta name="twitter:image" content="{{ $twImageUrl }}">
 @endif
