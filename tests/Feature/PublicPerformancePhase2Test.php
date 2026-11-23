@@ -69,7 +69,8 @@ class PublicPerformancePhase2Test extends TestCase
 
     public function test_mobile_footer_titles_are_h2(): void
     {
-        $html = $this->get(route('frontend.privacy'))->assertOk()->getContent();
+        // Rodapé do layout antigo; privacidade passou a layouts.iz (Task 14), por isso renderiza-se o layout antigo.
+        $html = \Illuminate\Support\Facades\Blade::render("@extends('frontend.partials.layout')\n@section('content')x@endsection");
 
         $this->assertStringNotContainsString('<h5 class="footer-mobile-title"', $html);
         $this->assertStringContainsString('<h2 class="footer-mobile-title">Contacto</h2>', $html);

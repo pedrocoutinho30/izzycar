@@ -46,7 +46,9 @@ class PublicLayoutAssetsTest extends TestCase
 
     public function test_scripts_are_deferred_and_unused_plugins_removed(): void
     {
-        $html = $this->get(route('frontend.privacy'))->assertOk()->getContent();
+        // Nenhuma página pública usa já o layout antigo (privacidade e termos passaram a layouts.iz, Task 14):
+        // renderiza-se o próprio layout antigo com um conteúdo mínimo.
+        $html = \Illuminate\Support\Facades\Blade::render("@extends('frontend.partials.layout')\n@section('content')x@endsection");
 
         foreach (['jquery.min.js', 'bootstrap.bundle.min.js', 'custom.js'] as $file) {
             $this->assertMatchesRegularExpression('#<script src="[^"]*js/' . preg_quote($file, '#') . '" defer></script>#', $html);
