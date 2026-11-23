@@ -43,6 +43,11 @@ Route::get('/legalizacao/estado/{token}/fatura', [LegalizationStatusController::
 // Sitemap dinâmico (fora de blockInProd)
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('frontend.sitemap');
 
+// Folha de estilos do design system: só em ambiente local (removida na Task 15 do redesign).
+if (app()->environment('local')) {
+    Route::view('/_iz', 'dev.iz-styleguide')->name('frontend.iz-styleguide');
+}
+
 // API pública
 Route::get('/extras', [ExtrasController::class, 'index'])->name('api.extras');
 Route::get('/brands-models', [BrandsModelsController::class, 'index'])->name('api.brands-models');
