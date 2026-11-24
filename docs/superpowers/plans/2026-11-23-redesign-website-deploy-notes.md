@@ -13,8 +13,10 @@ pasta pública do domínio: os ficheiros de `public/` copiam-se à mão.
    logótipo, definições — têm de ser refeitas).
 3. **Sem migrations.** O redesign não acrescenta nenhuma (`git diff main..HEAD -- database` vazio). Não correr
    `migrate` por causa deste deploy.
-4. `.env` de produção: `APP_LOCALE` e `APP_FALLBACK_LOCALE` têm de estar ausentes ou a `pt` (o `config/app.php`
-   passou o valor por omissão de `en` para `pt`; se o `.env` tiver `en`, os textos de `lang/pt` não aparecem).
+4. `.env` de produção: definir `APP_LOCALE=pt` e `APP_FALLBACK_LOCALE=pt` (ou deixá-los ausentes: o `config/app.php`
+   passou o valor por omissão de `en` para `pt`). Nas rotas web o `SetLocale` força `pt` independentemente de
+   `APP_LOCALE`; a definição continua a contar em contextos de consola, filas (queue) e mails, onde um `en` faria
+   desaparecer os textos de `lang/pt`.
 
 ## 1. Ficheiros de `public/` a copiar à mão
 
@@ -103,7 +105,6 @@ Detalhe e texto novo por página em `.superpowers/sdd/2026-11-23-redesign-websit
 - Notícias: saiu a barra lateral "Serviços" (ligações internas).
 - /brevemente (também página de manutenção) responde 200 indexável — recomenda-se 503 ou noindex. Contactos de
   /brevemente e da linha do tempo cancelada passam a vir das definições.
-- /registo-angariador passou a ter header e rodapé do site (antes isolada).
 - Proposta pública: migração mínima (estilo antigo mantido) — o "novo estilo" fica como trabalho futuro.
   `/definir-password` não foi migrada (é do backoffice).
 - Termos: duas datas diferentes ("Junho de 2026" no topo, "Janeiro de 2026" no fim) — já era assim; escolher.

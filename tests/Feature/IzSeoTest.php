@@ -30,6 +30,9 @@ class IzSeoTest extends TestCase
         $this->assertStringNotContainsString('hreflang', $body);
         preg_match_all('#<loc>([^<]*)</loc>#', $body, $m);
         $this->assertGreaterThan(5, count($m[1]));
+        // Páginas à espera de decisão do dono: fora do sitemap (a antiga lista também não as tinha).
+        $this->assertStringNotContainsString('/retomas', $body);
+        $this->assertStringNotContainsString('/venda', $body);
         foreach ($m[1] as $loc) {
             $this->assertStringStartsWith(url('/'), htmlspecialchars_decode($loc), 'URL do sitemap fora do domínio da app');
         }

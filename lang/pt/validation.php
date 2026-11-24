@@ -13,7 +13,7 @@ return [
     'in' => 'Escolha uma opção válida para :attribute.',
     'integer' => 'O campo :attribute tem de ser um número inteiro.',
     'max' => [
-        'array' => 'Pode enviar no máximo :max ficheiros.',
+        'array' => 'O campo :attribute pode ter no máximo :max elementos.',
         'file' => 'Cada ficheiro pode ter no máximo :max KB.',
         'numeric' => 'O campo :attribute não pode ser superior a :max.',
         'string' => 'O campo :attribute pode ter no máximo :max caracteres.',
@@ -76,5 +76,8 @@ return [
     'custom' => [
         // Consentimento obrigatório (required|accepted): a mesma frase do "accepted".
         'privacy_consent' => ['required' => 'Tem de aceitar o tratamento dos dados pessoais.'],
+        // Fotos da retoma (array de ficheiros): o `max` genérico de arrays é neutro, aqui fala em ficheiros.
+        // A chave `retoma_photos.*` (tamanho de cada ficheiro) é outro atributo e não é afetada.
+        'retoma_photos' => ['max' => 'Pode enviar no máximo :max ficheiros.'],
     ],
 ];

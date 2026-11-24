@@ -12,10 +12,10 @@ use Illuminate\Support\Str;
 /** Sitemap dinâmico: páginas públicas, viaturas online e notícias publicadas. */
 class SitemapController extends Controller
 {
-    /** Rotas públicas estáticas incluídas no sitemap. */
+    /** Rotas públicas estáticas incluídas no sitemap (retomas e venda ficam de fora até decisão do dono). */
     private const STATIC_ROUTES = [
-        'frontend.home', 'vehicles.list', 'frontend.legalization', 'frontend.import', 'frontend.trade-in',
-        'frontend.selling', 'frontend.consignment', 'frontend.news', 'frontend.cost-simulator',
+        'frontend.home', 'vehicles.list', 'frontend.legalization', 'frontend.import',
+        'frontend.consignment', 'frontend.news', 'frontend.cost-simulator',
         'frontend.form-import', 'frontend.privacy', 'frontend.terms',
     ];
 
