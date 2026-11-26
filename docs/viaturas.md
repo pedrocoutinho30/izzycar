@@ -10,7 +10,7 @@ Estado verificado no código em 2026-10. O que não foi confirmado está marcado
 - **Técnico**: fuel, kilometers, power, cylinder_capacity, color, notes, ad_text.
 - **Estado e site**: `status` (`em_stock`, `reservado`, `vendido`; string sem enum, validada em `saveGeneral`), `show_online`, `home_featured`, `home_featured_order`, `is_imported`.
 - **Ligações**: client_id, supplier_id, seller_id, seller_contact_id, generated_from_inspection_id.
-- **Compra e preço**: purchase_price (sem IVA), purchase_date, purchase_type (`Geral`, `Margem`, `Sem Iva`), purchase_vat_rate, purchase_vat_paid (valor absoluto), asking_price.
+- **Compra e preço**: purchase_price (sem IVA), purchase_date, purchase_type (`Geral`, `Margem`, `Sem Iva`), purchase_vat_rate, purchase_vat_paid (valor absoluto), asking_price, `discount_price` (opcional).
 - **Relações**: `photos` (por `order_position`), `documents`, `legalization` (hasOne), `expenses` (por `v3_vehicle_id`), `legalizationExpenses` (movimentos da legalização que não estão ligados diretamente à viatura), `sales`, `client`, `supplier`, `seller`, `sellerContact`, `attributeValues`, `generatedFromInspection`.
 - **Calculados**: `expenses_total` (despesas `movement_type=expense` sem `vehicle_purchase`), `total_cost` (compra + `expenses_total`), `cover_photo`, `year_label`.
 - `fuelOptions()`: Gasolina, Diesel, Elétrico, Gasolina (HEV), Diesel (HEV), Híbrido Plug-In, Híbrido, GPL, Hidrogénio. É a lista usada nos selects de viaturas e legalizações.
@@ -63,6 +63,7 @@ Ecrã de edição com separadores (`resources/views/admin/v3/vehicles/edit.blade
 - Mostra todas as viaturas com `show_online=true`, incluindo vendidas (o filtro `status != vendido` está comentado).
 - **Cache** de 10 min, com chaves versionadas por `App\Support\VehicleCache::key()` (`vehicles_*`, `filtered_vehicles_*`, home, filtros por marca/modelo/ano). Guardar ou apagar uma `V3Vehicle` ou uma foto (hooks `saved`/`deleted` dos modelos) chama `VehicleCache::flush()`, que invalida tudo; updates em massa não passam pelos eventos, por isso têm de chamar `flush()` à mão (como `setCoverPhoto` e `reorderPhotos`). Chaves novas devem usar `VehicleCache::key()`.
 - Views: `frontend/vehicles-list` (+ `-desktop`/`-mobile`) e `vehicles-detail` (+ `-desktop`/`-mobile`). Os ficheiros `.bak` e `copy` foram removidos em `1e52c53`; restam alguns com prefixo `___` que são lixo; não editar.
+- **Preço com desconto**: `discount_price` só conta se for >0 e inferior a `asking_price` (`V3Vehicle::hasDiscount()`/`currentPrice()`/`discountPercent()`). No site (cartão, detalhe, JSON `/viaturas-filtradas`) o preço de venda aparece riscado e o promocional em destaque; JSON-LD, SEO, filtro de preço máximo (`scopePriceMax`) e posts do Marketing Studio usam o preço atual.
 - **JSON-LD**: só se emite `Car` com `offers` se `status=em_stock` e `asking_price>0` (exigência do Google); reservada, vendida e sem preço ficam sem bloco de produto. `BreadcrumbList` em JSON-LD; sem microdata duplicado. O `seller` refere o `AutoDealer` do layout (`@id` `https://izzycar.pt/#autodealer`).
 - `VehicleCatalog` (marca → modelos) usa-se nas oportunidades e formulários; no `V3VehicleController` marca e modelo são texto livre.
 

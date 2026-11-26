@@ -30,8 +30,8 @@ class VehiclePostData
             'power' => $v->power,
         ];
 
-        if ($v->asking_price !== null && (float) $v->asking_price > 0) {
-            $data['price'] = (float) $v->asking_price;
+        if ($v->currentPrice() > 0) {
+            $data['price'] = $v->currentPrice();
         }
 
         $equipment = [];

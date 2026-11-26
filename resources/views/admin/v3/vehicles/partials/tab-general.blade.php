@@ -218,6 +218,13 @@
             <div class="form-text">Preço exibido no website</div>
         </div>
 
+        <div class="col-md-4">
+            <label class="form-label fw-semibold">Preço com Desconto (€)</label>
+            <input type="number" name="discount_price" class="form-control" step="0.01" min="0"
+                   value="{{ old('discount_price', $vehicle->discount_price) }}" placeholder="opcional">
+            <div class="form-text">Opcional, inferior ao preço de venda. No site, o preço de venda aparece riscado e este em destaque.</div>
+        </div>
+
         <div class="col-12">
             <label class="form-label fw-semibold">Notas Internas</label>
             <textarea name="notes" class="form-control" rows="3" placeholder="Observações internas sobre este veículo…">{{ old('notes', $vehicle->notes) }}</textarea>

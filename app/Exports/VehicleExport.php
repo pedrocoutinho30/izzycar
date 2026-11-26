@@ -81,6 +81,7 @@ class VehicleExport extends ExportDefinition
             ExportField::make('status', 'Estado', $s, reader: fn (Model $v) => $v->status === null || $v->status === '' ? null : $v->status_label, default: true, width: 14),
             ExportField::make('available_to_sell_date', 'Disponível para venda desde', $s, 'date', width: 26),
             ExportField::make('asking_price', 'Preço de anúncio', $s, 'money', default: true),
+            ExportField::make('discount_price', 'Preço com desconto', $s, 'money'),
             ExportField::make('show_online', 'Publicada no site', $s, 'bool'),
             ExportField::make('is_imported', 'Importada', $s, 'bool'),
 

@@ -178,8 +178,12 @@ class V3VehicleController extends Controller
             'notes'                  => 'nullable|string',
             'status'                 => 'nullable|in:em_stock,vendido,reservado',
             'asking_price'           => 'nullable|numeric|min:0',
+            'discount_price'         => 'nullable|numeric|min:0|lt:asking_price',
             'client_id'              => 'nullable|exists:clients,id',
-        ], ['client_id.exists' => 'O cliente escolhido já não existe.']);
+        ], [
+            'client_id.exists' => 'O cliente escolhido já não existe.',
+            'discount_price.lt' => 'O preço com desconto tem de ser inferior ao preço de venda (e exige preço de venda).',
+        ]);
 
         $validated['show_online'] = $request->boolean('show_online');
         $validated['home_featured'] = $request->boolean('home_featured');

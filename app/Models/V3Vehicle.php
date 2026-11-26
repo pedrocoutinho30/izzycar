@@ -40,7 +40,7 @@ class V3Vehicle extends Model
         'seller_id', 'seller_contact_id',
         'purchase_price', 'purchase_date', 'purchase_type',
         'purchase_vat_rate', 'purchase_vat_paid',
-        'asking_price',
+        'asking_price', 'discount_price',
         'generated_from_inspection_id',
     ];
 
@@ -56,6 +56,7 @@ class V3Vehicle extends Model
         'purchase_vat_rate'      => 'float',
         'purchase_vat_paid'      => 'float',
         'asking_price'           => 'float',
+        'discount_price'         => 'float',
         'kilometers'             => 'integer',
         'year'                   => 'integer',
         'month'                  => 'integer',
@@ -172,6 +173,35 @@ class V3Vehicle extends Model
      *
      * @param  array{search?: mixed, status?: mixed, fuel?: mixed}  $filters
      */
+    /** Há desconto quando o preço promocional é positivo e inferior ao preço de venda. */
+    public function hasDiscount(): bool
+    {
+        return (float) $this->asking_price > 0
+            && (float) $this->discount_price > 0
+            && (float) $this->discount_price < (float) $this->asking_price;
+    }
+
+    /** Preço a praticar: o promocional, se existir desconto; senão o preço de venda (0 se não houver preço). */
+    public function currentPrice(): float
+    {
+        return $this->hasDiscount() ? (float) $this->discount_price : (float) $this->asking_price;
+    }
+
+    /** Percentagem de desconto arredondada (0 sem desconto). */
+    public function discountPercent(): int
+    {
+        return $this->hasDiscount() ? (int) round((1 - $this->discount_price / $this->asking_price) * 100) : 0;
+    }
+
+    /** Preço máximo da pesquisa pública: conta o preço promocional quando existe. */
+    public function scopePriceMax(Builder $query, float $max): Builder
+    {
+        return $query->where(function ($q) use ($max) {
+            $q->where('asking_price', '<=', $max)
+              ->orWhere(fn ($d) => $d->where('discount_price', '>', 0)->where('discount_price', '<=', $max));
+        });
+    }
+
     public function scopeFiltrar(Builder $query, array $filters): Builder
     {
         $filled = fn (string $key) => isset($filters[$key]) && trim((string) $filters[$key]) !== '';
