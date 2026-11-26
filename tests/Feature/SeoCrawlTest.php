@@ -8,6 +8,7 @@ use App\Models\V3VehiclePhoto;
 use App\Support\Sitemap\SitemapBuilder;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
 use Tests\RefreshesDatabaseWithoutMysqlOnlyMigrations;
 use Tests\TestCase;
 
@@ -36,12 +37,53 @@ class SeoCrawlTest extends TestCase
         return $this->get('/sitemap.xml')->assertOk()->getContent();
     }
 
+    /** Regra mais longa vence (como o Google); em empate, Allow. Suporta * e $. */
+    private function robotsAllows(string $path): bool
+    {
+        $best = ['len' => -1, 'allow' => true];
+        foreach (array_map('trim', file(base_path('public/robots.txt'))) as $line) {
+            if (! preg_match('/^(Allow|Disallow):\s*(\S+)/', $line, $m)) {
+                continue;
+            }
+            $rx = '#^'.str_replace(['\*', '\$'], ['.*', '$'], preg_quote($m[2], '#')).'#';
+            $allow = $m[1] === 'Allow';
+            $len = strlen($m[2]);
+            if (preg_match($rx, $path) && ($len > $best['len'] || ($len === $best['len'] && $allow))) {
+                $best = ['len' => $len, 'allow' => $allow];
+            }
+        }
+
+        return $best['allow'];
+    }
+
+    public function test_sitemap_image_urls_are_allowed_by_robots(): void
+    {
+        $v = $this->vehicle();
+        V3VehiclePhoto::create(['v3_vehicle_id' => $v->id, 'path' => "v3-vehicles/{$v->id}/photos/capa.webp", 'order_position' => 1, 'is_cover' => true]);
+
+        $urls = collect((new SitemapBuilder)->urls())->pluck('images')->flatten();
+
+        $this->assertNotEmpty($urls);
+        foreach ($urls as $img) {
+            $this->assertTrue($this->robotsAllows(parse_url($img, PHP_URL_PATH)), "robots bloqueia $img");
+        }
+    }
+
     public function test_robots_txt_allows_storage_blocks_private_routes_and_has_absolute_sitemap(): void
     {
         $lines = array_map('trim', file(base_path('public/robots.txt')));
 
-        $this->assertContains('Allow: /storage/', $lines);
-        $this->assertNotContains('Disallow: /storage/', $lines);
+        $this->assertContains('Disallow: /storage/', $lines);
+        $this->assertNotContains('Allow: /storage/', $lines);
+        foreach ([
+            '/storage/v3-vehicles/*/photos/', '/storage/news/covers/', '/storage/news/gallery/',
+            '/storage/settings/', '/storage/photos/*/seo/',
+        ] as $path) {
+            $this->assertContains('Allow: '.$path, $lines);
+        }
+        foreach (['inspections', 'import-opportunities', 'proposals', 'retoma', 'consignment-evaluations', 'newsletter-offers'] as $sensitive) {
+            $this->assertFalse($this->robotsAllows("/storage/$sensitive/1/x.jpg"), "/storage/$sensitive/ não pode estar aberto");
+        }
         foreach ([
             '/gestao/', '/api/', '/proposta/', '/legalizacao/estado/', '/simulador-custos/resultado/',
             '/newsletter/', '/definir-password', '/registo-angariador', '/viaturas-filtradas', '/*?*page=',
@@ -69,16 +111,24 @@ class SeoCrawlTest extends TestCase
 
     public function test_sitemap_locs_are_absolute_unique_and_exclude_retomas_venda_and_changefreq(): void
     {
-        $this->vehicle();
+        config(['app.url' => 'https://izzycar.pt']);
+        URL::forceRootUrl('https://izzycar.pt');
+        $v = $this->vehicle();
+        V3VehiclePhoto::create(['v3_vehicle_id' => $v->id, 'path' => "v3-vehicles/{$v->id}/photos/a.jpg", 'order_position' => 1, 'is_cover' => true]);
         $body = $this->sitemap();
 
-        preg_match_all('#<loc>([^<]*)</loc>#', $body, $m);
+        preg_match_all('#<(?:image:)?loc>([^<]*)</(?:image:)?loc>#', $body, $m);
         $locs = array_map('htmlspecialchars_decode', $m[1]);
         $this->assertNotEmpty($locs);
         foreach ($locs as $loc) {
-            $this->assertStringStartsWith(url('/'), $loc);
-            $this->assertStringNotContainsString('localhost', str_replace(url('/'), '', $loc));
+            $this->assertMatchesRegularExpression('#^https://izzycar\.pt(/|$)#', $loc);
+            $this->assertStringNotContainsString('localhost', $loc);
         }
+        $locs = array_map('htmlspecialchars_decode', (function () use ($body) {
+            preg_match_all('#<loc>([^<]*)</loc>#', $body, $x);
+
+            return $x[1];
+        })());
         $this->assertSame($locs, array_values(array_unique($locs)), 'URLs duplicados');
         $this->assertStringNotContainsString('/retomas', $body);
         $this->assertStringNotContainsString('/venda', $body);
@@ -153,17 +203,37 @@ class SeoCrawlTest extends TestCase
         $this->assertNotNull($urls->firstWhere('loc', url('/noticias/a'))['lastmod']);
     }
 
-    public function test_generate_command_does_not_write_to_public_and_writes_inspection_copy(): void
+    public function test_generate_command_does_not_write_to_public_nor_populate_http_cache(): void
     {
         Storage::fake('local');
-        $publicSitemap = public_path('sitemap.xml');
-        $this->assertFileDoesNotExist($publicSitemap, 'o sitemap estático servido tem de ter sido removido');
+        $this->assertFileDoesNotExist(public_path('sitemap.xml'), 'o sitemap estático servido tem de ter sido removido');
+        Cache::put(SitemapBuilder::cacheKey(), 'antigo', 3600);
 
         $this->artisan('sitemap:generate')->assertExitCode(0);
 
-        $this->assertFileDoesNotExist($publicSitemap);
+        $this->assertFileDoesNotExist(public_path('sitemap.xml'));
+        $this->assertFalse(Cache::has(SitemapBuilder::cacheKey()), 'o comando não pode deixar a cache servida preenchida');
         Storage::disk('local')->assertExists('sitemap.xml');
-        $this->assertNotFalse(simplexml_load_string(Storage::disk('local')->get('sitemap.xml')));
-        $this->assertSame(Storage::disk('local')->get('sitemap.xml'), $this->sitemap(), 'comando e rota devem dar o mesmo XML');
+        $copy = Storage::disk('local')->get('sitemap.xml');
+        $this->assertNotFalse(simplexml_load_string($copy));
+        $this->assertSame((new SitemapBuilder)->xml(), $copy);
+    }
+
+    public function test_generate_command_warns_when_app_url_is_localhost_or_not_https(): void
+    {
+        Storage::fake('local');
+        config(['app.url' => 'http://localhost']);
+        URL::forceRootUrl('http://localhost');
+
+        $this->artisan('sitemap:generate')->expectsOutputToContain('ATENÇÃO: APP_URL')->expectsOutput('Sitemap gerado com sucesso!')->assertExitCode(0);
+    }
+
+    public function test_generate_command_does_not_warn_with_https_app_url(): void
+    {
+        Storage::fake('local');
+        config(['app.url' => 'https://izzycar.pt']);
+        URL::forceRootUrl('https://izzycar.pt');
+
+        $this->artisan('sitemap:generate')->doesntExpectOutputToContain('ATENÇÃO')->assertExitCode(0);
     }
 }

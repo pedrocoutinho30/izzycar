@@ -50,7 +50,7 @@ Lista exata de `git diff main..HEAD --name-status -- public` (A = novo, M = alte
   em bruto depois de enviar; sem o `izzy.js` o menu móvel e o aviso de cookies não funcionam.
 - Apagados no ramo, sem uso em nenhuma view (D): `public/css/layout.css`, `public/css/original.css`,
   `public/js/click-scroll.js`. **Não é preciso apagá-los no servidor** (ninguém os pede); podem ficar.
-- Nada mais muda em `public/` (`.htaccess`, `index.php`, `sw.js`, `manifest`, `robots.txt` iguais ao `main`).
+- Nada mais muda em `public/` (`.htaccess`, `index.php`, `sw.js`, `manifest` iguais ao `main`; `robots.txt` muda — ver §2).
 
 ## 2. Sitemap e robots.txt (SEO, Tarefa 1)
 
@@ -60,17 +60,30 @@ Lista exata de `git diff main..HEAD --name-status -- public` (A = novo, M = alte
 - O comando `sitemap:generate` (agendado diariamente no `Kernel`) **já não escreve em `public/`**: reconstrói a cache
   de 1 hora e grava uma cópia de inspeção em `storage/app/sitemap.xml` (disco privado). O problema de o ficheiro
   estático reaparecer e tapar a rota deixa de existir.
-- **`public/robots.txt` tem de ser copiado à mão** para a pasta pública (deixou de bloquear `/storage/`, que serve as
-  fotos das viaturas e notícias; bloqueia só `/gestao/`, `/api/`, `/proposta/`, `/legalizacao/estado/`,
-  `/simulador-custos/resultado/`, `/newsletter/`, `/definir-password`, `/registo-angariador`, `/viaturas-filtradas`
-  e `?page=`).
+- **`public/robots.txt` tem de ser copiado à mão** para a pasta pública. `/storage/` passa a `Disallow` por omissão
+  (o disco público ainda recebe ficheiros ligados a clientes) e só se abrem com `Allow` os prefixos que o site
+  público serve: `/storage/v3-vehicles/*/photos/`, `/storage/news/covers/`, `/storage/news/gallery/`,
+  `/storage/settings/` (logo; contém também a imagem da assinatura do prestador, não dá para estreitar),
+  `/storage/photos/*/seo/` (imagens og). Mantêm-se os Disallow de `/gestao/`, `/api/`, `/proposta/`,
+  `/legalizacao/estado/`, `/simulador-custos/resultado/`, `/newsletter/`, `/definir-password`,
+  `/registo-angariador`, `/viaturas-filtradas` e `?page=`.
 - Ficheiros de `public/` alterados nesta tarefa: `public/robots.txt` (copiar); `public/sitemap.xml` (apagar no servidor).
+- **Confirmar `APP_URL=https://izzycar.pt` no `.env` de produção:** o comando `sitemap:generate` corre na CLI e usa
+  `APP_URL`; avisa se for localhost/sem https. O comando já não preenche a cache servida (o `/sitemap.xml` HTTP
+  usa o anfitrião real do pedido).
 - Depois do deploy: abrir `https://izzycar.pt/sitemap.xml` e `https://izzycar.pt/robots.txt`, e **submeter
   `https://izzycar.pt/sitemap.xml` no Google Search Console** (Sitemaps).
-- Ficheiros privados (retomas, consignação, comprovativos, anexos) estão no disco `local` (`storage/app`), fora de
-  `public/storage` (`storage/app/public`); só ficheiros anteriores à migração para o disco privado podem estar em
-  `storage/app/public` (ver `files:move-to-private`, `docs/ficheiros-privados.md`): confirmar que esse comando já foi
-  corrido em produção antes de publicar o novo `robots.txt`.
+
+### Checklist do dono (robots / ficheiros)
+
+- Confirmar que `files:move-to-private --apply` já correu em produção (retomas, consignação, comprovativos,
+  anexos de despesas e movimentos legados no disco público).
+- O disco público ainda recebe média de inspeções, fotos de oportunidades de importação, imagens de propostas e a
+  assinatura do prestador: recomenda-se movê-los para o disco privado (tarefa separada).
+- Confirmar (consulta só de leitura) que os primeiros segmentos distintos de `v3_vehicle_photos.path` em produção
+  coincidem com os prefixos `Allow` (`v3-vehicles/<id>/photos/`); fotos antigas noutro prefixo ficariam bloqueadas.
+- As páginas com token estão em `Disallow` e `noindex`: o Google pode indexar o URL sem conteúdo se for ligado de
+  outro sítio (aceite).
 
 ## 3. Definições (`settings`) esperadas em produção
 

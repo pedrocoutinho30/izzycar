@@ -1,7 +1,15 @@
 User-agent: *
 Allow: /
-# Fotos de viaturas e notícias vivem em /storage/ (disco público): têm de ser rastreáveis.
-Allow: /storage/
+
+# /storage/ (disco público) também recebe ficheiros ligados a clientes (inspeções, fotos de oportunidades,
+# imagens de propostas, assinatura, ficheiros legados por mover para o disco privado): fechado por omissão.
+# Só se abrem os prefixos que as páginas públicas realmente servem. O Google aplica a regra mais específica.
+Disallow: /storage/
+Allow: /storage/v3-vehicles/*/photos/
+Allow: /storage/news/covers/
+Allow: /storage/news/gallery/
+Allow: /storage/settings/
+Allow: /storage/photos/*/seo/
 
 # Backoffice e API
 Disallow: /gestao/

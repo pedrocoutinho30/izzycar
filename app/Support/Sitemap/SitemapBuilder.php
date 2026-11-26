@@ -111,12 +111,10 @@ class SitemapBuilder
         return Cache::remember(self::cacheKey(), self::CACHE_TTL, fn () => $this->xml());
     }
 
-    /** Reconstrói e volta a guardar a cache (usado pelo comando). */
-    public function warm(): string
+    /** Esquece a cache servida por /sitemap.xml (o próximo pedido HTTP reconstrói com o anfitrião real). */
+    public function forget(): void
     {
         Cache::forget(self::cacheKey());
-
-        return $this->cached();
     }
 
     private function entry(string $path, $lastmod, array $images = []): array
