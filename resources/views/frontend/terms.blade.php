@@ -14,6 +14,12 @@ $vat      = $settings->where('label', 'vat_number')->first()->value ?? '';
 
 $sections = __('legal.terms.sections');
 $updated = __('legal.terms.updated');
+
+// Trilho visível e o mesmo trilho em JSON-LD (BreadcrumbList).
+$crumbs = [
+    ['label' => __('site.breadcrumb_home'), 'url' => route('frontend.home')],
+    ['label' => __('legal.terms.title')],
+];
 @endphp
 
 @section('seo')
@@ -22,12 +28,13 @@ $updated = __('legal.terms.updated');
 
 @section('robots', 'index, follow')
 
+@push('head')
+<x-iz.jsonld :data="App\Support\StructuredData::breadcrumb($crumbs, route('frontend.terms'))" />
+@endpush
+
 @section('content')
 <x-iz.section tone="soft" class="iz-legal-hero">
-    <x-iz.breadcrumb :items="[
-        ['label' => __('site.breadcrumb_home'), 'url' => route('frontend.home')],
-        ['label' => __('legal.terms.title')],
-    ]" />
+    <x-iz.breadcrumb :items="$crumbs" />
     <header class="iz-legal-head">
         <p class="iz-eyebrow">{{ __('legal.terms.eyebrow') }}</p>
         <h1 class="iz-h1">{{ __('legal.terms.title') }}</h1>

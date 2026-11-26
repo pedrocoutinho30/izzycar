@@ -9,6 +9,7 @@
      sem o texto nem os dados estruturados da legalização. --}}
 @php
     use App\Support\RichText;
+    use App\Support\StructuredData;
     use Illuminate\Support\HtmlString;
 
     // Página de venda (mesma estrutura, outro texto fixo, outra rota)
@@ -29,78 +30,42 @@
     $pageUrl = route($isSelling ? 'frontend.selling' : 'frontend.legalization');
     $ctaUrl = $isSelling ? route('vehicles.list') : route('frontend.legalization-form');
 
-    // Dados estruturados: os mesmos tipos e texto da página anterior (Service, BreadcrumbList, HowTo),
-    // mais a FAQPage da FAQ visível. Na venda só o BreadcrumbList (não há texto de serviço/FAQ para a venda).
-    $breadcrumbLd = [
-        '@context' => 'https://schema.org',
-        '@type' => 'BreadcrumbList',
-        'itemListElement' => [
-            ['@type' => 'ListItem', 'position' => 1, 'name' => __('site.breadcrumb_home'), 'item' => route('frontend.home')],
-            ['@type' => 'ListItem', 'position' => 2, 'name' => __($t.'.schema.breadcrumb'), 'item' => $pageUrl],
-        ],
-    ];
-    $jsonLd = $isSelling ? [$breadcrumbLd] : [[
-        '@context' => 'https://schema.org',
-        '@type' => 'Service',
-        'name' => __('legalization_page.schema.service.name'),
-        'alternateName' => __('legalization_page.schema.service.alternate_name'),
-        'description' => __('legalization_page.schema.service.description'),
-        'url' => $pageUrl,
-        'provider' => [
-            '@type' => 'AutoDealer',
-            'name' => 'Izzycar',
-            'url' => route('frontend.home'),
-            'sameAs' => [
-                \App\Models\Setting::cachedValue('facebook') ?: 'https://www.facebook.com/profile.php?id=61572831810539',
-                \App\Models\Setting::cachedValue('insta') ?: 'https://www.instagram.com/izzycarpt/',
-            ],
-        ],
-        'areaServed' => ['@type' => 'Country', 'name' => __('legalization_page.schema.service.country')],
-        'serviceType' => __('legalization_page.schema.service.service_type'),
-        'category' => __('legalization_page.schema.service.category'),
-        'offers' => [
-            '@type' => 'Offer',
-            'description' => __('legalization_page.schema.service.offer'),
-            'priceCurrency' => 'EUR',
-            'availability' => 'https://schema.org/InStock',
+    // Dados estruturados (App\Support\StructuredData): os mesmos tipos e texto da página anterior (Service, BreadcrumbList,
+    // HowTo), mais a ItemList dos regimes de ISV e a FAQPage da FAQ visível. Na venda só o BreadcrumbList (não há texto de
+    // serviço/FAQ para a venda).
+    $breadcrumbLd = StructuredData::breadcrumb([
+        ['name' => __('site.breadcrumb_home'), 'url' => route('frontend.home')],
+        ['name' => __($t.'.schema.breadcrumb'), 'url' => $pageUrl],
+    ]);
+    $isvRegimes = $isSelling ? [] : __('legalization_page.isv_regimes.items');
+    $jsonLd = $isSelling ? [$breadcrumbLd] : [
+        StructuredData::service([
+            'name' => __('legalization_page.schema.service.name'),
+            'alternateName' => __('legalization_page.schema.service.alternate_name'),
+            'description' => __('legalization_page.schema.service.description'),
             'url' => $pageUrl,
-        ],
-    ], $breadcrumbLd];
-    if ($cmsSteps && ! $isSelling) {
-        $jsonLd[] = [
-            '@context' => 'https://schema.org',
-            '@type' => 'HowTo',
+            'provider' => StructuredData::provider(true),
+            'areaServed' => ['@type' => 'Country', 'name' => __('legalization_page.schema.service.country')],
+            'serviceType' => __('legalization_page.schema.service.service_type'),
+            'category' => __('legalization_page.schema.service.category'),
+            'offers' => [
+                '@type' => 'Offer',
+                'description' => __('legalization_page.schema.service.offer'),
+                'priceCurrency' => 'EUR',
+                'availability' => 'https://schema.org/InStock',
+                'url' => $pageUrl,
+            ],
+        ]),
+        $breadcrumbLd,
+        StructuredData::howTo([
             'name' => __('legalization_page.schema.howto.name'),
             'description' => __('legalization_page.schema.howto.description'),
-            'step' => collect($cmsSteps)->map(fn ($s, $i) => [
-                '@type' => 'HowToStep',
-                'position' => $i + 1,
-                'name' => $s['title'] ?? '',
-                'text' => trim(strip_tags($s['content'] ?? '')),
-            ])->all(),
-        ];
-    }
-    $isvRegimes = $isSelling ? [] : __('legalization_page.isv_regimes.items');
-    if ($isvRegimes) $jsonLd[] = [
-        '@context' => 'https://schema.org',
-        '@type' => 'ItemList',
-        'name' => __('legalization_page.isv_regimes.schema_name'),
-        'url' => $pageUrl.'#regimes-especiais-isv',
-        'itemListElement' => collect($isvRegimes)->values()->map(fn ($r, $i) => [
-            '@type' => 'ListItem',
-            'position' => $i + 1,
-            'name' => $r['title'],
-            'description' => $r['text'],
-        ])->all(),
-    ];
-    if ($faqItems) $jsonLd[] = [
-        '@context' => 'https://schema.org',
-        '@type' => 'FAQPage',
-        'mainEntity' => collect($faqItems)->map(fn ($i) => [
-            '@type' => 'Question',
-            'name' => $i['q'],
-            'acceptedAnswer' => ['@type' => 'Answer', 'text' => $i['text']],
-        ])->all(),
+        ], $cmsSteps),
+        StructuredData::itemList(
+            collect($isvRegimes)->values()->map(fn ($r) => ['name' => $r['title'], 'description' => $r['text']]),
+            ['name' => __('legalization_page.isv_regimes.schema_name'), 'url' => $pageUrl.'#regimes-especiais-isv']
+        ),
+        StructuredData::faq($faqItems),
     ];
 @endphp
 
@@ -112,9 +77,7 @@
 @endsection
 
 @push('head')
-@foreach($jsonLd as $block)
-<script type="application/ld+json">{!! json_encode($block, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
-@endforeach
+<x-iz.jsonld :data="$jsonLd" />
 @endpush
 
 @section('content')

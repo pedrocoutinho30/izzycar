@@ -13,34 +13,25 @@
     $phone = preg_replace('/\D+/', '', (string) \App\Models\Setting::cachedValue('phone', ''));
     $pageUrl = route('frontend.consignment');
 
-    // Dados estruturados: o mesmo Service (com o BreadcrumbList) da página anterior, mais a FAQPage da FAQ visível.
-    $jsonLd = [[
-        '@context' => 'https://schema.org',
-        '@type' => 'Service',
-        'name' => __('consignment.schema.service.name'),
-        'alternateName' => __('consignment.schema.service.alternate_name'),
-        'description' => __('consignment.schema.service.description'),
-        'url' => $pageUrl,
-        'provider' => ['@type' => 'AutoDealer', 'name' => 'Izzycar', 'url' => route('frontend.home')],
-        'areaServed' => ['@type' => 'Country', 'name' => __('consignment.schema.service.country')],
-        'serviceType' => __('consignment.schema.service.service_type'),
-        'category' => __('consignment.schema.service.category'),
-        'breadcrumb' => [
-            '@type' => 'BreadcrumbList',
-            'itemListElement' => [
-                ['@type' => 'ListItem', 'position' => 1, 'name' => __('site.breadcrumb_home'), 'item' => route('frontend.home')],
-                ['@type' => 'ListItem', 'position' => 2, 'name' => __('consignment.schema.breadcrumb'), 'item' => $pageUrl],
-            ],
-        ],
-    ], [
-        '@context' => 'https://schema.org',
-        '@type' => 'FAQPage',
-        'mainEntity' => collect($faqItems)->map(fn ($i) => [
-            '@type' => 'Question',
-            'name' => $i['q'],
-            'acceptedAnswer' => ['@type' => 'Answer', 'text' => $i['a']],
-        ])->all(),
-    ]];
+    // Dados estruturados (App\Support\StructuredData): o mesmo Service (com o BreadcrumbList) da página anterior, mais a
+    // FAQPage da FAQ visível.
+    $jsonLd = [
+        App\Support\StructuredData::service([
+            'name' => __('consignment.schema.service.name'),
+            'alternateName' => __('consignment.schema.service.alternate_name'),
+            'description' => __('consignment.schema.service.description'),
+            'url' => $pageUrl,
+            'provider' => App\Support\StructuredData::provider(),
+            'areaServed' => ['@type' => 'Country', 'name' => __('consignment.schema.service.country')],
+            'serviceType' => __('consignment.schema.service.service_type'),
+            'category' => __('consignment.schema.service.category'),
+            'breadcrumb' => App\Support\StructuredData::breadcrumb([
+                ['name' => __('site.breadcrumb_home'), 'url' => route('frontend.home')],
+                ['name' => __('consignment.schema.breadcrumb'), 'url' => $pageUrl],
+            ], nested: true),
+        ]),
+        App\Support\StructuredData::faq($faqItems),
+    ];
 @endphp
 
 @section('seo')
@@ -51,9 +42,7 @@
 @endsection
 
 @push('head')
-@foreach($jsonLd as $block)
-<script type="application/ld+json">{!! json_encode($block, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
-@endforeach
+<x-iz.jsonld :data="$jsonLd" />
 @endpush
 
 @section('content')

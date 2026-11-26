@@ -28,52 +28,16 @@
 
     $currentUrl = url()->current();
 
-    /* ── Schema.org: Car com oferta só quando o preço é público (em_stock + preço), como antes ── */
-    $publicPrice = $vehicle->status === 'em_stock' && $vehicle->currentPrice() > 0
-        ? (string) round($vehicle->currentPrice())
-        : null;
-
-    $schema = null;
-    if ($publicPrice !== null) {
-        $schema = [
-            '@context' => 'https://schema.org',
-            '@type' => 'Car',
-            'name' => $vehicleFullName,
-            'brand' => ['@type' => 'Brand', 'name' => $vehicle->brand ?? ''],
-            'model' => $vehicle->model ?? '',
-            'image' => $coverPhotoUrl,
-            'url' => $currentUrl,
-            'itemCondition' => 'https://schema.org/UsedCondition',
-        ];
-        if ($vehicle->version) $schema['vehicleConfiguration'] = $vehicle->version;
-        if ($vehicle->year) $schema['vehicleModelDate'] = (string) $vehicle->year;
-        if ($vehicle->kilometers) $schema['mileageFromOdometer'] = ['@type' => 'QuantitativeValue', 'value' => $vehicle->kilometers, 'unitCode' => 'KMT'];
-        if ($vehicle->fuel) $schema['fuelType'] = ucfirst($vehicle->fuel);
-        if ($vehicle->color) $schema['color'] = $vehicle->color;
-        if ($vehicle->reference) $schema['productID'] = $vehicle->reference;
-        if ($vehicle->cylinder_capacity) $schema['engineDisplacement'] = ['@type' => 'QuantitativeValue', 'value' => $vehicle->cylinder_capacity, 'unitCode' => 'CMQ'];
-        if ($vehicle->power) $schema['vehicleEngine'] = ['@type' => 'EngineSpecification', 'enginePower' => ['@type' => 'QuantitativeValue', 'value' => $vehicle->power, 'unitCode' => 'BHP']];
-        $schema['offers'] = [
-            '@type' => 'Offer',
-            'url' => $currentUrl,
-            'price' => $publicPrice,
-            'priceCurrency' => 'EUR',
-            'itemCondition' => 'https://schema.org/UsedCondition',
-            'availability' => 'https://schema.org/InStock',
-            'seller' => ['@type' => 'AutoDealer', '@id' => 'https://izzycar.pt/#autodealer', 'name' => 'Izzycar'],
-        ];
-    }
-
-    $breadcrumbLd = [
-        '@context' => 'https://schema.org',
-        '@type' => 'BreadcrumbList',
-        'itemListElement' => [
-            ['@type' => 'ListItem', 'position' => 1, 'name' => __('vehicles.seo.breadcrumb_home'), 'item' => url('/')],
-            ['@type' => 'ListItem', 'position' => 2, 'name' => __('vehicles.seo.breadcrumb_list'), 'item' => url('/viaturas')],
-            ['@type' => 'ListItem', 'position' => 3, 'name' => $nameWithYear, 'item' => $currentUrl],
-        ],
+    /* ── Schema.org (App\Support\StructuredData): Car com oferta só quando o preço é público (em_stock + preço), como
+       antes; o preço da oferta é o preço atual que a ficha mostra (com desconto, o promocional). ── */
+    $jsonLd = [
+        App\Support\StructuredData::vehicle($vehicle, $currentUrl, $caixa ? (string) $caixa : null),
+        App\Support\StructuredData::breadcrumb([
+            ['name' => __('vehicles.seo.breadcrumb_home'), 'url' => url('/')],
+            ['name' => __('vehicles.seo.breadcrumb_list'), 'url' => url('/viaturas')],
+            ['name' => $nameWithYear, 'url' => $currentUrl],
+        ]),
     ];
-    $ldFlags = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP;
 
     /* ── Página ──────────────────────────────────────────────────────────── */
     // Título como no cartão: marca, modelo, sub_model e versão.
@@ -136,10 +100,7 @@
 <meta name="twitter:title" content="{{ $ogTitle }}">
 <meta name="twitter:description" content="{{ $ogDescription }}">
 <meta name="twitter:image" content="{{ $coverPhotoUrl }}">
-@if($schema)
-<script type="application/ld+json">{!! json_encode($schema, $ldFlags) !!}</script>
-@endif
-<script type="application/ld+json">{!! json_encode($breadcrumbLd, $ldFlags) !!}</script>
+<x-iz.jsonld :data="$jsonLd" />
 @endpush
 
 @section('content')

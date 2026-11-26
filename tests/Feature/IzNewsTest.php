@@ -220,7 +220,7 @@ class IzNewsTest extends TestCase
             '@type' => 'Article',
             'headline' => 'ISV & "custos" <b>2026</b>',
             'description' => 'Tudo o que precisa de saber sobre o ISV.',
-            'image' => ['@type' => 'ImageObject', 'url' => asset('storage/news/capa.jpg'), 'width' => 1200, 'height' => 630],
+            'image' => ['@type' => 'ImageObject', 'url' => url(asset('storage/news/capa.jpg')), 'width' => 1200, 'height' => 630], // URL absoluto (Task 4 SEO)
             'datePublished' => $a->published_at->toIso8601String(),
             'dateModified' => $a->updated_at->toIso8601String(),
             'author' => ['@type' => 'Organization', 'name' => 'Izzycar', 'url' => 'https://izzycar.pt'],
@@ -249,7 +249,8 @@ class IzNewsTest extends TestCase
         $article = $this->block($this->jsonLd($this->show($a)), 'Article');
 
         $this->assertSame('Guia curto sobre o ISV.', $article['description']);
-        $this->assertSame(asset('img/logo-simples.png'), $article['image']['url']);
+        // Sem capa: o logótipo, com URL absoluto e sem as medidas 1200x630 (falsas para o logótipo) (Task 4 SEO)
+        $this->assertSame(['@type' => 'ImageObject', 'url' => url(asset('img/logo-simples.png'))], $article['image']);
     }
 
     public function test_characterization_unknown_and_unpublished_slugs_are_404(): void

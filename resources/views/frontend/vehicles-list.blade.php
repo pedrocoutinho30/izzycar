@@ -33,14 +33,11 @@
     $listUrl = route('vehicles.list');
     $count = $vehicles->count();
 
-    $jsonLd = [
-        '@context' => 'https://schema.org',
-        '@type' => 'BreadcrumbList',
-        'itemListElement' => [
-            ['@type' => 'ListItem', 'position' => 1, 'name' => __('vehicles.seo.breadcrumb_home'), 'item' => url('/')],
-            ['@type' => 'ListItem', 'position' => 2, 'name' => __('vehicles.seo.breadcrumb_list'), 'item' => $listUrl],
-        ],
-    ];
+    // Dados estruturados (App\Support\StructuredData): o trilho, como antes.
+    $jsonLd = App\Support\StructuredData::breadcrumb([
+        ['name' => __('vehicles.seo.breadcrumb_home'), 'url' => url('/')],
+        ['name' => __('vehicles.seo.breadcrumb_list'), 'url' => $listUrl],
+    ]);
 
     // Textos e formatos para o JS (o cartão gerado no browser tem de ser igual ao do partial).
     $i18n = [
@@ -77,7 +74,7 @@
 <meta name="twitter:title" content="{{ __('vehicles.seo.og_title') }}">
 <meta name="twitter:description" content="{{ __('vehicles.seo.twitter_description') }}">
 <meta name="twitter:image" content="{{ url('storage/settings/logo_redondo.png') }}">
-<script type="application/ld+json">{!! json_encode($jsonLd, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
+<x-iz.jsonld :data="$jsonLd" />
 @endpush
 
 @section('content')

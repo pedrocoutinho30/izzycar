@@ -7,6 +7,7 @@
      O modal antigo com o formulário (import-form-modal) foi substituído por links para o formulário. --}}
 @php
     use App\Support\RichText;
+    use App\Support\StructuredData;
     use Illuminate\Support\HtmlString;
 
     $seo = $data->seo;
@@ -43,64 +44,35 @@
     $importPhone = preg_replace('/\D+/', '', (string) ($settings->where('label', 'phone')->first()?->value ?? ''));
     $importUrl = route('frontend.import');
 
-    // Dados estruturados: os mesmos tipos da página anterior (Service, BreadcrumbList, HowTo, FAQPage).
-    $jsonLd = [[
-        '@context' => 'https://schema.org',
-        '@type' => 'Service',
-        'name' => __('import.schema.service.name'),
-        'alternateName' => __('import.schema.service.alternate_name'),
-        'description' => __('import.schema.service.description'),
-        'url' => $importUrl,
-        'provider' => [
-            '@type' => 'AutoDealer',
-            'name' => 'Izzycar',
-            'url' => route('frontend.home'),
-            'sameAs' => [
-                $settings->where('label', 'facebook')->first()?->value ?: 'https://www.facebook.com/profile.php?id=61572831810539',
-                $settings->where('label', 'insta')->first()?->value ?: 'https://www.instagram.com/izzycarpt/',
-            ],
-        ],
-        'areaServed' => ['@type' => 'Country', 'name' => __('import.schema.service.country')],
-        'serviceType' => __('import.schema.service.service_type'),
-        'category' => __('import.schema.service.category'),
-        'offers' => [
-            '@type' => 'Offer',
-            'description' => __('import.schema.service.offer'),
-            'priceCurrency' => 'EUR',
-            'availability' => 'https://schema.org/InStock',
+    // Dados estruturados (App\Support\StructuredData): os mesmos tipos da página anterior (Service, BreadcrumbList, HowTo, FAQPage).
+    $jsonLd = [
+        StructuredData::service([
+            'name' => __('import.schema.service.name'),
+            'alternateName' => __('import.schema.service.alternate_name'),
+            'description' => __('import.schema.service.description'),
             'url' => $importUrl,
-        ],
-    ], [
-        '@context' => 'https://schema.org',
-        '@type' => 'BreadcrumbList',
-        'itemListElement' => [
-            ['@type' => 'ListItem', 'position' => 1, 'name' => __('site.breadcrumb_home'), 'item' => route('frontend.home')],
-            ['@type' => 'ListItem', 'position' => 2, 'name' => __('import.schema.breadcrumb_import'), 'item' => $importUrl],
-        ],
-    ]];
-    if ($cmsSteps) {
-        $jsonLd[] = [
-            '@context' => 'https://schema.org',
-            '@type' => 'HowTo',
+            'provider' => StructuredData::provider(true),
+            'areaServed' => ['@type' => 'Country', 'name' => __('import.schema.service.country')],
+            'serviceType' => __('import.schema.service.service_type'),
+            'category' => __('import.schema.service.category'),
+            'offers' => [
+                '@type' => 'Offer',
+                'description' => __('import.schema.service.offer'),
+                'priceCurrency' => 'EUR',
+                'availability' => 'https://schema.org/InStock',
+                'url' => $importUrl,
+            ],
+        ]),
+        StructuredData::breadcrumb([
+            ['name' => __('site.breadcrumb_home'), 'url' => route('frontend.home')],
+            ['name' => __('import.schema.breadcrumb_import'), 'url' => $importUrl],
+        ]),
+        StructuredData::howTo([
             'name' => __('import.schema.howto.name'),
             'description' => __('import.schema.howto.description'),
             'estimatedCost' => ['@type' => 'MonetaryAmount', 'currency' => 'EUR', 'description' => __('import.schema.howto.cost')],
-            'step' => collect($cmsSteps)->values()->map(fn ($s, $i) => [
-                '@type' => 'HowToStep',
-                'position' => $i + 1,
-                'name' => $s['title'] ?? '',
-                'text' => trim(strip_tags($s['content'] ?? '')),
-            ])->all(),
-        ];
-    }
-    $jsonLd[] = [
-        '@context' => 'https://schema.org',
-        '@type' => 'FAQPage',
-        'mainEntity' => collect($faqItems)->map(fn ($i) => [
-            '@type' => 'Question',
-            'name' => $i['q'],
-            'acceptedAnswer' => ['@type' => 'Answer', 'text' => $i['text']],
-        ])->all(),
+        ], $cmsSteps),
+        StructuredData::faq($faqItems),
     ];
 @endphp
 
@@ -112,9 +84,7 @@
 @endsection
 
 @push('head')
-@foreach($jsonLd as $block)
-<script type="application/ld+json">{!! json_encode($block, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
-@endforeach
+<x-iz.jsonld :data="$jsonLd" />
 @endpush
 
 @section('content')

@@ -9,15 +9,11 @@
     use Illuminate\Support\Str;
 
     $url = url()->current();
-    $ldFlags = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP;
 
-    // Datas: um artigo sem data de publicação não mostra data (e o JSON-LD usa o momento atual, como antes).
+    // Datas: um artigo sem data de publicação não mostra data (o JSON-LD usa então a data de criação do registo).
     $published = $news->published_at;
-    $isoPublished = $published ? $published->toIso8601String() : now()->toIso8601String();
-    $isoModified = $news->updated_at ? $news->updated_at->toIso8601String() : $isoPublished;
 
     $coverUrl = ! empty($news->cover_image) ? asset('storage/'.$news->cover_image) : null;
-    $schemaImage = $coverUrl ?: asset('img/logo-simples.png');
     $metaDescription = $news->seo_description ?: trim(html_entity_decode(strip_tags((string) ($news->subtitle ?? '')), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
 
     // <title> e twitter:title = seo_title ou "título | Izzycar" (compostos por x-iz.seo); og:title = seo_title ou título.
@@ -28,29 +24,14 @@
     ];
     $pageTitle = $news->seo_title ?: $news->title;
 
-    $articleLd = [
-        '@context' => 'https://schema.org',
-        '@type' => 'Article',
-        'headline' => (string) $news->title,
-        'description' => strip_tags((string) ($news->seo_description ?: ($news->subtitle ?? ''))),
-        'image' => ['@type' => 'ImageObject', 'url' => $schemaImage, 'width' => 1200, 'height' => 630],
-        'datePublished' => $isoPublished,
-        'dateModified' => $isoModified,
-        'author' => ['@type' => 'Organization', 'name' => 'Izzycar', 'url' => 'https://izzycar.pt'],
-        'publisher' => [
-            '@type' => 'Organization', 'name' => 'Izzycar', 'url' => 'https://izzycar.pt',
-            'logo' => ['@type' => 'ImageObject', 'url' => 'https://izzycar.pt/storage/settings/logo_redondo.png', 'width' => 192, 'height' => 192],
-        ],
-        'mainEntityOfPage' => ['@type' => 'WebPage', '@id' => $url],
-    ];
-    $breadcrumbLd = [
-        '@context' => 'https://schema.org',
-        '@type' => 'BreadcrumbList',
-        'itemListElement' => [
-            ['@type' => 'ListItem', 'position' => 1, 'name' => __('news.seo.breadcrumb_home'), 'item' => 'https://izzycar.pt'],
-            ['@type' => 'ListItem', 'position' => 2, 'name' => __('news.seo.breadcrumb_list'), 'item' => 'https://izzycar.pt/noticias'],
-            ['@type' => 'ListItem', 'position' => 3, 'name' => (string) $news->title, 'item' => $url],
-        ],
+    // Dados estruturados (App\Support\StructuredData): Article e BreadcrumbList, como na página anterior.
+    $jsonLd = [
+        App\Support\StructuredData::article($news, $url),
+        App\Support\StructuredData::breadcrumb([
+            ['name' => __('news.seo.breadcrumb_home'), 'url' => App\Support\StructuredData::SITE_URL],
+            ['name' => __('news.seo.breadcrumb_list'), 'url' => App\Support\StructuredData::SITE_URL.'/noticias'],
+            ['name' => (string) $news->title, 'url' => $url],
+        ]),
     ];
 
     // O único <h1> da página é o título do artigo: um <h1> vindo do editor passa a <h2>.
@@ -70,8 +51,7 @@
 @endsection
 
 @push('head')
-<script type="application/ld+json">{!! json_encode($articleLd, $ldFlags) !!}</script>
-<script type="application/ld+json">{!! json_encode($breadcrumbLd, $ldFlags) !!}</script>
+<x-iz.jsonld :data="$jsonLd" />
 @endpush
 
 @section('content')

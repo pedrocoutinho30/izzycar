@@ -22,31 +22,21 @@
     // O envio vem de uma tentativa falhada: respeita o que a pessoa deixou por assinalar.
     $freshForm = ! request()->hasSession() || ! session()->hasOldInput();
 
+    // Dados estruturados (App\Support\StructuredData): WebApplication e BreadcrumbList, como na página anterior.
     $jsonLd = [
-        [
-            '@context' => 'https://schema.org',
-            '@type' => 'WebApplication',
+        App\Support\StructuredData::node('WebApplication', [
             'name' => __('simulator.seo.title'),
             'description' => __('simulator.seo.app_description'),
             'url' => $pageUrl,
             'applicationCategory' => 'FinanceApplication',
             'operatingSystem' => 'Web',
             'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'EUR', 'description' => __('simulator.seo.offer_description')],
-            'provider' => [
-                '@type' => 'AutoDealer',
-                'name' => 'Izzycar',
-                'url' => route('frontend.home'),
-                'sameAs' => ['https://www.facebook.com/profile.php?id=61572831810539', 'https://www.instagram.com/izzycarpt/'],
-            ],
-        ],
-        [
-            '@context' => 'https://schema.org',
-            '@type' => 'BreadcrumbList',
-            'itemListElement' => [
-                ['@type' => 'ListItem', 'position' => 1, 'name' => __('site.breadcrumb_home'), 'item' => route('frontend.home')],
-                ['@type' => 'ListItem', 'position' => 2, 'name' => __('simulator.breadcrumb'), 'item' => $pageUrl],
-            ],
-        ],
+            'provider' => App\Support\StructuredData::provider(true),
+        ]),
+        App\Support\StructuredData::breadcrumb([
+            ['name' => __('site.breadcrumb_home'), 'url' => route('frontend.home')],
+            ['name' => __('simulator.breadcrumb'), 'url' => $pageUrl],
+        ]),
     ];
 
     $i18n = [
@@ -65,9 +55,7 @@
 @endsection
 
 @push('head')
-@foreach($jsonLd as $block)
-<script type="application/ld+json">{!! json_encode($block, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
-@endforeach
+<x-iz.jsonld :data="$jsonLd" />
 @endpush
 
 @section('content')

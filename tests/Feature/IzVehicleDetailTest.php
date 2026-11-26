@@ -102,7 +102,7 @@ class IzVehicleDetailTest extends TestCase
             'name' => 'BMW Série 3 320d Pack M',
             'brand' => ['@type' => 'Brand', 'name' => 'BMW'],
             'model' => 'Série 3',
-            'image' => asset('storage/vehicles/b.jpg'),
+            'image' => url(asset('storage/vehicles/b.jpg')), // JSON-LD: URL absoluto (StructuredData, Task 4 SEO)
             'url' => $url,
             'itemCondition' => 'https://schema.org/UsedCondition',
             'vehicleConfiguration' => '320d Pack M',
@@ -157,7 +157,7 @@ class IzVehicleDetailTest extends TestCase
             'name' => 'Audi A4',
             'brand' => ['@type' => 'Brand', 'name' => 'Audi'],
             'model' => 'A4',
-            'image' => asset('img/logo-transparente.jpeg'),
+            'image' => url(asset('img/logo-transparente.jpeg')), // JSON-LD: URL absoluto
             'url' => $url,
             'itemCondition' => 'https://schema.org/UsedCondition',
             'productID' => 'V3-2026-007',

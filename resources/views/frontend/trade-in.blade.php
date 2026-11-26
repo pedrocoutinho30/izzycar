@@ -47,14 +47,11 @@
         'check' => __('forms.status.check_fields'),
     ];
 
-    $jsonLd = [
-        '@context' => 'https://schema.org',
-        '@type' => 'BreadcrumbList',
-        'itemListElement' => [
-            ['@type' => 'ListItem', 'position' => 1, 'name' => __('site.breadcrumb_home'), 'item' => route('frontend.home')],
-            ['@type' => 'ListItem', 'position' => 2, 'name' => __('trade_in.breadcrumb'), 'item' => $pageUrl],
-        ],
-    ];
+    // Dados estruturados (App\Support\StructuredData): o trilho visível.
+    $jsonLd = App\Support\StructuredData::breadcrumb([
+        ['name' => __('site.breadcrumb_home'), 'url' => route('frontend.home')],
+        ['name' => __('trade_in.breadcrumb'), 'url' => $pageUrl],
+    ]);
 @endphp
 
 @section('seo')
@@ -65,7 +62,7 @@
 @endsection
 
 @push('head')
-<script type="application/ld+json">{!! json_encode($jsonLd, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
+<x-iz.jsonld :data="$jsonLd" />
 @endpush
 
 @section('content')

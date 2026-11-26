@@ -36,21 +36,17 @@
     $photosError = $errors->first('retoma_photos') ?: $errors->first('retoma_photos.*');
 
     $formUrl = route('frontend.form-import');
-    $jsonLd = [
-        '@context' => 'https://schema.org',
-        '@type' => 'ContactPage',
+    // Dados estruturados (App\Support\StructuredData): ContactPage com o trilho, como no formulário anterior.
+    $jsonLd = App\Support\StructuredData::node('ContactPage', [
         'name' => __('import.schema.form.name'),
         'description' => __('import.schema.form.description'),
         'url' => $formUrl,
-        'provider' => ['@type' => 'AutoDealer', 'name' => 'Izzycar', 'url' => route('frontend.home')],
-        'breadcrumb' => [
-            '@type' => 'BreadcrumbList',
-            'itemListElement' => [
-                ['@type' => 'ListItem', 'position' => 1, 'name' => __('site.breadcrumb_home'), 'item' => route('frontend.home')],
-                ['@type' => 'ListItem', 'position' => 2, 'name' => __('import.schema.form.breadcrumb'), 'item' => $formUrl],
-            ],
-        ],
-    ];
+        'provider' => App\Support\StructuredData::provider(),
+        'breadcrumb' => App\Support\StructuredData::breadcrumb([
+            ['name' => __('site.breadcrumb_home'), 'url' => route('frontend.home')],
+            ['name' => __('import.schema.form.breadcrumb'), 'url' => $formUrl],
+        ], nested: true),
+    ]);
     $i18n = [
         'sending' => __('forms.status.sending'),
         'error' => __('forms.status.error'),
@@ -69,7 +65,7 @@
 @endsection
 
 @push('head')
-<script type="application/ld+json">{!! json_encode($jsonLd, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
+<x-iz.jsonld :data="$jsonLd" />
 @endpush
 
 @section('content')

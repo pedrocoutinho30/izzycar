@@ -2,39 +2,22 @@
 
 {{-- Lista pública de notícias (/noticias, spec §7): uma só view responsiva, sem variantes desktop/mobile.
      Dados do NewsController@getNewsPage (inalterado): $news (publicadas, mais recentes primeiro; sem paginação) e $seo.
-     SEO e JSON-LD (Blog, BreadcrumbList, ItemList dos 10 primeiros) com o mesmo conteúdo da página anterior. --}}
+     SEO e JSON-LD (Blog, BreadcrumbList, ItemList dos 10 primeiros; App\Support\StructuredData) com o mesmo conteúdo da página anterior. --}}
 @php
     $listUrl = route('frontend.news');
-    $ldFlags = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP;
     $seoKeywords = trim(($seo->meta_keywords ?? '').', '.($seo->meta_secundary_keywords ?? ''), ', ');
 
-    $blogLd = [
-        '@context' => 'https://schema.org',
-        '@type' => 'Blog',
-        'name' => __('news.seo.blog_name'),
-        'description' => __('news.seo.blog_description'),
-        'url' => 'https://izzycar.pt/noticias',
-        'publisher' => [
-            '@type' => 'Organization', 'name' => 'Izzycar', 'url' => 'https://izzycar.pt',
-            'logo' => ['@type' => 'ImageObject', 'url' => 'https://izzycar.pt/storage/settings/logo_redondo.png'],
-        ],
-    ];
-    $breadcrumbLd = [
-        '@context' => 'https://schema.org',
-        '@type' => 'BreadcrumbList',
-        'itemListElement' => [
-            ['@type' => 'ListItem', 'position' => 1, 'name' => __('news.seo.breadcrumb_home'), 'item' => 'https://izzycar.pt'],
-            ['@type' => 'ListItem', 'position' => 2, 'name' => __('news.seo.breadcrumb_list'), 'item' => 'https://izzycar.pt/noticias'],
-        ],
-    ];
-    $itemListLd = $news->isEmpty() ? null : [
-        '@context' => 'https://schema.org',
-        '@type' => 'ItemList',
-        'name' => __('news.seo.item_list_name'),
-        'url' => 'https://izzycar.pt/noticias',
-        'itemListElement' => $news->take(10)->values()->map(fn ($a, $i) => [
-            '@type' => 'ListItem', 'position' => $i + 1, 'url' => route('frontend.news-details', $a->slug), 'name' => (string) $a->title,
-        ])->all(),
+    // Dados estruturados (App\Support\StructuredData): Blog, BreadcrumbList e ItemList dos 10 primeiros, como antes.
+    $jsonLd = [
+        App\Support\StructuredData::blog(__('news.seo.blog_name'), __('news.seo.blog_description')),
+        App\Support\StructuredData::breadcrumb([
+            ['name' => __('news.seo.breadcrumb_home'), 'url' => App\Support\StructuredData::SITE_URL],
+            ['name' => __('news.seo.breadcrumb_list'), 'url' => App\Support\StructuredData::SITE_URL.'/noticias'],
+        ]),
+        App\Support\StructuredData::itemList(
+            $news->take(10)->values()->map(fn ($a) => ['url' => route('frontend.news-details', $a->slug), 'name' => (string) $a->title]),
+            ['name' => __('news.seo.item_list_name'), 'url' => App\Support\StructuredData::SITE_URL.'/noticias']
+        ),
     ];
 @endphp
 
@@ -46,11 +29,7 @@
 @endsection
 
 @push('head')
-<script type="application/ld+json">{!! json_encode($blogLd, $ldFlags) !!}</script>
-<script type="application/ld+json">{!! json_encode($breadcrumbLd, $ldFlags) !!}</script>
-@if($itemListLd)
-<script type="application/ld+json">{!! json_encode($itemListLd, $ldFlags) !!}</script>
-@endif
+<x-iz.jsonld :data="$jsonLd" />
 @endpush
 
 @section('content')

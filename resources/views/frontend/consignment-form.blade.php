@@ -37,15 +37,26 @@
         'photos_big' => __('import.form.fields.retoma_photos_too_big'),
         'photos_max' => __('import.form.fields.retoma_photos_too_many'),
     ];
+
+    // Trilho visível e o mesmo trilho em JSON-LD (BreadcrumbList).
+    $crumbs = [
+        ['label' => __('site.breadcrumb_home'), 'url' => route('frontend.home')],
+        ['label' => __('consignment.page.breadcrumb'), 'url' => route('frontend.consignment')],
+        ['label' => __('consignment.form.breadcrumb')],
+    ];
 @endphp
 
 @section('seo')
 <x-iz.seo :title="__('consignment.form.seo_title')" :canonical="route('consignment.evaluation')" />
 @endsection
 
+@push('head')
+<x-iz.jsonld :data="App\Support\StructuredData::breadcrumb($crumbs, route('consignment.evaluation'))" />
+@endpush
+
 @section('content')
 <x-iz.section tone="soft" class="iz-service__hero iz-import-form__hero">
-    <x-iz.breadcrumb :items="[['label' => __('site.breadcrumb_home'), 'url' => route('frontend.home')], ['label' => __('consignment.page.breadcrumb'), 'url' => route('frontend.consignment')], ['label' => __('consignment.form.breadcrumb')]]" class="iz-service__crumbs" />
+    <x-iz.breadcrumb :items="$crumbs" class="iz-service__crumbs" />
     <x-iz.heading as="h1" :eyebrow="__('consignment.form.eyebrow')" :title="__('consignment.form.title')" :subtitle="__('consignment.form.subtitle')" class="iz-service__head" />
 </x-iz.section>
 

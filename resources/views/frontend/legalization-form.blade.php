@@ -14,22 +14,18 @@
     $documentsError = $errors->first('documents') ?: $errors->first('documents.*');
     $consentChecked = request()->hasSession() && session()->hasOldInput() ? (bool) old('data_processing_consent') : true;
 
-    $jsonLd = [
-        '@context' => 'https://schema.org',
-        '@type' => 'ContactPage',
+    // Dados estruturados (App\Support\StructuredData): ContactPage com o trilho visível (Início > Legalização > formulário).
+    $jsonLd = App\Support\StructuredData::node('ContactPage', [
         'name' => __('legalization_form.schema.name'),
         'description' => __('legalization_form.schema.description'),
         'url' => $formUrl,
-        'provider' => ['@type' => 'AutoDealer', 'name' => 'Izzycar', 'url' => route('frontend.home')],
-        'breadcrumb' => [
-            '@type' => 'BreadcrumbList',
-            'itemListElement' => [
-                ['@type' => 'ListItem', 'position' => 1, 'name' => __('site.breadcrumb_home'), 'item' => route('frontend.home')],
-                ['@type' => 'ListItem', 'position' => 2, 'name' => __('legalization_page.breadcrumb'), 'item' => $legalizationUrl],
-                ['@type' => 'ListItem', 'position' => 3, 'name' => __('legalization_form.breadcrumb'), 'item' => $formUrl],
-            ],
-        ],
-    ];
+        'provider' => App\Support\StructuredData::provider(),
+        'breadcrumb' => App\Support\StructuredData::breadcrumb([
+            ['name' => __('site.breadcrumb_home'), 'url' => route('frontend.home')],
+            ['name' => __('legalization_page.breadcrumb'), 'url' => $legalizationUrl],
+            ['name' => __('legalization_form.breadcrumb'), 'url' => $formUrl],
+        ], nested: true),
+    ]);
 @endphp
 
 @section('seo')
@@ -37,7 +33,7 @@
 @endsection
 
 @push('head')
-<script type="application/ld+json">{!! json_encode($jsonLd, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
+<x-iz.jsonld :data="$jsonLd" />
 @endpush
 
 @section('content')
