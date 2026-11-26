@@ -39,12 +39,9 @@
     ];
 @endphp
 
-@section('title', __('consignment.form.seo_title'))
-@section('meta_description', __('consignment.form.seo_description'))
-
-@push('head')
-<link rel="canonical" href="{{ route('consignment.evaluation') }}">
-@endpush
+@section('seo')
+<x-iz.seo :title="__('consignment.form.seo_title')" :description="__('consignment.form.seo_description')" :canonical="route('consignment.evaluation')" />
+@endsection
 
 @section('content')
 <x-iz.section tone="soft" class="iz-service__hero iz-import-form__hero">

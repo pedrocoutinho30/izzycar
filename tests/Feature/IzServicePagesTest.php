@@ -184,7 +184,7 @@ class IzServicePagesTest extends TestCase
         $this->assertStringNotContainsString('351910000000', $html);
 
         // SEO e dados estruturados
-        $this->assertStringContainsString('<title>Consignação automóvel | '.e(__('seo.title_suffix')).'</title>', $html);
+        $this->assertStringContainsString('<title>Consignação automóvel'.e(__('seo.title_suffix')).'</title>', $html);
         $this->assertStringContainsString('<link rel="canonical" href="'.route('frontend.consignment').'">', $html);
         $types = $this->jsonLd($html);
         $this->assertSame('Venda de Automóvel em Consignação', $types['Service']['name']);
@@ -334,7 +334,7 @@ class IzServicePagesTest extends TestCase
         $this->assertSame(1, substr_count($html, '<h1'));
         $this->assertMatchesRegularExpression('#<h1[^>]*>\s*Venda o seu carro connosco\s*</h1>#', $html);
         $this->assertStringContainsString('Texto do <strong>CMS</strong>.', $html);
-        $this->assertStringContainsString('<title>Retomas | '.e(__('seo.title_suffix')).'</title>', $html);
+        $this->assertStringContainsString('<title>Retomas'.e(__('seo.title_suffix')).'</title>', $html);
         $this->assertStringContainsString('<meta name="description" content="Retoma do seu carro.">', $html);
     }
 

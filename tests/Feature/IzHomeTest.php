@@ -209,7 +209,7 @@ class IzHomeTest extends TestCase
 
         $html = $this->home();
 
-        $this->assertStringContainsString('<title>Importação de carros | '.e(__('seo.title_suffix')).'</title>', $html);
+        $this->assertStringContainsString('<title>Importação de carros'.e(__('seo.title_suffix')).'</title>', $html);
         $this->assertStringContainsString('<meta name="description" content="Descrição da homepage.">', $html);
         $this->assertStringContainsString('<link rel="canonical" href="https://izzycar.pt/">', $html);
         $this->assertStringContainsString('<meta property="og:title" content="Título OG">', $html);

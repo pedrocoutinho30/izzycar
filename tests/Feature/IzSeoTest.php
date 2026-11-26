@@ -178,8 +178,9 @@ class IzSeoTest extends TestCase
 
         $bare = Blade::render('<x-iz.seo title="X" description="" />');
         $this->assertDoesNotMatchRegularExpression('#<meta (property|name)="(og|twitter):[a-z:_]+"\s+content=""#', $bare);
-        $this->assertStringNotContainsString('og:image', $bare);
-        $this->assertStringNotContainsString('twitter:image', $bare);
+        // Sem imagem própria nem do registo SEO, partilha o logótipo do site (nunca um content vazio).
+        $this->assertStringContainsString('/img/logo-simples.png', (string) $this->metaContent($bare, 'property', 'og:image'));
+        $this->assertStringContainsString('/img/logo-simples.png', (string) $this->metaContent($bare, 'name', 'twitter:image'));
     }
 }
 

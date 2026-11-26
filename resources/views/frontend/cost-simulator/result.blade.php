@@ -13,7 +13,7 @@
 @endphp
 
 @section('seo')
-<x-iz.seo :title="__('simulator.seo.result_title')" :description="__('simulator.seo.result_description')" :canonical="$pageUrl" />
+<x-iz.seo :title="__('simulator.seo.result_title')" :canonical="$pageUrl" />
 @endsection
 
 @section('content')

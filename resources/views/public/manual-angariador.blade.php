@@ -3,8 +3,9 @@
 {{-- Manual do angariador (AngariadorManualController@index, só com sessão; inalterado). Conteúdo igual ao da
      página antiga, em <details> (a primeira secção aberta). Mantém "noindex, follow". Os ícones Material
      Symbols (decorativos; a fonte não é carregada em layouts.iz) saíram. --}}
-@section('title', 'Manual do Angariador - Izzycar')
-@section('meta_description', 'Guia completo do programa de angariadores Izzycar: como apresentar o serviço, como funciona o teu link pessoal e como e quando recebes a tua comissão.')
+@section('seo')
+<x-iz.seo :canonical="route('public.manual.angariador')" />
+@endsection
 @section('robots', 'noindex, follow')
 
 @section('content')

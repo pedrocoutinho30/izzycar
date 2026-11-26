@@ -113,7 +113,7 @@ class IzNewsTest extends TestCase
         $desc = 'Guias práticos, análises de ISV e as últimas novidades do mercado automóvel europeu. Tudo sobre importação de carros para Portugal.';
         $img = 'https://izzycar.pt/storage/photos/1/seo/noticias.png';
 
-        $this->assertStringContainsString('<title>Notícias sobre Importação Automóvel em Portugal | Izzycar | Izzycar — Importação Automóvel Portugal</title>', $html);
+        $this->assertStringContainsString('<title>Notícias sobre Importação Automóvel em Portugal | Izzycar</title>', $html);
         $this->meta($html, 'name', 'description', $desc);
         $this->meta($html, 'name', 'keywords', 'notícias automóveis, importação automóvel, ISV Portugal, mercado automóvel, carros importados, guia importação, ISV 2025');
         $this->assertMatchesRegularExpression('#<link rel="canonical" href="'.preg_quote($url, '#').'"#', $html);
@@ -183,7 +183,7 @@ class IzNewsTest extends TestCase
         $desc = 'Tudo o que precisa de saber sobre o ISV.';
         $img = asset('storage/news/capa.jpg');
 
-        $this->assertStringContainsString('<title>ISV explicado | Izzycar — Importação Automóvel Portugal</title>', $html);
+        $this->assertStringContainsString('<title>ISV explicado | Izzycar</title>', $html);
         $this->meta($html, 'name', 'description', $desc);
         $this->meta($html, 'name', 'keywords', 'isv, importação');
         $this->assertMatchesRegularExpression('#<link rel="canonical" href="'.preg_quote($url, '#').'"#', $html);
@@ -204,7 +204,7 @@ class IzNewsTest extends TestCase
         $a = $this->article(['seo_title' => null, 'seo_description' => null, 'seo_keywords' => null, 'cover_image' => null]);
         $html = $this->show($a);
 
-        $this->assertStringContainsString('<title>Como calcular o ISV de um carro importado | Izzycar | Izzycar — Importação Automóvel Portugal</title>', $html);
+        $this->assertStringContainsString('<title>Como calcular o ISV de um carro importado | Izzycar</title>', $html);
         $this->meta($html, 'property', 'og:title', 'Como calcular o ISV de um carro importado');
     }
 

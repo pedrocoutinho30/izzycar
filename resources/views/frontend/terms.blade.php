@@ -17,7 +17,7 @@ $updated = __('legal.terms.updated');
 @endphp
 
 @section('seo')
-<x-iz.seo :title="__('legal.terms.title')" :description="__('legal.seo_description')" :canonical="route('frontend.terms')" />
+<x-iz.seo :title="__('legal.terms.title')" :canonical="route('frontend.terms')" />
 @endsection
 
 @section('robots', 'index, follow')

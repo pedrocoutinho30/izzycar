@@ -5,7 +5,10 @@
      campos, required e accept. Texto igual ao da página antiga (em lang/pt/pages.php, register.*). A página antiga era isolada (sem header/rodapé do site): volta a sê-lo
      (chrome "bare", só com o logótipo), como o coming-soon e as páginas de newsletter. --}}
 @section('chrome', 'bare')
-@section('title', __('pages.register.title'))
+@section('seo')
+<x-iz.seo :title="__('pages.register.title')" :canonical="route('public.angariador.register')" />
+@endsection
+@section('robots', 'index, follow')
 
 @section('content')
 @include('frontend.partials.iz.bare-brand')

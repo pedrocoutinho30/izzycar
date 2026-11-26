@@ -18,7 +18,7 @@ $updated = __('legal.privacy.updated');
 @endphp
 
 @section('seo')
-<x-iz.seo :title="__('legal.privacy.title')" :description="__('legal.seo_description')" :canonical="route('frontend.privacy')" />
+<x-iz.seo :title="__('legal.privacy.title')" :canonical="route('frontend.privacy')" />
 @endsection
 
 @section('robots', 'index, follow')

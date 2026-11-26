@@ -64,11 +64,11 @@
     ];
 @endphp
 
-@section('title', __('import.form.seo_title'))
-@section('meta_description', __('import.form.seo_description'))
+@section('seo')
+<x-iz.seo :title="__('import.form.seo_title')" :description="__('import.form.seo_description')" :canonical="route('frontend.form-import')" />
+@endsection
 
 @push('head')
-<link rel="canonical" href="{{ $formUrl }}">
 <script type="application/ld+json">{!! json_encode($jsonLd, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
 @endpush
 

@@ -22,10 +22,11 @@
 
     // Mesmos valores da página anterior: <title> e twitter:title = seo_title ou "título | Izzycar"; og:title = seo_title ou título.
     $newsSeo = (object) [
+        'title' => $news->seo_title ?: null,
         'og_title' => $news->seo_title ?: $news->title,
         'og_description' => $metaDescription,
     ];
-    $pageTitle = $news->seo_title ?: $news->title.' | '.__('news.seo.title_suffix');
+    $pageTitle = $news->seo_title ?: $news->title;
 
     $articleLd = [
         '@context' => 'https://schema.org',
@@ -62,7 +63,7 @@
 @endphp
 
 @section('seo')
-<x-iz.seo :seo="$newsSeo" :title="$pageTitle" :description="$metaDescription" :canonical="$url" :image="$coverUrl" type="article" />
+<x-iz.seo :seo="$newsSeo" :title="$pageTitle" :description="$metaDescription ?: null" :canonical="$url" :image="$coverUrl" type="article" />
 @if($news->seo_keywords)
 <meta name="keywords" content="{{ $news->seo_keywords }}">
 @endif

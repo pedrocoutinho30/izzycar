@@ -3,10 +3,48 @@
     use App\Support\Locale;
 
     $loc = Locale::current();
-    $title = $title ?? ($seo->title ?? null);
-    $fullTitle = ($title ? $title.' | ' : '').__('seo.title_suffix');
-    $description = $description ?? ($seo->meta_description ?? __('seo.default_description'));
-    $image = $image ?: (($seo->og_image ?? null) ?: ($seo->meta_image ?? null));
+    // Texto de reserva por rota (lang/pt/seo.php, pages.<nome da rota>); só entra quando o CMS e a página não trazem valor.
+    $routeName = \Illuminate\Support\Facades\Route::currentRouteName();
+    $fallback = function (string $field) use ($routeName) {
+        if (! $routeName) {
+            return null;
+        }
+        $key = "seo.pages.$routeName.$field";
+        $text = __($key);
+
+        return is_string($text) && $text !== $key && trim($text) !== '' ? trim($text) : null;
+    };
+
+    // Título: tema da página (prop, depois registo de SEO, depois rota, depois título geral) + " | Izzycar" uma só vez.
+    // Um título do CMS nunca é encurtado; os restantes ficam em 60 caracteres, cortados numa palavra, com a marca no fim.
+    $brand = __('seo.site_name');
+    $suffix = __('seo.title_suffix');
+    $cmsTitle = filled($seo->title ?? null) ? trim((string) $seo->title) : null;
+    $topic = filled($title) ? trim((string) $title) : ($cmsTitle ?? $fallback('title'));
+    $isCmsTitle = $cmsTitle !== null && $topic === $cmsTitle;
+    $topic = $topic === null ? null : trim(preg_replace('/(\s*\|\s*'.preg_quote($brand, '/').')(\s*\|\s*'.preg_quote($brand, '/').')+\s*$/iu', '$1', $topic));
+    if ($topic === null) {
+        $fullTitle = __('seo.default_title');
+    } else {
+        $hasBrand = mb_stripos($topic, $brand) !== false;
+        $head = $topic;
+        $tail = $hasBrand ? '' : $suffix;
+        if ($hasBrand && preg_match('/^(.*?)(\s*\|\s*'.preg_quote($brand, '/').')$/iu', $topic, $m)) {
+            [$head, $tail] = [$m[1], $m[2]];
+        }
+        if (! $isCmsTitle && mb_strlen($head.$tail) > 60) {
+            $room = max(10, 59 - mb_strlen($tail));
+            $cut = mb_substr($head, 0, $room);
+            $sp = mb_strrpos($cut, ' ');
+            $head = rtrim($sp !== false && $sp > 10 ? mb_substr($cut, 0, $sp) : $cut, " ,;:-–—.").'…';
+        }
+        $fullTitle = $head.$tail;
+    }
+    $title = $topic;
+    $description = collect([$description, $seo->meta_description ?? null, $fallback('description'), __('seo.default_description')])
+        ->first(fn ($d) => is_string($d) && trim($d) !== '');
+    $description = trim($description);
+    $image = $image ?: (($seo->og_image ?? null) ?: (($seo->meta_image ?? null) ?: asset('img/logo-simples.png')));
     $canonical = $canonical ?? ($seo->canonical_url ?? null);
 
     // Caminho sem host nem prefixo de idioma, base dos URLs alternativos.

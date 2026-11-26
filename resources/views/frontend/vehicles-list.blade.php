@@ -71,11 +71,11 @@
 <meta property="og:url" content="{{ $listUrl }}">
 <meta property="og:title" content="{{ __('vehicles.seo.og_title') }}">
 <meta property="og:description" content="{{ __('vehicles.seo.og_description') }}">
-<meta property="og:image" content="{{ asset('storage/settings/logo_redondo.png') }}">
+<meta property="og:image" content="{{ url('storage/settings/logo_redondo.png') }}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{{ __('vehicles.seo.og_title') }}">
 <meta name="twitter:description" content="{{ __('vehicles.seo.twitter_description') }}">
-<meta name="twitter:image" content="{{ asset('storage/settings/logo_redondo.png') }}">
+<meta name="twitter:image" content="{{ url('storage/settings/logo_redondo.png') }}">
 <script type="application/ld+json">{!! json_encode($jsonLd, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
 @endpush
 

@@ -5,8 +5,10 @@
      aviso de cookies do layout); telefone e email vêm das definições (antes: +351 914 250 947 e
      "izzycarpt@gmail", sem domínio). Título e descrição iguais aos de antes. --}}
 @section('chrome', 'bare')
-@section('title', __('pages.coming_soon.title'))
-@section('meta_description', __('pages.coming_soon.description'))
+@section('seo')
+<x-iz.seo />
+@endsection
+@section('robots', 'index, follow')
 
 @php
     $s = App\Models\Setting::cached();

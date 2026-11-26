@@ -42,7 +42,7 @@ class LegalPagesCharacterizationTest extends TestCase
         $this->assertMatchesRegularExpression('#<h1[^>]*>\s*'.preg_quote($h1, '#').'\s*</h1>#u', $html);
         // O título começa como sempre começou; o sufixo é o do site.
         $this->assertMatchesRegularExpression('#<title>'.preg_quote($h1, '#').' \| Izzycar#u', $html);
-        $this->assertStringContainsString('<meta name="description" content="Izzycar: importação automóvel da Alemanha e Europa chave na mão. ISV, transporte, matrícula — tudo incluído. Peça já a sua cotação gratuita.">', $html);
+        $this->assertStringContainsString('<meta name="description" content="'.e(__('seo.pages.'.$route.'.description')).'">', $html);
         $this->assertStringContainsString('<meta name="robots" content="index, follow">', $html);
         $this->assertSame(1, substr_count($html, 'name="robots"'));
         $this->assertStringContainsString('<meta property="og:site_name" content="Izzycar">', $html);

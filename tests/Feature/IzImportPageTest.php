@@ -167,7 +167,7 @@ class IzImportPageTest extends TestCase
         $this->fillCms();
         $html = $this->get(route('frontend.import'))->assertOk()->getContent();
 
-        $this->assertStringContainsString('<title>Importação automóvel | '.e(__('seo.title_suffix')).'</title>', $html);
+        $this->assertStringContainsString('<title>Importação automóvel'.e(__('seo.title_suffix')).'</title>', $html);
         $this->assertStringContainsString('<meta name="description" content="Importamos o seu carro.">', $html);
         $this->assertStringContainsString('<link rel="canonical" href="'.route('frontend.import').'">', $html);
         $this->assertStringContainsString('<meta name="keywords" content="importar carro">', $html);

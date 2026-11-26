@@ -31,7 +31,7 @@
     <meta name="robots" content="@yield('robots')">
         @endif
     @else
-    <title>@yield('title', __('seo.title_suffix'))</title>
+    <title>@yield('title', __('seo.default_title'))</title>
     <meta name="description" content="@yield('meta_description', __('seo.default_description'))">
     <meta name="robots" content="@yield('robots', 'index, follow')">
     @endif

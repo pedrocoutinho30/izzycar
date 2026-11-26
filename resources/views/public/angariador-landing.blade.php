@@ -3,9 +3,7 @@
 {{-- Programa de angariadores (AngariadorManualController@landing, inalterado). Texto igual ao da página antiga
      (em lang/pt/pages.php, angariador.*). Indexável como antes; SEO via x-iz.seo (acrescenta canonical e OG). --}}
 @section('seo')
-<x-iz.seo :title="__('pages.angariador.seo_title')"
-          :description="__('pages.angariador.seo_description')"
-          :canonical="route('public.angariador.landing')" />
+<x-iz.seo :canonical="route('public.angariador.landing')" />
 @endsection
 
 @section('content')

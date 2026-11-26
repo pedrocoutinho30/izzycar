@@ -230,8 +230,8 @@ class IzMiscPagesTest extends TestCase
         $this->assertStringNotContainsString('noindex', $html);
         $this->assertSame(1, substr_count($html, '<h1'));
         $this->assertSeeAll($html, [
-            'Torna-te Angariador Izzycar | Ganha Comissões a Indicar Importações',
-            'Conhece pessoas interessadas em importar um carro? Torna-te angariador Izzycar: partilha o teu link pessoal e recebe uma comissão por cada negócio fechado. A Izzycar trata de todo o resto.',
+            e(__('seo.pages.public.angariador.landing.title')).'</title>',
+            e(__('seo.pages.public.angariador.landing.description')),
             'Programa de Angariadores', 'Torna-te Angariador',
             'Não precisas de saber nada sobre importação de carros.',
             'Uma Forma Simples de Ganhar Dinheiro Extra', 'Zero Conhecimento Técnico', 'O Teu Link Pessoal',
@@ -259,7 +259,7 @@ class IzMiscPagesTest extends TestCase
         $this->assertSame(1, substr_count($html, '<h1'));
         $this->assertSame(4, substr_count($html, '<details'));
         $this->assertSeeAll($html, [
-            'Manual do Angariador - Izzycar', 'Manual do Angariador', 'Guia completo do programa de angariadores Izzycar',
+            e(__('seo.pages.public.manual.angariador.title')).' | Izzycar</title>', 'Manual do Angariador', e(__('seo.pages.public.manual.angariador.description')),
             'Comece Aqui', 'Como Funciona', 'Cotações &amp; Comissões', 'Deveres &amp; Regras',
             'Texto de Apresentação', 'O valor ronda, em média, os <strong>2.500 €</strong>',
             'Regras Importantes', 'Nunca garantas um preço final', 'Regra de Ouro',

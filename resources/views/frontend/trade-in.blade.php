@@ -58,7 +58,7 @@
 @endphp
 
 @section('seo')
-<x-iz.seo :seo="$seo" :title="($seo->title ?? null) ?: $pageTitle" :description="($seo->meta_description ?? null) ?: $pageSubtitle" :canonical="($seo->canonical_url ?? null) ?: $pageUrl" />
+<x-iz.seo :seo="$seo" :title="($seo->title ?? null) ?: $pageTitle" :description="$seo->meta_description ?? null" :canonical="($seo->canonical_url ?? null) ?: $pageUrl" />
 @if($seoKeywords)
 <meta name="keywords" content="{{ $seoKeywords }}">
 @endif
