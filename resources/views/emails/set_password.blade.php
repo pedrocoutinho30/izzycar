@@ -1,45 +1,18 @@
-<!DOCTYPE html>
-<html lang="pt">
+@extends('emails.layouts.izzy')
 
-<head>
-    <meta charset="UTF-8">
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            color: #333;
-            background-color: #f9f9f9;
-            padding: 20px;
-        }
-    </style>
-</head>
+@section('title', 'Bem-vindo à Izzycar')
 
-<body>
-    <div class="container" style="background: #111111; border-radius: 8px; padding: 25px; max-width: 600px; margin: auto; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);">
+@section('content')
+    <p style="margin:0 0 16px;">Olá <strong style="color:#111111;">{{ $user->name }}</strong>,</p>
 
-        <div style="text-align: center; margin-bottom: 20px;">
-            <img src="https://izzycar.pt/storage/settings/logo_redondo.png" alt="Izzycar Logo" style="max-height: 60px; max-width: 60px; margin-bottom: 10px;">
-            <div style="font-size: 24px; font-weight: bold; color: #fff;">Bem-vindo à Izzycar</div>
-        </div>
+    <p style="margin:0 0 8px;">Foi criada uma conta de acesso ao backoffice da Izzycar para si. Para começar a utilizá-la, defina a sua password clicando no botão abaixo.</p>
 
-        <p style="font-size: 16px; margin-bottom: 20px; color: #fff;">Olá <b>{{ $user->name }}</b>,</p>
+    @include('emails.partials.button', ['url' => $url, 'label' => 'Definir a minha password'])
 
-        <p style="font-size: 16px; margin-bottom: 20px; color: #fff;">Foi criada uma conta de acesso ao backoffice da Izzycar para si. Para começar a utilizá-la, defina a sua password clicando no botão abaixo.</p>
+    <p style="margin:0 0 8px;font-size:14px;line-height:1.6;color:#5f5f5f;">Se o botão não funcionar, copie e cole este link no seu navegador:</p>
+    <p style="margin:0 0 20px;font-size:13px;line-height:1.5;color:#5f5f5f;word-break:break-all;">{{ $url }}</p>
 
-        <div style="text-align: center; margin: 30px 0;">
-            <a href="{{ $url }}" style="background: #92642D; color: #fff; text-decoration: none; padding: 14px 28px; border-radius: 8px; font-weight: bold; font-size: 16px; display: inline-block;">
-                Definir a minha password
-            </a>
-        </div>
+    <p style="margin:0 0 20px;font-size:14px;line-height:1.6;color:#5f5f5f;">Este link é válido durante 3 dias. Se não pediu a criação desta conta, pode ignorar este email.</p>
 
-        <p style="font-size: 14px; margin-bottom: 20px; color: #ccc;">Se o botão não funcionar, copie e cole este link no seu navegador:</p>
-        <p style="font-size: 13px; margin-bottom: 20px; color: #ccc; word-break: break-all;">{{ $url }}</p>
-
-        <p style="font-size: 14px; margin-bottom: 0; color: #ccc;">Este link é válido durante 3 dias. Se não pediu a criação desta conta, pode ignorar este email.</p>
-
-        <div class="footer" style="margin-top: 20px;">
-            <p style="font-size: 16px; margin-bottom: 0; color: #fff;">Até já! 🚀</p>
-        </div>
-    </div>
-</body>
-
-</html>
+    <p style="margin:0;">Até já!</p>
+@endsection

@@ -34,12 +34,9 @@
 
 @section('content')
 <div class="iz-page-timeline">
-    <x-iz.section tone="soft" class="iz-status__hero">
-        <header class="iz-status__head">
-            <p class="iz-eyebrow">{{ __('pages.timeline.eyebrow') }}</p>
-            <h1 class="iz-h1 iz-status__title">{{ __('pages.timeline.heading') }}</h1>
-            <p class="iz-lead iz-status__sub">{{ __('pages.timeline.subtitle') }}</p>
-        </header>
+    {{-- Mesmo cabeçalho, cartões e espaçamentos da cotação pública (classes iz-quote- em izzy.css). --}}
+    <x-iz.section tone="soft" class="iz-quote-hero">
+        <x-iz.heading as="h1" class="iz-quote-hero__head" :eyebrow="__('pages.timeline.eyebrow')" :title="__('pages.timeline.heading')" :subtitle="__('pages.timeline.subtitle')" />
     </x-iz.section>
 
     <x-iz.section>
@@ -50,13 +47,13 @@
                 @if($convertedProposal->version)<p class="iz-page-timeline__version">{{ $convertedProposal->version }}</p>@endif
 
                 @if($convertedProposal->proposal?->images)
-                <figure class="iz-page-timeline__media">
+                <figure class="iz-quote-photo iz-page-timeline__media">
                     <img src="{{ asset('storage/' . $convertedProposal->proposal?->images) }}"
                         onerror="this.src='{{ asset('img/logo-simples.png') }}';"
                         alt="{{ $convertedProposal->brand }} {{ $convertedProposal->modelCar }}"
                         width="640" height="400" loading="lazy" decoding="async">
                 </figure>
-                <a href="{{ route('proposals.detail', ['proposal_code' => $convertedProposal->proposal?->proposal_code ?? '']) }}" target="_blank" class="iz-link-arrow iz-page-timeline__quote">{{ __('pages.timeline.view_quote') }} <x-iz.icon name="arrow-right" size="18" /></a>
+                <x-iz.link-arrow :href="route('proposals.detail', ['proposal_code' => $convertedProposal->proposal?->proposal_code ?? ''])" target="_blank" class="iz-quote-photo__link">{{ __('pages.timeline.view_quote') }}</x-iz.link-arrow>
                 @endif
 
                 <dl class="iz-page-timeline__facts">
@@ -77,13 +74,13 @@
 
             <div class="iz-page-timeline__process">
                 @if($isCancelled)
-                <section class="iz-page-card iz-page-timeline__cancelled" aria-labelledby="iz-tl-cancelled">
+                <section class="iz-quote-card iz-page-timeline__cancelled" role="status" aria-labelledby="iz-tl-cancelled">
                     <h2 class="iz-h3" id="iz-tl-cancelled">{{ __('pages.timeline.cancelled_title') }}</h2>
-                    <p class="iz-page-card__text">{{ __('pages.timeline.cancelled_text') }}</p>
+                    <p class="iz-quote-card__text">{{ __('pages.timeline.cancelled_text') }}</p>
                     @if($tlTel || $tlEmail)
-                    <div class="iz-actions iz-page-card__actions">
-                        @if($tlTel)<x-iz.button :href="'tel:' . $tlTel" variant="secondary">{{ __('pages.timeline.call') }}</x-iz.button>@endif
-                        @if($tlEmail)<x-iz.button :href="'mailto:' . $tlEmail" variant="secondary">{{ __('pages.timeline.email') }}</x-iz.button>@endif
+                    <div class="iz-actions iz-quote-card__actions">
+                        @if($tlTel)<x-iz.button :href="'tel:' . $tlTel" variant="secondary"><x-iz.icon name="phone" size="20" />{{ __('pages.timeline.call') }}</x-iz.button>@endif
+                        @if($tlEmail)<x-iz.button :href="'mailto:' . $tlEmail" variant="secondary"><x-iz.icon name="mail" size="20" />{{ __('pages.timeline.email') }}</x-iz.button>@endif
                     </div>
                     @endif
                 </section>
@@ -99,7 +96,7 @@
                             $isLastActive = $isActive && $i === $lastCompletedIndex;
                             $statusEntry = collect($status_history)->firstWhere('new_status', $status['status']);
                         @endphp
-                        <li class="iz-status__step iz-page-timeline__step {{ $isActive ? 'is-done' : '' }} {{ $isLastActive ? 'is-current' : '' }}"
+                        <li class="iz-status__step iz-page-timeline__step {{ $isActive ? 'is-done' : 'is-future' }} {{ $isLastActive ? 'is-current' : '' }}"
                             @if($isLastActive) id="last-active-step" aria-current="step" @endif>
                             <span class="iz-status__marker" aria-hidden="true">@if($isActive)<x-iz.icon name="check" size="16" />@else{{ $i + 1 }}@endif</span>
                             <div class="iz-page-timeline__step-body">
@@ -124,6 +121,17 @@
                         @endforeach
                     </ol>
                 </section>
+
+                @if($tlTel || $tlEmail)
+                <section class="iz-quote-card iz-page-timeline__help" aria-labelledby="iz-tl-help">
+                    <h2 class="iz-h3" id="iz-tl-help">{{ __('pages.timeline.help_title') }}</h2>
+                    <p class="iz-quote-card__text">{{ __('pages.timeline.help_text') }}</p>
+                    <div class="iz-actions iz-quote-card__actions">
+                        @if($tlTel)<x-iz.button :href="'tel:' . $tlTel" variant="secondary"><x-iz.icon name="phone" size="20" />{{ __('pages.timeline.call') }}</x-iz.button>@endif
+                        @if($tlEmail)<x-iz.button :href="'mailto:' . $tlEmail" variant="secondary"><x-iz.icon name="mail" size="20" />{{ __('pages.timeline.email') }}</x-iz.button>@endif
+                    </div>
+                </section>
+                @endif
                 @endif
             </div>
         </div>

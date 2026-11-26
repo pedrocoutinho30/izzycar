@@ -131,10 +131,45 @@ class IzMiscPagesTest extends TestCase
         $this->assertStringNotContainsString('name="email"', $html);
         $this->assertSeeAll($html, [
             'Confirmar Aceitação', 'Ao aceitar confirma que leu e concordou com todos os termos desta cotação.',
-            'id="acceptModal"', 'id="modalBackdrop"', 'id="modalSubmit"', 'type="date" name="validate_identification_number"',
-            'function openModal()', 'function closeModal()', "document.getElementById('acceptForm')",
-            "fetch(button.dataset.url", 'Impostos (ISV)',
+            '<dialog id="acceptModal"', 'id="modalSubmit"', 'type="date" name="validate_identification_number"',
+            'href="#acceptModal"', 'data-quote-open', 'data-quote-close', 'Impostos (ISV)',
+            'js/izzy-quote.js',
         ]);
+        // O formulário não depende do JS: o <dialog> só é "modal" com showModal(); sem JS o CSS mostra-o no fim da página.
+        $this->assertStringNotContainsString('<dialog id="acceptModal" class="iz-quote-dialog" aria-labelledby="modalTitle" open', $html);
+        $this->assertStringContainsString('data-open-on-load="0"', $html);
+        $this->assertStringContainsString('for="accept-phone"', $html);
+    }
+
+    public function test_proposal_accept_form_reopens_with_server_errors_and_old_input(): void
+    {
+        $this->proposal(['proposal_code' => 'BIC12345']);
+
+        $this->from(route('proposals.detail', 'BIC12345'))
+            ->post(route('proposals.accept', 'BIC12345'), ['phone' => '912345678', 'validate_identification_number' => 'não-é-data'])
+            ->assertRedirect(route('proposals.detail', 'BIC12345'))
+            ->assertSessionHasErrors('validate_identification_number');
+
+        $html = $this->get(route('proposals.detail', 'BIC12345'))->assertOk()->getContent();
+
+        $this->assertStringContainsString('data-open-on-load="1"', $html);
+        $this->assertStringContainsString('A validade do documento não é uma data válida.', $html);
+        $this->assertStringContainsString('aria-invalid="true"', $html);
+        $this->assertSame(1, substr_count($html, '<h1'));
+    }
+
+    public function test_rejected_proposal_is_not_presented_as_accepted(): void
+    {
+        $this->proposal(['status' => 'Reprovada']);
+
+        $html = $this->get(route('proposals.detail', 'BIC12345'))->assertOk()->getContent();
+
+        $this->assertStringContainsString('Esta cotação já não pode ser aceite online.', $html);
+        $this->assertStringNotContainsString('Aceite', $html);
+        $this->assertStringNotContainsString('data-quote-open', $html);
+        $this->assertStringNotContainsString('id="acceptModal"', $html);
+        $this->assertStringContainsString('Total Chave na Mão', $html);
+        $this->assertContains('noindex, nofollow', $this->robots($html));
     }
 
     public function test_proposal_page_shows_flash_messages(): void
@@ -208,6 +243,9 @@ class IzMiscPagesTest extends TestCase
             'Concluído', 'Pendente', 'Aguarda processamento', 'id="last-active-step"',
         ]);
         $this->assertStringNotContainsString('Processo Cancelado', $html);
+        $this->assertStringContainsString('iz-page-timeline__step is-done', $html);
+        $this->assertStringContainsString('iz-page-timeline__step is-future', $html);
+        $this->assertStringContainsString('Precisa de ajuda?', $html);
     }
 
     public function test_timeline_cancelled_state_and_404(): void
@@ -230,8 +268,8 @@ class IzMiscPagesTest extends TestCase
         $this->assertStringNotContainsString('noindex', $html);
         $this->assertSame(1, substr_count($html, '<h1'));
         $this->assertSeeAll($html, [
-            e(__('seo.pages.public.angariador.landing.title')).'</title>',
-            e(__('seo.pages.public.angariador.landing.description')),
+            '<title>Torna-te Angariador | Izzycar</title>',
+            'Conheces quem queira importar um carro? Torna-te angariador Izzycar, partilha o teu link e recebe uma comissão por cada negócio fechado, sem saberes de carros.',
             'Programa de Angariadores', 'Torna-te Angariador',
             'Não precisas de saber nada sobre importação de carros.',
             'Uma Forma Simples de Ganhar Dinheiro Extra', 'Zero Conhecimento Técnico', 'O Teu Link Pessoal',
@@ -259,7 +297,7 @@ class IzMiscPagesTest extends TestCase
         $this->assertSame(1, substr_count($html, '<h1'));
         $this->assertSame(4, substr_count($html, '<details'));
         $this->assertSeeAll($html, [
-            e(__('seo.pages.public.manual.angariador.title')).' | Izzycar</title>', 'Manual do Angariador', e(__('seo.pages.public.manual.angariador.description')),
+            '<title>Manual do Angariador | Izzycar</title>', 'Manual do Angariador', 'Guia do programa de angariadores Izzycar: como apresentar o serviço, como funciona o teu link pessoal e como e quando recebes a tua comissão.',
             'Comece Aqui', 'Como Funciona', 'Cotações &amp; Comissões', 'Deveres &amp; Regras',
             'Texto de Apresentação', 'O valor ronda, em média, os <strong>2.500 €</strong>',
             'Regras Importantes', 'Nunca garantas um preço final', 'Regra de Ouro',
@@ -426,12 +464,16 @@ class IzMiscPagesTest extends TestCase
         $html = $this->get(route('proposals.detail', 'BIC12345'))->assertOk()->getContent();
 
         $this->assertStringNotContainsString('class="iz-footer', $html);
-        // As classes e variáveis próprias da cotação não podem colidir com as do izzy.css.
+        // Sem CSS/JS próprio na página: só o design system (izzy.css) e public/js/izzy-quote.js.
+        $this->assertStringNotContainsString('izp-', $html);
+        $this->assertStringNotContainsString('<style', $html);
         $this->assertDoesNotMatchRegularExpression('/--iz-[a-z-]+\s*:/', $html);
+        $this->assertDoesNotMatchRegularExpression('/\bonclick=/', $html);
         $main = \Illuminate\Support\Str::between($html, '<main id="conteudo"', '</main>');
-        $this->assertDoesNotMatchRegularExpression('/class="[^"]*\biz-/', $main);
-        $this->assertStringContainsString('class="izp-hero"', $html);
-        $this->assertStringContainsString("document.querySelectorAll('.izp-reveal')", $html);
+        $this->assertStringContainsString('class="iz-section iz-section--soft iz-quote-hero"', $main);
+        $this->assertStringContainsString('js/izzy-quote.js', $html);
+        // Não reutiliza as classes dos testemunhos da home (.iz-quote, .iz-quotes).
+        $this->assertDoesNotMatchRegularExpression('/class="[^"]*\biz-quotes?\b(?!-)/', $html);
         // OG globais que o layout antigo dava (pré-visualização do link no WhatsApp).
         $this->assertSeeAll($html, [
             '<meta property="og:site_name" content="Izzycar">', '<meta property="og:locale" content="pt_PT">',

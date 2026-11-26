@@ -6,12 +6,13 @@
 @section('robots', 'noindex, nofollow')
 
 @section('content')
+{{-- Mesmo desenho da cotação (cabeçalho iz-quote-hero e cartão iz-quote-card). --}}
 <div class="iz-page-expired">
-    <x-iz.section tone="soft" class="iz-status__hero">
-        <header class="iz-status__head">
+    <x-iz.section tone="soft" class="iz-quote-hero">
+        <header class="iz-heading iz-quote-hero__head">
             <p class="iz-eyebrow">{{ __('pages.expired.title') }}</p>
-            <h1 class="iz-h1 iz-status__title">{{ __('pages.expired.heading') }}</h1>
-            <p class="iz-lead iz-status__sub">
+            <h1 class="iz-heading__title iz-h1">{{ __('pages.expired.heading') }}</h1>
+            <p class="iz-heading__subtitle">
                 {!! __('pages.expired.validity') !!}
                 {{ __('pages.expired.quote') }}
                 @if($proposal->brand && $proposal->model)
@@ -23,10 +24,10 @@
     </x-iz.section>
 
     <x-iz.section width="narrow">
-        <div class="iz-page-card">
-            <h2 class="iz-h3">{{ __('pages.expired.what_now') }}</h2>
-            <p class="iz-page-card__text">{{ __('pages.expired.what_now_text') }}</p>
-            <div class="iz-actions iz-page-card__actions">
+        <section class="iz-quote-card" aria-labelledby="iz-quote-expired-title">
+            <h2 class="iz-h3" id="iz-quote-expired-title">{{ __('pages.expired.what_now') }}</h2>
+            <p class="iz-quote-card__text">{{ __('pages.expired.what_now_text') }}</p>
+            <div class="iz-actions iz-quote-card__actions">
                 <x-iz.button :href="route('frontend.form-import')" icon="arrow-right">{{ __('pages.expired.new_quote') }}</x-iz.button>
                 <a href="https://wa.me/351928459346?text={{ rawurlencode(__('pages.expired.whatsapp_text')) }}"
                    class="iz-btn iz-btn--secondary" target="_blank" rel="noopener noreferrer">
@@ -34,8 +35,8 @@
                     {{ __('pages.expired.contact') }}
                 </a>
             </div>
-            <p class="iz-page-card__note">{{ __('pages.expired.questions') }}</p>
-        </div>
+            <p class="iz-quote-card__note">{{ __('pages.expired.questions') }}</p>
+        </section>
     </x-iz.section>
 </div>
 @endsection
