@@ -10,6 +10,25 @@ return [
     'default_title' => 'Izzycar — Importação Automóvel Portugal',
     'default_description' => 'Importação, legalização e venda de viaturas em Portugal. Acompanhamento completo, do anúncio à matrícula.',
 
+    // Dados estruturados da empresa (bloco AutoDealer do layout, App\Support\StructuredData::organization()).
+    // Texto igual ao que estava no partial frontend/partials/iz/jsonld.blade.php; path = caminho em https://izzycar.pt.
+    'schema' => [
+        'organization' => [
+            'description' => 'Izzycar é especialista em importação automóvel chave na mão, venda de carros nacionais e previamente importados preparados para entrega imediata. Ajudamos clientes a trazer carros da Alemanha e outros países para Portugal, cuidando de todo o processo de importação, inspeção e registo.',
+            'price_range' => '€€',
+            'payment_accepted' => 'Transferência Bancária, Multibanco',
+            'country' => 'Portugal',
+            'catalog_name' => 'Serviços Izzycar',
+            'services' => [
+                ['name' => 'Importação de carros da Alemanha', 'description' => 'Serviço completo de importação de veículos da Alemanha, incluindo transporte, inspeção e registo em Portugal.', 'path' => '/importacao'],
+                ['name' => 'Importação de carros da Europa', 'description' => 'Serviço de importação automóvel de qualquer país da União Europeia, com acompanhamento total do processo.', 'path' => '/importacao'],
+                ['name' => 'Legalização automóvel', 'description' => 'Serviço completo de legalização de veículos importados em Portugal, incluindo ISV, IPO e matrícula.', 'path' => '/legalizacao'],
+                ['name' => 'Venda de carros em consignação', 'description' => 'Gerimos a venda do seu carro em consignação, cuidando de todo o processo.', 'path' => '/consignacao'],
+                ['name' => 'Simulador de custos de importação', 'description' => 'Calcule gratuitamente os custos de importar o seu carro para Portugal, incluindo ISV e todos os encargos.', 'path' => '/simulador-custos'],
+            ],
+        ],
+    ],
+
     'pages' => [
         'frontend' => [
             'home' => [
