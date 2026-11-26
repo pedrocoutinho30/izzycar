@@ -28,6 +28,12 @@ use Throwable;
  *   AVISO: TITULO_TAMANHO (< 20 ou > 60), DESCRICAO_TAMANHO (< 70 ou > 160), TITULO_DUPLICADO,
  *          DESCRICAO_DUPLICADA (duplicados são aviso, não bloqueiam), IMG_SEM_ALT, CANONICAL_NAO_HTTPS,
  *          CANONICAL_DIFERENTE, OG_IMAGE_AUSENTE.
+ * Cuidados:
+ *   - Com `maintenance_mode` ativo e APP_ENV=production, o BlockInProduction devolve a mesma página
+ *     coming-soon (200) em todos os URLs, pelo que a auditoria seria enganadora: correr em local/staging
+ *     ou com a manutenção desligada.
+ *   - Os GET auditados não escrevem na BD (só entradas de cache), como verificado em revisão.
+ *
  *   INFO (sem flag): noindex, hreflang, imagens com alt="" (decorativas), tipos de JSON-LD.
  */
 class SeoAudit extends Command
@@ -98,7 +104,7 @@ class SeoAudit extends Command
             'url' => $url, 'status' => null, 'title' => null, 'title_length' => 0,
             'description' => null, 'description_length' => 0, 'canonical' => null, 'canonical_self' => null,
             'noindex' => false, 'h1_count' => 0, 'images_without_alt' => 0, 'images_empty_alt' => 0,
-            'jsonld' => [], 'og_image' => false, 'hreflang' => false, 'error' => null, 'flags' => [],
+            'jsonld' => [], 'og_image' => false, 'hreflang' => false, 'error' => null, 'redirect_to' => null, 'flags' => [],
         ];
 
         try {
@@ -107,8 +113,14 @@ class SeoAudit extends Command
             $page['status'] = $response->getStatusCode();
             $html = (string) $response->getContent();
             $kernel->terminate($request, $response);
+            if ($page['status'] >= 300 && $page['status'] < 400) {
+                $page['redirect_to'] = $response->headers->get('Location');
+            }
+            if (isset($response->exception) && $response->exception instanceof Throwable) {
+                $page['error'] = $this->shortReason($response->exception);
+            }
         } catch (Throwable $e) {
-            $page['error'] = $e->getMessage();
+            $page['error'] = $this->shortReason($e);
             $page['flags'][] = 'ESTADO';
 
             return $page;
@@ -123,6 +135,16 @@ class SeoAudit extends Command
         $this->inspect($page, $html, $request);
 
         return $page;
+    }
+
+    private function shortReason(Throwable $e): string
+    {
+        return mb_substr(trim(preg_replace('/\s+/u', ' ', $e->getMessage())) ?: class_basename($e), 0, 160);
+    }
+
+    private function norm(string $v): string
+    {
+        return mb_strtolower(trim(preg_replace('/\s+/u', ' ', $v)));
     }
 
     private function inspect(array &$page, string $html, Request $request): void
@@ -147,7 +169,7 @@ class SeoAudit extends Command
         }
 
         $desc = $xp->query('//meta[@name="description"]/@content')->item(0);
-        $page['description'] = $desc ? trim($desc->nodeValue) : null;
+        $page['description'] = $desc ? trim(preg_replace('/\s+/u', ' ', $desc->nodeValue)) : null;
         if ($page['description'] === null || $page['description'] === '') {
             $flags[] = 'DESCRICAO_AUSENTE';
         } else {
@@ -182,7 +204,7 @@ class SeoAudit extends Command
             $flags[] = 'H1';
         }
 
-        foreach ($xp->query('//img') as $img) {
+        foreach ($xp->query('//img[not(ancestor::noscript)]') as $img) {
             if (! $img->hasAttribute('alt')) {
                 $page['images_without_alt']++;
             } elseif (trim($img->getAttribute('alt')) === '') {
@@ -249,11 +271,12 @@ class SeoAudit extends Command
             $counts = [];
             foreach ($pages as $p) {
                 if (! empty($p[$field])) {
-                    $counts[$p[$field]] = ($counts[$p[$field]] ?? 0) + 1;
+                    $k = $this->norm($p[$field]);
+                    $counts[$k] = ($counts[$k] ?? 0) + 1;
                 }
             }
             foreach ($pages as &$p) {
-                if (! empty($p[$field]) && $counts[$p[$field]] > 1) {
+                if (! empty($p[$field]) && $counts[$this->norm($p[$field])] > 1) {
                     $p['flags'][] = $flag;
                 }
             }
@@ -293,6 +316,9 @@ class SeoAudit extends Command
         foreach ($pages as $p) {
             if ($p['error']) {
                 $this->error($this->shortUrl($p['url']).': '.$p['error']);
+            }
+            if ($p['redirect_to']) {
+                $this->line($this->shortUrl($p['url']).' redireciona para '.$p['redirect_to']);
             }
         }
 

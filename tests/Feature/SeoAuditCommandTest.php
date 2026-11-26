@@ -188,17 +188,79 @@ class SeoAuditCommandTest extends TestCase
 
     public function test_command_does_not_write_to_the_database(): void
     {
-        $p = $this->page('/__t/readonly');
+        V3Vehicle::unguard();
+        V3Vehicle::create(['reference' => 'IZ-9', 'brand' => 'Audi', 'model' => 'A3', 'show_online' => true]);
+        V3Vehicle::reguard();
+        NewsArticle::create(['title' => 'Noticia ro', 'slug' => 'noticia-ro', 'content' => '<p>x</p>', 'summary' => 'r', 'subtitle' => 'Subtitulo suficiente para a descricao da noticia.', 'status' => 'Publicado', 'published_at' => now()->subDay()]);
+
         $writes = [];
-        DB::listen(function ($q) use (&$writes) {
+        $selects = 0;
+        DB::listen(function ($q) use (&$writes, &$selects) {
             if (preg_match('/^\s*(insert|update|delete|replace|create|alter|drop)\b/i', $q->sql)) {
                 $writes[] = $q->sql;
+            } elseif (preg_match('/^\s*select\b/i', $q->sql)) {
+                $selects++;
             }
         });
 
         Artisan::call('seo:audit', ['--json' => true]);
-        Artisan::call('seo:audit', ['--json' => true, '--url' => [$p]]);
+        $urls = collect(json_decode(Artisan::output(), true)['pages'])->pluck('url');
 
+        $this->assertTrue($urls->contains(fn ($u) => str_contains($u, '/viaturas/audi/a3/IZ-9')));
+        $this->assertTrue($urls->contains(fn ($u) => str_contains($u, '/noticias/noticia-ro')));
+        $this->assertGreaterThan(0, $selects);
         $this->assertSame([], $writes);
+    }
+
+    public function test_exception_reason_is_captured_and_printed(): void
+    {
+        Route::get('/__t/boom2', fn () => throw new \RuntimeException('boom'));
+
+        [$code, , $pages] = $this->audit(['/__t/boom2']);
+        $this->assertSame(500, $pages['/__t/boom2']['status']);
+        $this->assertStringContainsString('boom', $pages['/__t/boom2']['error']);
+        $this->assertContains('ESTADO', $pages['/__t/boom2']['severe']);
+        $this->assertNotSame(0, $code);
+
+        $this->artisan('seo:audit', ['--url' => ['/__t/boom2']])->expectsOutputToContain('boom')->assertExitCode(1);
+    }
+
+    public function test_redirect_location_is_recorded(): void
+    {
+        Route::get('/__t/redir', fn () => redirect('/destino'));
+
+        [, , $pages] = $this->audit(['/__t/redir']);
+        $this->assertSame(302, $pages['/__t/redir']['status']);
+        $this->assertStringEndsWith('/destino', $pages['/__t/redir']['redirect_to']);
+    }
+
+    public function test_duplicates_are_normalised_and_noscript_images_ignored(): void
+    {
+        $a = $this->page('/__t/n-a', ['title' => 'Titulo Repetido  Aqui', 'body' => '<noscript><img src="x.jpg"></noscript>']);
+        $b = $this->page('/__t/n-b', ['title' => 'titulo repetido aqui', 'desc' => str_repeat('Outra descricao. ', 6)]);
+
+        [, , $pages] = $this->audit([$a, $b]);
+        $this->assertContains('TITULO_DUPLICADO', $pages[$a]['flags']);
+        $this->assertContains('TITULO_DUPLICADO', $pages[$b]['flags']);
+        $this->assertSame(0, $pages[$a]['images_without_alt']);
+    }
+
+    public function test_session_driver_is_overridden_during_run_and_restored(): void
+    {
+        $dir = sys_get_temp_dir().'/seo-audit-sess-'.uniqid();
+        mkdir($dir);
+        config(['session.driver' => 'file', 'session.files' => $dir]);
+        app('session')->forgetDrivers();
+
+        try {
+            Artisan::call('seo:audit', ['--json' => true, '--url' => ['/']]);
+            $this->assertSame([], array_values(array_diff(scandir($dir), ['.', '..'])));
+            $this->assertSame('file', config('session.driver'));
+        } finally {
+            foreach (glob($dir.'/*') ?: [] as $f) {
+                unlink($f);
+            }
+            rmdir($dir);
+        }
     }
 }
