@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Models\V3Vehicle;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Str;
 
 /**
@@ -41,7 +42,26 @@ class Landings
             return null;
         }
 
-        return ['slug' => $slug] + trans('landings.origins.'.$slug);
+        return ['slug' => $slug, 'indexable' => $this->originIndexable($slug)] + trans('landings.origins.'.$slug);
+    }
+
+    /** País indexável só se estiver em config('seo_landings.origin_indexable') (escolha do Pedro). */
+    public function originIndexable(string $slug): bool
+    {
+        return in_array($slug, $this->origins(), true)
+            && in_array($slug, (array) config('seo_landings.origin_indexable', []), true);
+    }
+
+    /** Texto próprio e revisto da marca (lang/pt/landings.php brands.<slug>.intro), ou null. */
+    public function brandIntro(string $slug): ?string
+    {
+        $key = 'landings.brands.'.$slug.'.intro';
+        if (! Lang::has($key)) {
+            return null;
+        }
+        $text = __($key);
+
+        return is_string($text) && trim($text) !== '' ? trim($text) : null;
     }
 
     /**
@@ -75,7 +95,7 @@ class Landings
     /**
      * Dados da página de uma marca, ou null (404) se a marca não estiver configurada nem tiver stock.
      *
-     * @return array{slug: string, name: string, vehicles: Collection, models: list<array{name: string, url: string}>, indexable: bool}|null
+     * @return array{slug: string, name: string, vehicles: Collection, models: list<array{name: string, url: string}>, intro: ?string, indexable: bool}|null
      */
     public function brand(string $slug): ?array
     {
@@ -97,17 +117,28 @@ class Landings
             'name' => $stock['name'] ?? (string) $configured[$slug],
             'vehicles' => $vehicles,
             'models' => $models,
-            'indexable' => $vehicles->count() >= $this->minStock(),
+            'intro' => $intro = $this->brandIntro($slug),
+            'indexable' => $intro !== null && $vehicles->count() >= $this->minStock(),
         ];
     }
 
     /** @return list<string> slugs das marcas indexáveis (sitemap e ligações a partir da listagem) */
     public function indexableBrands(): array
     {
-        return array_keys(array_filter($this->stockBrands(), fn ($b) => $b['count'] >= $this->minStock()));
+        return array_keys(array_filter(
+            $this->stockBrands(),
+            fn ($b, $slug) => $b['count'] >= $this->minStock() && $this->brandIntro($slug) !== null,
+            ARRAY_FILTER_USE_BOTH
+        ));
     }
 
-    /** Ligações para os países de origem (vazio com a flag desligada). */
+    /** @return list<string> países indexáveis */
+    public function indexableOrigins(): array
+    {
+        return array_values(array_filter($this->origins(), fn ($slug) => $this->originIndexable($slug)));
+    }
+
+    /** Ligações para os países de origem indexáveis (vazio com a flag desligada). */
     public function originLinks(): array
     {
         if (! $this->enabled()) {
@@ -117,7 +148,7 @@ class Landings
         return array_map(fn ($slug) => [
             'href' => route('frontend.landing.origin', $slug),
             'label' => __('landings.origins.'.$slug.'.h1'),
-        ], $this->origins());
+        ], $this->indexableOrigins());
     }
 
     /** Ligações para as marcas indexáveis (vazio com a flag desligada). */
@@ -140,7 +171,7 @@ class Landings
         if (! $this->enabled()) {
             return [];
         }
-        $paths = array_map(fn ($slug) => route('frontend.landing.origin', $slug, false), $this->origins());
+        $paths = array_map(fn ($slug) => route('frontend.landing.origin', $slug, false), $this->indexableOrigins());
         foreach ($this->indexableBrands() as $slug) {
             $paths[] = route('frontend.landing.brand', $slug, false);
         }

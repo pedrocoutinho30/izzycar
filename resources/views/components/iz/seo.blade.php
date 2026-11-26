@@ -49,7 +49,8 @@
 <title>{{ $fullTitle }}</title>
 <meta name="description" content="{{ $description }}">
 @if($noindex)
-<meta name="robots" content="noindex, nofollow">
+{{-- noindex="follow": página fora do índice cujas ligações continuam a ser seguidas; true: noindex, nofollow. --}}
+<meta name="robots" content="{{ $noindex === 'follow' ? 'noindex, follow' : 'noindex, nofollow' }}">
 @endif
 <link rel="canonical" href="{{ $canonicalUrl }}">
 @if(Locale::isMultilingual())

@@ -2,7 +2,8 @@
 
 {{-- Página de aterragem por marca (/importar-carro/marca/{marca}), sobre <x-iz.service-page>.
      $brand vem de App\Support\Landings::brand(): viaturas em stock da marca (cartão partilhado), modelos com stock,
-     e se é indexável (stock mínimo em config/seo_landings.php). Abaixo disso leva noindex e fica fora do sitemap. --}}
+     texto próprio revisto (lang brands.<slug>.intro) e se é indexável (stock mínimo + texto próprio). Senão "noindex, follow"
+     e fora do sitemap. --}}
 @php
     use App\Support\StructuredData;
     use Illuminate\Support\Str;
@@ -44,7 +45,7 @@
 @endphp
 
 @section('seo')
-<x-iz.seo :title="$h1" :description="$description" :canonical="$url" :noindex="! $brand['indexable']" />
+<x-iz.seo :title="$h1" :description="$description" :canonical="$url" :noindex="$brand['indexable'] ? false : 'follow'" />
 @endsection
 
 @push('head')
@@ -68,6 +69,10 @@
     <x-slot:actions>
         <x-iz.button :href="route('frontend.form-import')" icon="arrow-right">{{ __('import.page.cta_primary') }}</x-iz.button>
     </x-slot:actions>
+
+    @if($brand['intro'])
+    <x-slot:intro><p>{{ $brand['intro'] }}</p></x-slot:intro>
+    @endif
 
     <x-slot:steps>
         @foreach(range(1, 4) as $n)

@@ -15,14 +15,18 @@ return [
     // Lista fechada de países de origem (slug do URL). O texto de cada um está em lang/pt/landings.php (origins.<slug>).
     'origins' => ['alemanha', 'franca', 'belgica', 'paises-baixos', 'espanha', 'italia'],
 
+    // Países cuja página é indexável (e entra no sitemap). Vazio por omissão: as páginas existem (com a flag ligada) mas
+    // levam "noindex, follow" até o Pedro confirmar que serve esse país e dar-lhe conteúdo próprio.
+    'origin_indexable' => [],
+
     // Marcas com página mesmo sem stock (slug => nome a mostrar). Uma marca fora desta lista só tem página
     // enquanto tiver viaturas em stock no site (show_online e em_stock). Vazia por omissão: acrescentar só
     // marcas com procura real (decisão do Pedro).
     'brands' => [],
 
-    // Viaturas em stock a partir das quais a página de uma marca é indexável (e entra no sitemap). Abaixo disto
-    // a página abre (útil para quem lá chega) mas leva noindex: com uma ou duas viaturas o texto é quase todo
-    // igual ao das outras marcas.
+    // Uma marca é indexável (e entra no sitemap) só com pelo menos este stock E com texto próprio revisto em
+    // lang/pt/landings.php (brands.<slug>.intro). Sem isso a página abre (útil para quem lá chega) com "noindex, follow":
+    // só o stock não chega para a página ser diferente das outras marcas.
     'brand_min_stock' => 3,
 
     // Segundos de cache do stock por marca (como a listagem pública).

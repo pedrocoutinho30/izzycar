@@ -2,7 +2,8 @@
 
 {{-- Página de aterragem por país de origem (/importar-carro/{origem}), sobre <x-iz.service-page>.
      $origin vem de App\Support\Landings::origin() (texto em lang/pt/landings.php). Os passos são os do site
-     (home.steps), sem prazos nem custos. Sem bloco de stock: V3Vehicle não guarda o país de origem. --}}
+     (home.steps), sem prazos nem custos. Sem bloco de stock: V3Vehicle não guarda o país de origem.
+     Indexável só se o país estiver em config('seo_landings.origin_indexable'); senão "noindex, follow". --}}
 @php
     use App\Support\StructuredData;
 
@@ -35,7 +36,7 @@
 @endphp
 
 @section('seo')
-<x-iz.seo :title="$origin['h1']" :description="$origin['description']" :canonical="$url" />
+<x-iz.seo :title="$origin['h1']" :description="$origin['description']" :canonical="$url" :noindex="$origin['indexable'] ? false : 'follow'" />
 @endsection
 
 @push('head')
@@ -69,9 +70,9 @@
         @endforeach
     </x-slot:steps>
 
-    <x-iz.section id="onde-pesquisamos">
+    <x-iz.section id="anuncio">
         <x-iz.heading :title="__('landings.search_title')" class="iz-reveal" />
-        <div class="iz-prose iz-reveal"><p>{{ $origin['search'] }}</p></div>
+        <div class="iz-prose iz-reveal"><p>{{ __('landings.search') }}</p></div>
     </x-iz.section>
 
     <x-slot:faq><x-iz.faq :items="$faqItems" class="iz-reveal" /></x-slot:faq>

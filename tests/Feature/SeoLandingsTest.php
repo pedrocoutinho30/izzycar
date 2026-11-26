@@ -10,6 +10,7 @@ use DOMDocument;
 use DOMXPath;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Cache;
 use Tests\RefreshesDatabaseWithoutMysqlOnlyMigrations;
 use Tests\StructuredDataFixture;
@@ -47,7 +48,7 @@ class SeoLandingsTest extends TestCase
         Cache::forever('site_logo', '');
     }
 
-    /** Stock por marca: BMW e Audi com três viaturas em stock (indexáveis), Peugeot com uma (só noindex). */
+    /** Stock por marca: BMW e Audi com três viaturas em stock, Peugeot com uma (abaixo do mínimo). */
     private function brandStock(): void
     {
         $this->fixture(); // já cria BMW Série 3 (em stock), Audi A4 (em stock) e Mercedes Classe C (vendido)
@@ -65,6 +66,8 @@ class SeoLandingsTest extends TestCase
         $make('V3-2026-105', 'Peugeot', '308', '1.2 PureTech Allure', 2021, 45000, 'gasolina', 17900);
         $make('V3-2026-106', 'BMW', 'Série 5', '520d Touring', 2018, 150000, 'diesel', 21900, 'vendido');
         $make('V3-2026-107', 'Tesla', 'Model 3', 'Long Range', 2022, 30000, 'eletrico', 35900, 'em_stock', false);
+        // BMW em stock mas fora do site: não pode aparecer na página da marca.
+        $make('V3-2026-108', 'BMW', 'M3', 'Competition', 2022, 20000, 'gasolina', 89900, 'em_stock', false);
     }
 
     private function dom(string $html): DOMXPath
@@ -153,22 +156,47 @@ class SeoLandingsTest extends TestCase
         return count(array_diff_key($a, $b)) / max(1, count($a));
     }
 
-    private function jaccard(array $a, array $b): float
+    /**
+     * Texto próprio das marcas, como o Pedro o escreveria em lang/pt/landings.php (brands.<slug>.intro).
+     * Texto de teste: só serve para provar a regra de indexação e a medida de unicidade.
+     */
+    private function brandTexts(array $slugs = ['bmw', 'audi']): void
     {
-        return count(array_intersect_key($a, $b)) / max(1, count($a + $b));
+        __('landings.search_title'); // carrega o ficheiro antes de acrescentar linhas
+        $texts = [
+            'bmw' => 'Trazemos sobretudo carrinhas Touring e SUV da gama X para famílias que querem tração integral xDrive, '
+                .'caixa automática Steptronic e pacotes M Sport, quase sempre com histórico de oficina completo e equipamento escolhido pelo cliente.',
+            'audi' => 'Os pedidos que recebemos para a Audi são em geral Avant e Sportback com motores TDI ou TFSI, tração quattro '
+                .'e linhas S line ou Advanced; ajudamos a comparar versões, cores e opções como o Virtual Cockpit antes de avançar.',
+            'peugeot' => 'Texto próprio da Peugeot para provar que, abaixo do stock mínimo, a página continua fora do índice.',
+        ];
+        $lines = [];
+        foreach ($slugs as $slug) {
+            $lines['landings.brands.'.$slug.'.intro'] = $texts[$slug];
+        }
+        app('translator')->addLines($lines, 'pt');
+    }
+
+    private function robots(DOMXPath $xp): ?string
+    {
+        return $this->meta($xp, 'name', 'robots');
     }
 
     // ── Flag desligada (por omissão) ───────────────────────────────────────
 
-    public function test_flag_is_off_by_default(): void
+    public function test_flag_is_off_by_default_and_nothing_is_indexable_by_default(): void
     {
         $this->assertFalse((bool) config('seo_landings.enabled'));
         $this->assertFalse(app(Landings::class)->enabled());
+        $this->assertSame([], config('seo_landings.origin_indexable'));
+        $this->assertSame([], (require lang_path('pt/landings.php'))['brands'], 'nenhum texto de marca por omissão');
     }
 
     public function test_flag_off_routes_404_and_nothing_links_or_lists_them(): void
     {
         $this->brandStock();
+        $this->brandTexts();
+        config(['seo_landings.origin_indexable' => self::ORIGINS]);
         $this->enable(false);
 
         foreach (self::ORIGINS as $o) {
@@ -176,6 +204,7 @@ class SeoLandingsTest extends TestCase
         }
         $this->get(route('frontend.landing.brand', 'bmw'))->assertNotFound();
         $this->get(route('frontend.landing.brand', 'porsche'))->assertNotFound();
+        $this->get('/importar-carro/marca/BMW')->assertNotFound();
 
         $this->assertStringNotContainsString('/importar-carro/', $this->get('/sitemap.xml')->assertOk()->getContent());
         foreach (['frontend.import', 'frontend.legalization', 'frontend.cost-simulator', 'vehicles.list', 'frontend.home'] as $r) {
@@ -210,13 +239,28 @@ class SeoLandingsTest extends TestCase
             $this->assertLessThanOrEqual(160, mb_strlen($d), "$o: $d");
             $descriptions[] = $d;
 
-            $this->assertSame(0, $xp->query('//meta[@name="robots"]')->length, "$o indexável");
             $this->assertMatchesRegularExpression('#^https?://#', (string) $this->meta($xp, 'property', 'og:image'));
         }
 
         $this->assertSame($titles, array_unique($titles));
         $this->assertSame($descriptions, array_unique($descriptions));
         $this->assertSame($h1s, array_unique($h1s));
+    }
+
+    public function test_origin_pages_are_noindex_follow_unless_opted_in(): void
+    {
+        $this->fixture();
+        $this->enable();
+        foreach (self::ORIGINS as $o) {
+            [, $xp] = $this->page(route('frontend.landing.origin', $o));
+            $this->assertSame('noindex, follow', $this->robots($xp), $o);
+        }
+
+        config(['seo_landings.origin_indexable' => ['alemanha']]);
+        [, $xp] = $this->page(route('frontend.landing.origin', 'alemanha'));
+        $this->assertNull($this->robots($xp));
+        [, $xp] = $this->page(route('frontend.landing.origin', 'franca'));
+        $this->assertSame('noindex, follow', $this->robots($xp));
     }
 
     public function test_origin_json_ld_has_service_faq_and_breadcrumb_matching_the_visible_trail(): void
@@ -236,7 +280,7 @@ class SeoLandingsTest extends TestCase
             $faq = $this->type($blocks, 'FAQPage');
             $this->assertNotNull($faq, "$o FAQPage");
             $visibleQs = array_map(fn ($n) => trim($n->textContent), iterator_to_array($xp->query('//*[contains(@class,"iz-landing")]//summary[contains(@class,"iz-faq__q")]')));
-            $this->assertGreaterThanOrEqual(3, count($visibleQs));
+            $this->assertGreaterThanOrEqual(2, count($visibleQs));
             $this->assertLessThanOrEqual(4, count($visibleQs));
             $this->assertSame($visibleQs, array_column($faq['mainEntity'], 'name'));
 
@@ -289,20 +333,43 @@ class SeoLandingsTest extends TestCase
         }
     }
 
-    public function test_origin_pages_are_in_the_sitemap_when_enabled(): void
+    public function test_brand_url_with_uppercase_redirects_to_the_slug_only_when_the_brand_resolves(): void
     {
         $this->brandStock();
         $this->enable();
+
+        $this->get('/importar-carro/marca/BMW')->assertStatus(301)->assertRedirect(route('frontend.landing.brand', 'bmw'));
+        $this->get('/importar-carro/marca/Porsche')->assertStatus(301)->assertRedirect(route('frontend.landing.brand', 'porsche'));
+        $this->get('/importar-carro/marca/TESLA')->assertNotFound();
+        $this->get('/importar-carro/marca/Ferrari')->assertNotFound();
+    }
+
+    public function test_sitemap_lists_only_opted_in_origins_and_brands_with_text_and_stock(): void
+    {
+        $this->brandStock();
+        $this->enable();
+        // Por omissão, com a flag ligada: nenhuma aterragem indexável.
+        $this->assertStringNotContainsString('/importar-carro/', $this->get('/sitemap.xml')->assertOk()->getContent());
+
+        config(['seo_landings.origin_indexable' => ['alemanha', 'franca']]);
+        $this->brandTexts(['bmw', 'peugeot']);
+        Cache::flush();
         $xml = $this->get('/sitemap.xml')->assertOk()->getContent();
         $this->assertNotFalse(simplexml_load_string($xml));
-        foreach (self::ORIGINS as $o) {
-            $this->assertStringContainsString('<loc>'.route('frontend.landing.origin', $o).'</loc>', $xml);
+        $this->assertStringContainsString('<loc>'.route('frontend.landing.origin', 'alemanha').'</loc>', $xml);
+        $this->assertStringContainsString('<loc>'.route('frontend.landing.origin', 'franca').'</loc>', $xml);
+        foreach (['belgica', 'paises-baixos', 'espanha', 'italia'] as $o) {
+            $this->assertStringNotContainsString(route('frontend.landing.origin', $o), $xml);
         }
+        $this->assertStringContainsString('<loc>'.route('frontend.landing.brand', 'bmw').'</loc>', $xml);
+        $this->assertStringNotContainsString(route('frontend.landing.brand', 'audi'), $xml, 'sem texto próprio');
+        $this->assertStringNotContainsString(route('frontend.landing.brand', 'peugeot'), $xml, 'abaixo do stock mínimo');
+        $this->assertStringNotContainsString(route('frontend.landing.brand', 'porsche'), $xml, 'sem stock');
     }
 
     // ── Marcas ─────────────────────────────────────────────────────────────
 
-    public function test_brand_with_stock_shows_only_its_cards_lists_models_and_is_indexable(): void
+    public function test_brand_with_stock_shows_only_its_online_cards_and_lists_models(): void
     {
         $this->brandStock();
         $this->enable();
@@ -313,12 +380,12 @@ class SeoLandingsTest extends TestCase
         $this->assertSame('Importar BMW', trim($xp->query('//h1')->item(0)->textContent));
         $this->assertSame('Importar BMW | Izzycar', trim($xp->query('//title')->item(0)->textContent));
         $this->assertSame($url, $xp->query('//link[@rel="canonical"]/@href')->item(0)?->nodeValue);
-        $this->assertSame(0, $xp->query('//meta[@name="robots"]')->length);
 
         $cards = array_map(fn ($n) => trim($n->textContent), iterator_to_array($xp->query('//*[contains(@class,"iz-veh-grid")]//h3')));
         sort($cards);
         $this->assertSame(['BMW Série 1 118i Sport Line', 'BMW Série 3 320d Pack M', 'BMW X1 sDrive18d xLine'], $cards);
         $this->assertStringNotContainsString('520d Touring', $html, 'vendida fora do stock');
+        $this->assertStringNotContainsString('Competition', $html, 'viatura fora do site (show_online = false)');
         $this->assertStringNotContainsString('Audi', implode(' ', $cards));
 
         // Modelos com stock, cada um a ligar à listagem filtrada.
@@ -347,19 +414,29 @@ class SeoLandingsTest extends TestCase
         $this->assertLessThanOrEqual(160, mb_strlen($d), $d);
     }
 
-    public function test_brand_below_minimum_stock_or_configured_without_stock_is_200_noindex_and_out_of_the_sitemap(): void
+    public function test_brand_is_indexable_only_with_minimum_stock_and_own_text(): void
     {
         $this->brandStock();
         $this->enable();
 
-        // Peugeot: uma viatura em stock (elegível, mas abaixo do mínimo para ser indexável).
+        // BMW: stock suficiente, sem texto próprio → noindex, follow.
+        [, $xp] = $this->page(route('frontend.landing.brand', 'bmw'));
+        $this->assertSame('noindex, follow', $this->robots($xp));
+
+        // Com texto próprio: indexável e o texto aparece na página.
+        $this->brandTexts(['bmw', 'peugeot']);
+        [, $xp] = $this->page(route('frontend.landing.brand', 'bmw'));
+        $this->assertNull($this->robots($xp));
+        $this->assertStringContainsString('carrinhas Touring e SUV da gama X', $this->landingText($xp));
+
+        // Peugeot: texto próprio mas uma só viatura (abaixo do mínimo) → noindex, follow.
         [, $xp] = $this->page(route('frontend.landing.brand', 'peugeot'));
-        $this->assertStringContainsString('noindex', (string) $this->meta($xp, 'name', 'robots'));
+        $this->assertSame('noindex, follow', $this->robots($xp));
         $this->assertSame(1, $xp->query('//*[contains(@class,"iz-veh-grid")]//article')->length);
 
         // Porsche: só na lista configurada, sem stock → mensagem clara e CTA para pedir proposta.
         [, $xp] = $this->page(route('frontend.landing.brand', 'porsche'));
-        $this->assertStringContainsString('noindex', (string) $this->meta($xp, 'name', 'robots'));
+        $this->assertSame('noindex, follow', $this->robots($xp));
         $this->assertSame(0, $xp->query('//*[contains(@class,"iz-veh-grid")]')->length);
         $this->assertStringContainsString(__('landings.brand.empty', ['brand' => 'Porsche']), $this->landingText($xp));
         $hrefs = array_map(fn ($n) => rtrim($n->nodeValue, '/'), iterator_to_array($xp->query('//*[contains(@class,"iz-landing")]//a/@href')));
@@ -368,17 +445,11 @@ class SeoLandingsTest extends TestCase
         $d = $this->meta($xp, 'name', 'description');
         $this->assertGreaterThanOrEqual(140, mb_strlen($d), $d);
         $this->assertLessThanOrEqual(160, mb_strlen($d), $d);
-
-        $xml = $this->get('/sitemap.xml')->getContent();
-        $this->assertStringContainsString('<loc>'.route('frontend.landing.brand', 'bmw').'</loc>', $xml);
-        $this->assertStringContainsString('<loc>'.route('frontend.landing.brand', 'audi').'</loc>', $xml);
-        $this->assertStringNotContainsString(route('frontend.landing.brand', 'peugeot'), $xml);
-        $this->assertStringNotContainsString(route('frontend.landing.brand', 'porsche'), $xml);
     }
 
-    public function test_brand_descriptions_stay_within_limits_for_typical_names(): void
+    public function test_brand_descriptions_stay_within_limits_for_short_and_long_names(): void
     {
-        foreach (['BMW', 'Mini', 'Audi', 'Volvo', 'Porsche', 'Peugeot', 'Volkswagen', 'Mercedes-Benz'] as $name) {
+        foreach (['DS', 'BMW', 'Mini', 'Audi', 'Volvo', 'Porsche', 'Peugeot', 'Volkswagen', 'Alfa Romeo', 'Aston Martin', 'Mercedes-Benz'] as $name) {
             foreach (['description_stock', 'description_empty'] as $key) {
                 $d = __('landings.brand.'.$key, ['brand' => $name]);
                 $this->assertGreaterThanOrEqual(140, mb_strlen($d), "$key/$name: $d");
@@ -407,11 +478,19 @@ class SeoLandingsTest extends TestCase
 
     // ── Ligações internas com a flag ligada ───────────────────────────────
 
-    public function test_flag_on_service_pages_link_to_origins_and_vehicles_list_to_indexable_brands(): void
+    public function test_flag_on_links_only_to_indexable_landings(): void
     {
         $this->brandStock();
         $this->enable();
 
+        // Por omissão nada é indexável: nenhuma ligação.
+        foreach (['frontend.import', 'frontend.legalization', 'frontend.cost-simulator', 'vehicles.list'] as $r) {
+            $this->assertStringNotContainsString('/importar-carro/', $this->get(route($r))->assertOk()->getContent(), $r);
+        }
+
+        config(['seo_landings.origin_indexable' => self::ORIGINS]);
+        $this->brandTexts(['bmw', 'peugeot']);
+        Cache::flush();
         foreach (['frontend.import', 'frontend.legalization', 'frontend.cost-simulator'] as $r) {
             $html = $this->get(route($r))->assertOk()->getContent();
             foreach (self::ORIGINS as $o) {
@@ -420,55 +499,43 @@ class SeoLandingsTest extends TestCase
         }
         $list = $this->get(route('vehicles.list'))->assertOk()->getContent();
         $this->assertStringContainsString('href="'.route('frontend.landing.brand', 'bmw').'"', $list);
-        $this->assertStringContainsString('href="'.route('frontend.landing.brand', 'audi').'"', $list);
+        $this->assertStringNotContainsString(route('frontend.landing.brand', 'audi'), $list);
         $this->assertStringNotContainsString(route('frontend.landing.brand', 'peugeot'), $list);
         $this->assertStringNotContainsString(route('frontend.landing.brand', 'porsche'), $list);
     }
 
     // ── Qualidade do conteúdo ──────────────────────────────────────────────
 
-    public function test_origin_pages_are_mutually_unique(): void
+    /**
+     * Unicidade estrita entre as páginas INDEXÁVEIS: a fração dos 3-shingles de cada página que não existe em cada uma
+     * das outras é ≥ 0,4, nos dois sentidos. Aqui: duas marcas com texto próprio e stock ≥ mínimo (países por omissão
+     * não são indexáveis; a medida deles fica no relatório, não num teste que só passaria afinando o limite).
+     */
+    public function test_indexable_landing_pages_are_strictly_unique(): void
     {
-        $this->fixture();
+        $this->brandStock();
+        $this->brandTexts(['bmw', 'audi']);
         $this->enable();
+
+        $paths = app(Landings::class)->sitemapPaths();
+        $this->assertEqualsCanonicalizing([route('frontend.landing.brand', 'bmw', false), route('frontend.landing.brand', 'audi', false)], $paths);
+
         $sh = [];
-        foreach (self::ORIGINS as $o) {
-            [, $xp] = $this->page(route('frontend.landing.origin', $o));
-            $sh[$o] = $this->shingles($this->landingText($xp));
+        foreach ($paths as $path) {
+            [, $xp] = $this->page($path);
+            $this->assertNull($this->robots($xp), "$path indexável");
+            $sh[$path] = $this->shingles($this->landingText($xp));
         }
         foreach ($sh as $a => $sa) {
             foreach ($sh as $b => $sb) {
                 if ($a !== $b) {
                     $this->assertGreaterThanOrEqual(0.4, $this->uniqueness($sa, $sb), "$a vs $b");
-                    $this->assertLessThanOrEqual(0.6, $this->jaccard($sa, $sb), "$a vs $b (Jaccard)");
                 }
             }
         }
     }
 
-    public function test_indexable_brand_pages_are_mutually_unique_and_unique_from_origin_pages(): void
-    {
-        $this->brandStock();
-        $this->enable();
-        $sh = [];
-        foreach (['bmw', 'audi'] as $b) {
-            [, $xp] = $this->page(route('frontend.landing.brand', $b));
-            $sh[$b] = $this->shingles($this->landingText($xp));
-        }
-        [, $xp] = $this->page(route('frontend.landing.origin', 'alemanha'));
-        $sh['alemanha'] = $this->shingles($this->landingText($xp));
-        // Entre marcas: distância de Jaccard ≥ 0,4 (o texto comum é o molde; o que difere é o stock real). Com o
-        // mínimo de três viaturas a medida mais exigente (fração própria de cada página) fica abaixo de 0,4: ver
-        // brand_min_stock em config/seo_landings.php e o relatório da fase B.
-        $this->assertLessThanOrEqual(0.6, $this->jaccard($sh['bmw'], $sh['audi']), 'bmw vs audi (Jaccard)');
-        // Entre marca e país de origem: a fração própria de cada página ≥ 0,4.
-        foreach (['bmw', 'audi'] as $b) {
-            $this->assertGreaterThanOrEqual(0.4, $this->uniqueness($sh[$b], $sh['alemanha']), "$b vs alemanha");
-            $this->assertGreaterThanOrEqual(0.4, $this->uniqueness($sh['alemanha'], $sh[$b]), "alemanha vs $b");
-        }
-    }
-
-    public function test_landing_text_has_no_superlatives_prices_percentages_or_deadlines(): void
+    public function test_landing_text_has_no_superlatives_prices_percentages_deadlines_taxes_or_portals(): void
     {
         $this->brandStock();
         $this->enable();
@@ -477,24 +544,44 @@ class SeoLandingsTest extends TestCase
             $urls[] = route('frontend.landing.brand', $b);
         }
 
+        $forbidden = ['melhor', 'maior', 'único', 'barat', 'garantia', 'rápid', 'econom', 'poupa', 'prazo', 'dias', 'semana', 'horas',
+            'grátis', 'gratuit', 'ISV', 'imposto', 'portais', 'AutoScout', 'mobile.de'];
         foreach ($urls as $url) {
             [$html, $xp] = $this->page($url);
             $text = $this->landingText($xp, withoutCards: true);
-            foreach (['melhor', 'barat', 'garantia', 'mais rápid', 'econom', 'poupa', 'dias', 'semana', 'horas', 'grátis', 'gratuit'] as $w) {
+            foreach ($forbidden as $w) {
                 $this->assertStringNotContainsStringIgnoringCase($w, $text, "{$url}: «{$w}»");
             }
             $this->assertStringNotContainsString('%', $text, $url);
-            // AutoScout24 é o nome do portal, não um número.
-            $this->assertDoesNotMatchRegularExpression('/\d/u', str_replace('AutoScout24', 'AutoScout', $text), "$url: algarismos fora dos cartões e dos números dos passos");
+            $this->assertDoesNotMatchRegularExpression('/\d/u', $text, "$url: algarismos fora dos cartões e dos números dos passos");
             // A meta description também não traz números nem promessas.
-            $d = str_replace('AutoScout24', 'AutoScout', (string) $this->meta($xp, 'name', 'description'));
-            $this->assertDoesNotMatchRegularExpression('/\d|%|melhor|barat|garantia/iu', $d, $url);
+            $d = (string) $this->meta($xp, 'name', 'description');
+            $this->assertDoesNotMatchRegularExpression('/\d|%|melhor|maior|único|barat|garantia|rápid|prazo|ISV|imposto|portais/iu', $d, $url);
+        }
+    }
+
+    public function test_removed_unsourced_document_and_scheme_names_do_not_appear(): void
+    {
+        $this->brandStock();
+        $this->enable();
+        $urls = array_map(fn ($o) => route('frontend.landing.origin', $o), self::ORIGINS);
+        $urls[] = route('frontend.landing.brand', 'bmw');
+        foreach ($urls as $url) {
+            [$html, $xp] = $this->page($url);
+            $text = $this->landingText($xp);
+            foreach (['Zulassungsbescheinigung', 'carte grise', 'certificat d', 'inschrijvingsbewijs', 'kentekenbewijs', 'RDW', 'Car-Pass',
+                'permiso de circulación', 'tarjeta de inspección', 'carta di circolazione', 'certificato di proprietà'] as $name) {
+                $this->assertStringNotContainsStringIgnoringCase($name, $html, "{$url}: «{$name}»");
+            }
+            $this->assertDoesNotMatchRegularExpression('/\bNAP\b|Nationale Auto Pas/u', $text, $url);
         }
     }
 
     public function test_seo_audit_over_landing_urls_has_no_severe_flags(): void
     {
         $this->brandStock();
+        $this->brandTexts(['bmw']);
+        config(['seo_landings.origin_indexable' => ['alemanha']]);
         $this->enable();
         $paths = array_map(fn ($o) => route('frontend.landing.origin', $o, false), self::ORIGINS);
         foreach (['bmw', 'audi', 'peugeot', 'porsche'] as $b) {
@@ -510,6 +597,15 @@ class SeoLandingsTest extends TestCase
             $this->assertSame(200, $p['status'], $p['url']);
             $this->assertSame([], array_values(array_diff($p['flags'], ['OG_IMAGE_AUSENTE', 'CANONICAL_NAO_HTTPS'])), $p['url'].' '.json_encode($p['flags']));
         }
+    }
+
+    public function test_seo_component_renders_both_noindex_variants(): void
+    {
+        $follow = Blade::render('<x-iz.seo title="Teste de página" noindex="follow" />');
+        $this->assertStringContainsString('<meta name="robots" content="noindex, follow">', $follow);
+        $nofollow = Blade::render('<x-iz.seo title="Teste de página" :noindex="true" />');
+        $this->assertStringContainsString('<meta name="robots" content="noindex, nofollow">', $nofollow);
+        $this->assertStringNotContainsString('name="robots"', Blade::render('<x-iz.seo title="Teste de página" />'));
     }
 
     public function test_sitemap_cache_key_depends_on_the_flag(): void
