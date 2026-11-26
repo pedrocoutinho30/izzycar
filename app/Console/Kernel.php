@@ -25,7 +25,7 @@ class Kernel extends ConsoleKernel
     {
         // $schedule->command('inspire')->hourly();
         
-        // Gerar sitemap diariamente
+        // Aquecer a cache do sitemap e gravar a cópia de inspeção (storage/app/sitemap.xml) diariamente; nada em public/
         $this->protegido($schedule->command('sitemap:generate')->daily(), 30);
         
         // Enviar lembretes de tarefas todos os dias às 00:00

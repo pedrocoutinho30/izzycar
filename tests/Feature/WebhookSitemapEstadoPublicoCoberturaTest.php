@@ -23,8 +23,6 @@ class WebhookSitemapEstadoPublicoCoberturaTest extends TestCase
 {
     use RefreshesDatabaseWithoutMysqlOnlyMigrations;
 
-    private string $publicDir;
-
     protected function setUp(): void
     {
         parent::setUp();
@@ -43,18 +41,6 @@ class WebhookSitemapEstadoPublicoCoberturaTest extends TestCase
             return $i === false ? 0 : $i + 1;
         });
 
-        // O comando grava em public_path('sitemap.xml'): desviar para uma pasta temporária
-        // para nunca tocar no sitemap real do repositório.
-        $this->publicDir = sys_get_temp_dir() . '/izzycar-sitemap-' . uniqid();
-        mkdir($this->publicDir);
-    }
-
-    protected function tearDown(): void
-    {
-        @unlink($this->publicDir . '/sitemap.xml');
-        @rmdir($this->publicDir);
-
-        parent::tearDown();
     }
 
     // ── Webhook WhatsApp ─────────────────────────────────────────────────────
@@ -188,14 +174,12 @@ class WebhookSitemapEstadoPublicoCoberturaTest extends TestCase
 
     private function sitemap(): string
     {
-        // Só aqui: noutros testes o layout público lê css/js de public_path().
-        $this->app->usePublicPath($this->publicDir);
-
         $this->artisan('sitemap:generate')->expectsOutput('Sitemap gerado com sucesso!')->assertExitCode(0);
 
-        $this->assertFileExists($this->publicDir . '/sitemap.xml');
+        // O comando já não escreve no public/ servido: grava uma cópia de inspeção no disco privado.
+        Storage::disk('local')->assertExists('sitemap.xml');
 
-        return file_get_contents($this->publicDir . '/sitemap.xml');
+        return Storage::disk('local')->get('sitemap.xml');
     }
 
     private function news(string $title, string $slug, string $status): NewsArticle
