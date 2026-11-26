@@ -183,6 +183,7 @@
     </form>
 </x-iz.section>
 <x-iz.related-links current="simulator" />
+<x-iz.landing-links type="origins" />
 @endsection
 
 @push('scripts')

@@ -142,3 +142,14 @@ Detalhe e texto novo por página em `.superpowers/sdd/2026-11-23-redesign-websit
 - Confirmar `APP_URL=https://izzycar.pt` em produção: `og:image`/`twitter:image` da ficha de viatura passam a usar `url()`
   (absoluto) em vez de `asset()` (relativo quando `ASSET_URL` não está definido).
 - Depois do deploy: `docs/seo-checklist.md` (Search Console, Bing, Google Business Profile).
+
+## 7. SEO fase B (páginas de aterragem por país de origem e por marca)
+
+- Nova variável **`SEO_LANDINGS_ENABLED`** (por omissão `false`, já em `.env.example`). Com `false`: `/importar-carro/{origem}`
+  e `/importar-carro/marca/{marca}` respondem 404, não entram no sitemap e nenhuma página liga para elas. Deixar a `false`
+  no primeiro deploy; ligar (`SEO_LANDINGS_ENABLED=true` no `.env` de produção, depois `php artisan config:clear`/`config:cache`
+  e `php artisan cache:clear`) **só depois de o Pedro rever o texto** (`lang/pt/landings.php`).
+- Ao ligar: as 6 páginas de país entram no sitemap; as de marca só com pelo menos `brand_min_stock` (3) viaturas em stock
+  (`config/seo_landings.php`; marcas sem stock podem ser listadas em `brands` e ficam `noindex`). Submeter de novo o sitemap
+  no Search Console e correr `seo:audit` só num ambiente que não seja a BD de produção.
+- Sem migrations e sem ficheiros novos em `public/` (as páginas usam estilos que já existem em `izzy.css`).

@@ -4,6 +4,7 @@ namespace App\Support\Sitemap;
 
 use App\Models\NewsArticle;
 use App\Models\V3Vehicle;
+use App\Support\Landings;
 use App\Support\Locale;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
@@ -25,7 +26,8 @@ class SitemapBuilder
 
     public static function cacheKey(): string
     {
-        return 'sitemap.xml.'.implode('-', Locale::enabled());
+        // A flag das páginas de aterragem muda o conteúdo: chave própria para não servir um sitemap antigo.
+        return 'sitemap.xml.'.implode('-', Locale::enabled()).(app(Landings::class)->enabled() ? '.landings' : '');
     }
 
     /**
@@ -62,6 +64,11 @@ class SitemapBuilder
                     $photos->filter(fn ($p) => ! empty($p->path))->map(fn ($p) => $this->imageUrl($p->path))->unique()->values()->all(),
                 );
             });
+
+        // Páginas de aterragem (fase B): só com SEO_LANDINGS_ENABLED e só as indexáveis.
+        foreach (app(Landings::class)->sitemapPaths() as $path) {
+            $entries[] = $this->entry($path, null);
+        }
 
         NewsArticle::published()->get()->each(function (NewsArticle $n) use (&$entries) {
             $entries[] = $this->entry(

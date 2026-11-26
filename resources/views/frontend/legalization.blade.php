@@ -152,6 +152,7 @@
     </x-slot:cta>
     @unless($isSelling)
     <x-iz.related-links current="legalization" />
+    <x-iz.landing-links type="origins" />
     @endunless
 </x-iz.service-page>
 @endsection

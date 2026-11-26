@@ -171,5 +171,6 @@
         @endif
     </x-slot:cta>
     <x-iz.related-links current="import" />
+    <x-iz.landing-links type="origins" />
 </x-iz.service-page>
 @endsection

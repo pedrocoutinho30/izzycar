@@ -173,6 +173,9 @@
     </template>
 </x-iz.section>
 
+{{-- Páginas de aterragem por marca (só com SEO_LANDINGS_ENABLED) --}}
+<x-iz.landing-links type="brands" />
+
 <x-iz.cta-band :title="__('vehicles.cta.title')" :text="__('vehicles.cta.text')" class="iz-service__cta">
     <x-iz.button :href="route('frontend.form-import')" icon="arrow-right">{{ __('vehicles.cta.button') }}</x-iz.button>
 </x-iz.cta-band>
