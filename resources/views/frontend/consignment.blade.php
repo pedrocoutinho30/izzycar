@@ -96,5 +96,6 @@
         </x-iz.button>
         @endif
     </x-slot:cta>
+    <x-iz.related-links current="consignment" />
 </x-iz.service-page>
 @endsection

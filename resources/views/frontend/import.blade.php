@@ -170,5 +170,6 @@
         </x-iz.button>
         @endif
     </x-slot:cta>
+    <x-iz.related-links current="import" />
 </x-iz.service-page>
 @endsection

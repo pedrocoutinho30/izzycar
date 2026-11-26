@@ -49,7 +49,7 @@
 
 @section('seo')
 <x-iz.seo :title="__('simulator.seo.title')" :description="__('simulator.seo.description')" :canonical="$pageUrl"
-          image="https://izzycar.pt/storage/settings/logo_redondo.png"
+          :image="url('storage/settings/logo_redondo.png')"
           :seo="(object) ['og_title' => __('simulator.seo.og_title'), 'og_description' => __('simulator.seo.og_description')]" />
 @endsection
 
@@ -182,6 +182,7 @@
         </div>
     </form>
 </x-iz.section>
+<x-iz.related-links current="simulator" />
 @endsection
 
 @push('scripts')

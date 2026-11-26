@@ -27,7 +27,7 @@ use Throwable;
  *          JSONLD_INVALIDO, CANONICAL_AUSENTE (só em páginas indexáveis, isto é, sem noindex).
  *   AVISO: TITULO_TAMANHO (< 20 ou > 60), DESCRICAO_TAMANHO (< 70 ou > 160), TITULO_DUPLICADO,
  *          DESCRICAO_DUPLICADA (duplicados são aviso, não bloqueiam), IMG_SEM_ALT, CANONICAL_NAO_HTTPS,
- *          CANONICAL_DIFERENTE, OG_IMAGE_AUSENTE.
+ *          CANONICAL_DIFERENTE (não se aplica a URLs com parâmetros cujo canonical é o mesmo caminho sem parâmetros), OG_IMAGE_AUSENTE.
  * Cuidados:
  *   - Com `maintenance_mode` ativo e APP_ENV=production, o BlockInProduction devolve a mesma página
  *     coming-soon (200) em todos os URLs, pelo que a auditoria seria enganadora: correr em local/staging
@@ -194,7 +194,10 @@ class SeoAudit extends Command
                 $flags[] = 'CANONICAL_NAO_HTTPS';
             }
             $page['canonical_self'] = $this->pathQuery($page['canonical']) === $this->pathQuery($request->getRequestUri());
-            if (! $page['canonical_self']) {
+            // Um URL com filtros (?brand=…) que declara a página sem parâmetros como canonical é o desejado, não um aviso.
+            $strippedQuery = $request->getQueryString() !== null && $request->getQueryString() !== ''
+                && $this->pathQuery($page['canonical']) === $this->pathQuery($request->getPathInfo());
+            if (! $page['canonical_self'] && ! $strippedQuery) {
                 $flags[] = 'CANONICAL_DIFERENTE';
             }
         }

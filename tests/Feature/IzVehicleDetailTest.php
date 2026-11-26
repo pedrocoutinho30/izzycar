@@ -182,7 +182,7 @@ class IzVehicleDetailTest extends TestCase
         $html = $this->page($v);
         $desc = 'BMW Série 3 320d Pack M à venda na Izzycar. Ano 2020. 85.000 km. Diesel. 27.900 €. Carros usados de qualidade em Portugal.';
         $og = 'BMW Série 3 320d Pack M 2020 | Izzycar';
-        $img = asset('storage/vehicles/b.jpg');
+        $img = url('storage/vehicles/b.jpg'); // og:image absoluto (antes asset(): caminho relativo com ASSET_URL='/')
 
         $this->assertStringContainsString('<title>BMW Série 3 320d Pack M 2020 Usado à Venda | Izzycar</title>', $html);
         $this->assertMatchesRegularExpression('#<meta name="description" content="'.preg_quote(e($desc), '#').'"#', $html);

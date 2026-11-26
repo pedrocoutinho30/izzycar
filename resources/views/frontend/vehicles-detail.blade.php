@@ -11,7 +11,7 @@
 
     $photos = $vehicle->photos->values();
     $coverPhoto = $vehicle->photos->where('is_cover', true)->first() ?? $vehicle->photos->first();
-    $coverPhotoUrl = $coverPhoto ? asset('storage/'.$coverPhoto->path) : asset('img/logo-transparente.jpeg');
+    $coverPhotoUrl = $coverPhoto ? url('storage/'.$coverPhoto->path) : url('img/logo-transparente.jpeg');
 
     /* ── Textos de SEO (iguais aos anteriores) ───────────────────────────── */
     $vehicleFullName = trim(($vehicle->brand ?? '').' '.($vehicle->model ?? '').($vehicle->version ? ' '.$vehicle->version : ''));
@@ -83,7 +83,7 @@
     $contactErrors = $errors->hasAny(['name', 'phone', 'email', 'message', 'url']);
 @endphp
 
-@section('title', __('vehicles.detail.seo.title', ['name' => $nameWithYear]))
+@section('title', App\Support\SeoTitle::compose($nameWithYear, false, __('vehicles.detail.seo.title_tail')))
 @section('meta_description', $ogDescription)
 
 @push('head')

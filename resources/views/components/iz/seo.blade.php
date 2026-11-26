@@ -16,34 +16,12 @@
     };
 
     // Título: tema da página (prop, depois registo de SEO, depois rota, depois título geral) + " | Izzycar" uma só vez.
-    // Um título do CMS nunca é encurtado; os restantes ficam em 60 caracteres, cortados numa palavra, com a marca no fim.
-    $brand = __('seo.site_name');
-    $suffix = __('seo.title_suffix');
+    // A composição (marca única, 60 caracteres, CMS nunca encurtado) é de App\Support\SeoTitle, partilhada com as vistas.
     $cmsTitle = filled($seo->title ?? null) ? trim((string) $seo->title) : null;
     $topic = filled($title) ? trim((string) $title) : ($cmsTitle ?? $fallback('title'));
     $isCmsTitle = $cmsTitle !== null && $topic === $cmsTitle;
-    $topic = $topic === null ? null : trim(preg_replace('/(\s*\|\s*'.preg_quote($brand, '/').')(\s*\|\s*'.preg_quote($brand, '/').')+\s*$/iu', '$1', $topic));
-    if ($topic === null) {
-        $fullTitle = __('seo.default_title');
-    } else {
-        // A marca só dispensa o sufixo quando é um segmento do título (no fim, depois de | - – —, ou no início).
-        $b = preg_quote($brand, '/');
-        $head = $topic;
-        $tail = $suffix;
-        if (preg_match('/^(.*?)(\s*[|\-–—]\s*'.$b.')$/iu', $topic, $m)) {
-            [$head, $tail] = [$m[1], $m[2]];
-        } elseif (preg_match('/^'.$b.'(?![\p{L}\p{N}])/iu', $topic)) {
-            $tail = '';
-        }
-        if (! $isCmsTitle && mb_strlen($head.$tail) > 60) {
-            $room = max(10, 59 - mb_strlen($tail));
-            $cut = mb_substr($head, 0, $room);
-            $sp = mb_strrpos($cut, ' ');
-            $head = preg_replace('/[\s,;:\-–—.]+$/u', '', $sp !== false && $sp > 10 ? mb_substr($cut, 0, $sp) : $cut).'…';
-        }
-        $fullTitle = $head.$tail;
-    }
-    $title = $topic;
+    $fullTitle = $topic === null ? __('seo.default_title') : \App\Support\SeoTitle::compose($topic, $isCmsTitle);
+    $title = $topic === null ? null : \App\Support\SeoTitle::dedupe($topic);
     $description = collect([$description, $seo->meta_description ?? null, $fallback('description'), __('seo.default_description')])
         ->first(fn ($d) => is_string($d) && trim($d) !== '');
     $description = trim($description);

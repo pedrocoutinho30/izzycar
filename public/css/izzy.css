@@ -1407,3 +1407,9 @@ html:not(.iz-quote-js) .iz-quote-dialog__close, .iz-quote-dialog[data-static] .i
 /* Formulário de pedido de legalização */
 .iz-import-form__submit { margin-top: var(--iz-s-8); }
 .iz-legalization-form .iz-import-form__cond[hidden] { display: none; }
+
+/* ---------- Ligações relacionadas (SEO: x-iz.related-links) ---------- */
+.iz-related__title { margin-bottom: var(--iz-s-4); }
+.iz-related__list { display: grid; gap: var(--iz-s-2) var(--iz-s-6); margin: 0; padding: 0; list-style: none; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
+.iz-related__link { display: flex; align-items: center; min-height: var(--iz-tap); font-weight: 600; color: var(--iz-accent); text-decoration: underline 1px transparent; text-underline-offset: 0.25em; transition: text-decoration-color var(--iz-dur) var(--iz-ease); }
+.iz-related__link:hover { color: var(--iz-text); text-decoration-color: currentColor; }

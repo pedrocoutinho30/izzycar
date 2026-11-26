@@ -3,7 +3,7 @@
 {{-- Página pública (por token) de acompanhamento da legalização. Dados do LegalizationStatusController
      (inalterado): $legalization, $passos, $documentos. O idioma é o do cliente (App::setLocale no controller),
      por isso o texto continua em lang/*/legalization.php. Mantém noindex. --}}
-@section('title', __('legalization.page_title') . ' — ' . $legalization->marca . ' ' . $legalization->modelo . ' | Izzycar')
+@section('title', App\Support\SeoTitle::compose(__('legalization.page_title') . ' — ' . $legalization->marca . ' ' . $legalization->modelo))
 @section('robots', 'noindex, nofollow')
 
 @php

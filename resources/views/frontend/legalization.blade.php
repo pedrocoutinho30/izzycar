@@ -150,5 +150,8 @@
         </x-iz.button>
         @endif
     </x-slot:cta>
+    @unless($isSelling)
+    <x-iz.related-links current="legalization" />
+    @endunless
 </x-iz.service-page>
 @endsection

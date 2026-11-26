@@ -59,7 +59,7 @@
     ];
 @endphp
 
-@section('title', __('vehicles.seo.title'))
+@section('title', App\Support\SeoTitle::compose(__('vehicles.seo.title')))
 @section('meta_description', __('vehicles.seo.description'))
 
 @push('head')

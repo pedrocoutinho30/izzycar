@@ -67,7 +67,8 @@ return [
     'detail' => [
         // SEO: mesmos textos da página anterior (não mudar sem cuidado: posições no Google).
         'seo' => [
-            'title' => ':name Usado à Venda | Izzycar',
+            // Título composto por App\Support\SeoTitle: <nome> <title_tail> | Izzycar (o nome encurta-se, o resto não).
+            'title_tail' => 'Usado à Venda',
             'og_title' => ':name | Izzycar',
             'desc_intro' => ':name à venda na Izzycar.',
             'desc_year' => 'Ano :year.',
