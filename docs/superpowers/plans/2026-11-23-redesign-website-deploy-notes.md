@@ -3,6 +3,11 @@
 Ramo `redesign/website-premium-i18n`. Publicar só depois de autorização do Pedro. O `git pull` **não** atualiza a
 pasta pública do domínio: os ficheiros de `public/` copiam-se à mão.
 
+> **Ordem de merge e estado do ramo.** `main` está em `2c14eb8`. O ramo `seo/otimizacao` empilha-se sobre
+> `redesign/website-premium-i18n` (ainda **não** integrado em `main`) e sobre commits do dono que trazem **migrations**
+> e ficheiros de `public/` (ver §0.3 e §1). Integrar por esta ordem: redesign, commits do dono, SEO — ou o ramo
+> `seo/otimizacao` de uma só vez, que já os inclui. Nunca publicar só os commits de SEO.
+
 ## 0. Obrigatório no servidor, depois do `git pull`
 
 1. **`composer dump-autoload -o`** — o `composer.json` passa a carregar `app/helpers_i18n.php` (`autoload.files`:
@@ -11,8 +16,17 @@ pasta pública do domínio: os ficheiros de `public/` copiam-se à mão.
    nem npm): só regenerar o autoload.
 2. `php artisan view:clear` e `php artisan cache:clear` (as views compiladas antigas e as caches públicas — menus,
    logótipo, definições — têm de ser refeitas).
-3. **Sem migrations.** O redesign não acrescenta nenhuma (`git diff main..HEAD -- database` vazio). Não correr
-   `migrate` por causa deste deploy.
+3. **ATENÇÃO — este ramo traz 3 migrations (commits do dono, não do redesign/SEO).** Ficheiros:
+   - `database/migrations/2026_11_09_100000_add_supplier_id_to_expenses_table.php` (`add_supplier_id_to_expenses`, commit `be03e02`)
+   - `database/migrations/2026_11_24_100000_add_discount_price_to_v3_vehicles_table.php` (`add_discount_price_to_v3_vehicles`, commit `52bcafb`)
+   - `database/migrations/2026_11_26_100000_create_legalization_requests_table.php` (`create_legalization_requests`, commit `5234f85`)
+
+   **Risco no site público:** `V3Vehicle::scopePriceMax` consulta a coluna `discount_price`; se a migration não tiver
+   corrido, `/viaturas?price_max=` e o endpoint JSON filtrado (`/viaturas-filtradas`) devolvem **erro 500**. Antes de
+   publicar, confirmar que as 3 já correram em produção (consulta **só de leitura**, p.ex. verificar a tabela
+   `migrations` ou a existência das colunas/tabela) **ou** correr `php artisan migrate` **apenas com autorização
+   explícita do Pedro** (nunca por iniciativa própria). Nenhuma destas migrations vem do redesign nem do SEO: o
+   redesign e o SEO, por si, não acrescentam migrations.
 4. `.env` de produção: definir `APP_LOCALE=pt` e `APP_FALLBACK_LOCALE=pt` (ou deixá-los ausentes: o `config/app.php`
    passou o valor por omissão de `en` para `pt`). Nas rotas web o `SetLocale` força `pt` independentemente de
    `APP_LOCALE`; a definição continua a contar em contextos de consola, filas (queue) e mails, onde um `en` faria
@@ -25,32 +39,44 @@ pasta pública do domínio: os ficheiros de `public/` copiam-se à mão.
 > Verificar com `git status --short -- public`. Em 2026-11-23 mostra `M public/css/izzy.css` e
 > `M public/js/izzy-carousel.js`, ou seja, estes dois ficheiros diferem do HEAD e não devem ser copiados tal como estão.
 
-Lista exata de `git diff main..HEAD --name-status -- public` (A = novo, M = alterado):
+Lista exata de `git diff --name-status 2c14eb8..HEAD -- public` (A = novo, M = alterado, D = apagado). Origem:
+**R** = redesign, **S** = SEO, **D** = commits do dono (backoffice premium `e912c13`, legalização `5234f85`).
 
-| Estado | Ficheiro |
-|---|---|
-| A | `public/css/izzy.css` |
-| A | `public/js/izzy.js` |
-| A | `public/js/izzy-carousel.js` |
-| A | `public/js/izzy-import-form.js` |
-| A | `public/js/izzy-news.js` |
-| A | `public/js/izzy-simulator.js` |
-| A | `public/js/izzy-vehicle-detail.js` |
-| A | `public/js/izzy-vehicles.js` |
-| A | `public/fonts/montserrat/montserrat-latin-600-normal.woff2` |
-| A | `public/fonts/montserrat/montserrat-latin-700-normal.woff2` |
-| A | `public/fonts/montserrat/OFL.txt` |
-| A | `public/fonts/open-sans/open-sans-latin-400-normal.woff2` |
-| A | `public/fonts/open-sans/open-sans-latin-600-normal.woff2` |
-| A | `public/fonts/open-sans/OFL.txt` |
+| Estado | Ficheiro | Origem | Nota |
+|---|---|---|---|
+| A | `public/js/izzy-select.js` | D | **Carregado em TODAS as páginas públicas** por `layouts/iz.blade.php`: se faltar, esse script dá 404 em todas as páginas. Copiar sempre. |
+| A | `public/js/izzy-legalization-form.js` | D | Formulário de pedido de legalização |
+| A | `public/js/izzy-quote.js` | D | |
+| A | `public/css/admin-premium.css` | D | Backoffice |
+| A | `public/js/admin-premium.js` | D | Backoffice |
+| A | `public/js/admin-selects.js` | D | Backoffice |
+| A | `public/css/izzy.css` | R (+S) | Design system; o SEO acrescenta as regras `.iz-related*` |
+| A | `public/js/izzy.js` | R | Menu móvel e aviso de cookies |
+| A | `public/js/izzy-carousel.js` | R | |
+| A | `public/js/izzy-import-form.js` | R | Sem ele o formulário mostra JSON em bruto |
+| A | `public/js/izzy-news.js` | R | |
+| A | `public/js/izzy-simulator.js` | R | |
+| A | `public/js/izzy-vehicle-detail.js` | R | |
+| A | `public/js/izzy-vehicles.js` | R | |
+| A | `public/fonts/montserrat/montserrat-latin-600-normal.woff2` | R | |
+| A | `public/fonts/montserrat/montserrat-latin-700-normal.woff2` | R | |
+| A | `public/fonts/montserrat/OFL.txt` | R | |
+| A | `public/fonts/open-sans/open-sans-latin-400-normal.woff2` | R | |
+| A | `public/fonts/open-sans/open-sans-latin-600-normal.woff2` | R | |
+| A | `public/fonts/open-sans/OFL.txt` | R | |
+| M | `public/robots.txt` | S | Copiar (ver §2) |
+| D | `public/sitemap.xml` | S | **Apagar no servidor** (ver §2) |
+| D | `public/css/layout.css` | R | Sem uso; pode ficar |
+| D | `public/css/original.css` | R | Sem uso; pode ficar |
+| D | `public/js/click-scroll.js` | R | Sem uso; pode ficar |
 
 - Sem imagens novas: as que as páginas novas usam (`img/hero-640.webp`, `img/hero-1024.webp`, `img/logo-*`,
   `img/manual/*`) já estão no `main`.
-- Copiar **todos** os JS: sem o `izzy-import-form.js` o formulário de importação/consignação/retomas mostra JSON
-  em bruto depois de enviar; sem o `izzy.js` o menu móvel e o aviso de cookies não funcionam.
-- Apagados no ramo, sem uso em nenhuma view (D): `public/css/layout.css`, `public/css/original.css`,
-  `public/js/click-scroll.js`. **Não é preciso apagá-los no servidor** (ninguém os pede); podem ficar.
-- Nada mais muda em `public/` (`.htaccess`, `index.php`, `sw.js`, `manifest` iguais ao `main`; `robots.txt` muda — ver §2).
+- Copiar **todos** os ficheiros A e M acima (todos os JS e CSS, as fontes). Em especial `izzy-select.js` (todas as
+  páginas), `izzy-import-form.js` (formulários) e `izzy.js` (menu móvel, cookies).
+- Os D (`layout.css`, `original.css`, `click-scroll.js`) não são pedidos por nenhuma view: **não é preciso apagá-los no
+  servidor**. O `sitemap.xml` estático é a exceção: **tem** de ser apagado.
+- Fora desta lista nada mais muda em `public/` (`.htaccess`, `index.php`, `sw.js`, `manifest` iguais ao `main`).
 
 ## 2. Sitemap e robots.txt (SEO, Tarefa 1)
 
@@ -71,6 +97,15 @@ Lista exata de `git diff main..HEAD --name-status -- public` (A = novo, M = alte
 - **Confirmar `APP_URL=https://izzycar.pt` no `.env` de produção:** o comando `sitemap:generate` corre na CLI e usa
   `APP_URL`; avisa se for localhost/sem https. O comando já não preenche a cache servida (o `/sitemap.xml` HTTP
   usa o anfitrião real do pedido).
+- **Porque é que o ficheiro estático tem de ser apagado:** o `.htaccess` tem `RewriteCond %{REQUEST_FILENAME} !-f`, ou
+  seja, se existir um `sitemap.xml` real na pasta servida, o Apache entrega-o **antes** de a rota Laravel correr. Um
+  `sitemap.xml` antigo (com `http://localhost`) esquecido no servidor tapa o novo. O `git pull` não o apaga (a pasta
+  pública é uma cópia à parte): apagar à mão.
+- **Verificações pós-deploy (obrigatórias):**
+  - `curl -s https://izzycar.pt/sitemap.xml | head -3` — tem de mostrar `xmlns:image` e **nenhum** `localhost`
+    (se aparecer `localhost` ou não houver `xmlns:image`, o ficheiro estático antigo ainda está a ser servido).
+  - `curl -s https://izzycar.pt/robots.txt | grep "Allow: /storage/v3-vehicles"` — tem de devolver a linha `Allow`
+    (senão o `robots.txt` antigo continua na pasta pública).
 - Depois do deploy: abrir `https://izzycar.pt/sitemap.xml` e `https://izzycar.pt/robots.txt`, e **submeter
   `https://izzycar.pt/sitemap.xml` no Google Search Console** (Sitemaps).
 
@@ -137,8 +172,8 @@ Detalhe e texto novo por página em `.superpowers/sdd/2026-11-23-redesign-websit
 ## 6. SEO Task 5 (ligações relacionadas, títulos, imagens de partilha)
 
 - **`public/css/izzy.css`** muda (bloco "Ligações relacionadas", 4 regras `.iz-related*` no fim do ficheiro): copiar também.
-  Sem isto o bloco "Veja também" das páginas de serviço aparece sem estilo. Nenhum outro ficheiro de `public/` mudou.
-- Sem migrations. `php artisan view:clear` e `php artisan cache:clear` depois do `git pull` (as páginas públicas estão em cache).
+  Sem isto o bloco "Veja também" das páginas de serviço aparece sem estilo. A lista completa de `public/` está na §1.
+- Esta tarefa de SEO não acrescenta migrations (as 3 do ramo vêm de commits do dono: ver §0.3). `php artisan view:clear` e `php artisan cache:clear` depois do `git pull` (as páginas públicas estão em cache).
 - Confirmar `APP_URL=https://izzycar.pt` em produção: `og:image`/`twitter:image` da ficha de viatura passam a usar `url()`
   (absoluto) em vez de `asset()` (relativo quando `ASSET_URL` não está definido).
 - Depois do deploy: `docs/seo-checklist.md` (Search Console, Bing, Google Business Profile).
@@ -153,4 +188,4 @@ Detalhe e texto novo por página em `.superpowers/sdd/2026-11-23-redesign-websit
   entra se estiver em `origin_indexable` (`config/seo_landings.php`), uma marca só com pelo menos `brand_min_stock` (3)
   viaturas em stock **e** texto próprio em `lang/pt/landings.php` (`brands.<slug>.intro`). Depois de os acrescentar, submeter
   de novo o sitemap no Search Console e correr `seo:audit` só num ambiente que não seja a BD de produção.
-- Sem migrations e sem ficheiros novos em `public/` (as páginas usam estilos que já existem em `izzy.css`).
+- Sem migrations nem ficheiros novos em `public/` nesta fase (as páginas usam estilos que já existem em `izzy.css`).

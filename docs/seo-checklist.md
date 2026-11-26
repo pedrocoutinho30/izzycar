@@ -17,9 +17,10 @@ php artisan seo:audit --url=/importacao --url=/noticias   # só estes caminhos
 ```
 
 Cuidados:
-- Correr em local ou em staging. **Não correr em produção com o modo de manutenção ligado** (`maintenance_mode` com
+- Correr em local (com uma base descartável) ou em staging, **nunca contra a base de dados de produção** (um `.env`
+  local pode apontar para ela; ver §7 das notas de deploy). **Não correr em produção com o modo de manutenção ligado** (`maintenance_mode` com
   `APP_ENV=production`): todos os URLs devolvem a página "brevemente" (200) e a auditoria seria enganadora.
-- O `.env` local pode apontar para a base de dados remota; o comando só lê, mas prefere uma base descartável.
+- Confirmar `DB_HOST`/`DB_DATABASE` antes de correr: o comando só lê, mas não deve tocar na base de produção.
 - Código de saída 1 se existir pelo menos uma flag grave.
 
 Flags **graves** (bloqueiam): `ESTADO` (resposta diferente de 200 ou exceção), `TITULO_AUSENTE`,
