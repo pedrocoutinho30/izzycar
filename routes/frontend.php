@@ -72,6 +72,9 @@ Route::middleware(['blockInProd'])->group(function () {
 
     Route::get('/legalizacao', [LegalizationController::class, 'getLegalizationPage'])->name('frontend.legalization');
     Route::get('/importacao', [ImportController::class, 'getImportPage'])->name('frontend.import');
+    // Páginas de aterragem de SEO (config/seo_landings.php): 404 enquanto SEO_LANDINGS_ENABLED estiver desligado.
+    Route::get('/importar-carro/marca/{marca}', [App\Http\Controllers\Frontend\LandingController::class, 'brand'])->name('frontend.landing.brand');
+    Route::get('/importar-carro/{origem}', [App\Http\Controllers\Frontend\LandingController::class, 'origin'])->name('frontend.landing.origin');
     Route::get('/retomas', [TradeInController::class, 'getTradeInPage'])->name('frontend.trade-in');
     Route::post('/retomas', [TradeInController::class, 'submitTradeInForm'])->middleware(['throttle:5,1', 'antispam'])->name('frontend.trade-in-submit');
 
