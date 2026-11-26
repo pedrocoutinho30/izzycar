@@ -142,7 +142,8 @@ class MovementExportTest extends TestCase
         $this->assertNotContains('Entrada', $labels);
         $this->assertNotContains('Saída', $labels);
         $this->assertNotContains('Saldo', $labels);
-        $this->assertCount(20, $keys);
+        $this->assertContains('supplier', $keys); // Fornecedor
+        $this->assertCount(21, $keys);
     }
 
     public function test_default_columns_and_header(): void

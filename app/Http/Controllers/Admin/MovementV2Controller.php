@@ -109,7 +109,7 @@ class MovementV2Controller extends Controller
 
     public function edit($id)
     {
-        $movement = Expense::with(['v3Vehicle', 'partner', 'client'])->findOrFail($id);
+        $movement = Expense::with(['v3Vehicle', 'partner', 'supplier', 'client'])->findOrFail($id);
 
         if ($this->movements->isAutomatic($movement)) {
             return redirect()->route('admin.v2.movements.index')

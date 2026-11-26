@@ -167,7 +167,7 @@ class VehicleExportTest extends TestCase
                 $this->assertDoesNotMatchRegularExpression($blacklist, $field->label, "rótulo {$field->label}");
             }
         }
-        $this->assertCount(27, $fields);
+        $this->assertCount(28, $fields);
         $this->assertContains('asking_price', (new VehicleExport())->keys());
     }
 

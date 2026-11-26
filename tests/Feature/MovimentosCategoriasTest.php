@@ -124,7 +124,7 @@ class MovimentosCategoriasTest extends TestCase
         $this->assertStringNotContainsString('legalization_field', $html);
         $this->assertStringContainsString('name="v3_vehicle_id" id="v3_vehicle_id"', $html); // Tom Select precisa dos ids
         $this->assertStringContainsString('name="client_id" id="client_id"', $html);
-        $this->assertStringContainsString('name="partner_id" id="partner_id"', $html);
+        $this->assertStringContainsString('name="counterparty" id="counterparty"', $html); // parceiro ou fornecedor
 
         // Cartão Pagamento: método, estado, montante bruto, taxa de IVA e resumo, por esta ordem.
         $pagamento = substr($html, strpos($html, 'bi-credit-card'));

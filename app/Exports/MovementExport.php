@@ -98,6 +98,7 @@ class MovementExport extends ExportDefinition
             ExportField::make('vehicle_registration', 'Matrícula', $a, reader: 'v3Vehicle.registration', with: [self::VEHICLE]),
             ExportField::make('client', 'Cliente', $a, reader: 'client.name', with: ['client:id,name'], width: 30),
             ExportField::make('partner', 'Parceiro', $a, reader: 'partner.name', with: ['partner:id,name'], width: 30),
+            ExportField::make('supplier', 'Fornecedor', $a, reader: 'supplier.company_name', with: ['supplier:id,company_name'], width: 30),
             ExportField::make('legalization_id', 'Legalização (nº)', $a, 'int'),
 
             ExportField::make('payment_method', 'Método de pagamento', $p, reader: fn (Model $e) => $e->payment_method === null ? null : (Expense::paymentMethods()[$e->payment_method] ?? $e->payment_method), width: 24),

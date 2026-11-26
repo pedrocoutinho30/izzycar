@@ -108,7 +108,7 @@ class MovementController extends Controller
 
     public function show(Request $request, $id)
     {
-        $movement = Expense::with(['v3Vehicle', 'client', 'partner', 'legalization'])->findOrFail($id);
+        $movement = Expense::with(['v3Vehicle', 'client', 'partner', 'supplier', 'legalization'])->findOrFail($id);
         $user = $request->user();
         abort_unless($this->permissions->allows($user, 'movements', 'view', $movement), 403);
 

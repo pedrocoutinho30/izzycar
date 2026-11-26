@@ -8,6 +8,7 @@ use App\Models\Expense;
 use App\Models\Legalization;
 use App\Models\Partner;
 use App\Models\Sale;
+use App\Models\Supplier;
 use App\Models\V3Vehicle;
 use App\Models\Vehicle;
 use Illuminate\Http\UploadedFile;
@@ -51,6 +52,15 @@ class MovementService
             'legalization_id' => 'nullable|exists:legalizations,id',
             'client_id'       => 'nullable|exists:clients,id',
             'partner_id'      => 'nullable|exists:partners,id',
+            'supplier_id'     => 'nullable|exists:suppliers,id',
+            // Parceiro ou fornecedor no mesmo select: "partner:ID" ou "supplier:ID".
+            'counterparty'    => ['nullable', 'string', 'regex:/^(partner|supplier):\d+$/', function (string $attribute, mixed $value, \Closure $fail) {
+                [$tipo, $id] = explode(':', (string) $value) + [null, null];
+                $existe = $tipo === 'partner' ? Partner::whereKey($id)->exists() : Supplier::whereKey($id)->exists();
+                if (! $existe) {
+                    $fail('O parceiro ou fornecedor escolhido não existe.');
+                }
+            }],
             'title'          => 'required|string|max:255',
             'amount'         => 'required|numeric|min:0',
             'vat_rate'       => 'nullable|numeric|min:0|max:100',
@@ -97,6 +107,22 @@ class MovementService
         return (bool) $movement->source_type;
     }
 
+    /**
+     * "counterparty" (partner:ID / supplier:ID) passa a partner_id e supplier_id; só um dos
+     * dois fica preenchido. Sem a chave, partner_id/supplier_id seguem como vierem.
+     */
+    private function applyCounterparty(array &$data): void
+    {
+        if (! array_key_exists('counterparty', $data)) {
+            return;
+        }
+
+        [$tipo, $id] = explode(':', (string) ($data['counterparty'] ?? '')) + [null, null];
+        $data['partner_id'] = $tipo === 'partner' ? (int) $id : null;
+        $data['supplier_id'] = $tipo === 'supplier' ? (int) $id : null;
+        unset($data['counterparty']);
+    }
+
     /** Cria um movimento manual a partir dos dados validados. */
     public function create(array $data, ?UploadedFile $attachment = null): Expense
     {
@@ -105,6 +131,7 @@ class MovementService
         }
         unset($data['attachment'], $data['remove_attachment']);
 
+        $this->applyCounterparty($data);
         $this->computeVatFields($data);
 
         return Expense::create($data);
@@ -130,6 +157,7 @@ class MovementService
 
         unset($data['attachment'], $data['remove_attachment']);
 
+        $this->applyCounterparty($data);
         $this->computeVatFields($data);
 
         try {
@@ -303,6 +331,7 @@ class MovementService
         return [
             'vehicles' => V3Vehicle::select('id', 'reference', 'brand', 'model')->orderBy('reference')->get(),
             'partners' => Partner::orderBy('name')->get(),
+            'suppliers' => Supplier::orderBy('company_name')->get(),
             'clients' => Client::select('id', 'name')->orderBy('name')->get(),
             'legalizations' => Legalization::with('client')
                 ->select('id', 'client_id', 'marca', 'modelo', 'matricula')

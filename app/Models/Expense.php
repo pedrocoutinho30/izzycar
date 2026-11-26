@@ -21,6 +21,7 @@ class Expense extends Model
         'legalization_id',
         'client_id',
         'partner_id',
+        'supplier_id',
         // Description & financials
         'title',
         'amount',            // gross amount entered by user
@@ -316,6 +317,24 @@ class Expense extends Model
     public function partner()
     {
         return $this->belongsTo(Partner::class);
+    }
+
+    public function supplier()
+    {
+        return $this->belongsTo(Supplier::class);
+    }
+
+    /** Parceiro ou fornecedor associado, como se escolhe no formulário ("partner:3" / "supplier:2"). */
+    public function getCounterpartyValueAttribute(): ?string
+    {
+        return $this->partner_id ? 'partner:' . $this->partner_id
+            : ($this->supplier_id ? 'supplier:' . $this->supplier_id : null);
+    }
+
+    /** Nome do parceiro ou do fornecedor associado. */
+    public function getCounterpartyNameAttribute(): ?string
+    {
+        return $this->partner?->name ?? $this->supplier?->company_name;
     }
 
     public function legalization()
