@@ -1,0 +1,181 @@
+[
+    {
+        "@context": "https://schema.org",
+        "@type": "AutoDealer",
+        "@id": "https://izzycar.pt/#autodealer",
+        "name": "Izzycar",
+        "url": "https://izzycar.pt",
+        "logo": {
+            "@type": "ImageObject",
+            "url": "https://izzycar.pt/storage/settings/logo_redondo.png",
+            "width": 192,
+            "height": 192
+        },
+        "image": "https://izzycar.pt/storage/settings/logo_redondo.png",
+        "description": "Izzycar é especialista em importação automóvel chave na mão, venda de carros nacionais e previamente importados preparados para entrega imediata. Ajudamos clientes a trazer carros da Alemanha e outros países para Portugal, cuidando de todo o processo de importação, inspeção e registo.",
+        "telephone": "+351 912 345 678",
+        "email": "geral@exemplo.pt",
+        "priceRange": "€€",
+        "currenciesAccepted": "EUR",
+        "paymentAccepted": "Transferência Bancária, Multibanco",
+        "areaServed": {
+            "@type": "Country",
+            "name": "Portugal"
+        },
+        "address": {
+            "@type": "PostalAddress",
+            "addressCountry": "PT",
+            "streetAddress": "Rua de Exemplo, 10 Porto"
+        },
+        "hasOfferCatalog": {
+            "@type": "OfferCatalog",
+            "name": "Serviços Izzycar",
+            "itemListElement": [
+                {
+                    "@type": "Offer",
+                    "itemOffered": {
+                        "@type": "Service",
+                        "name": "Importação de carros da Alemanha",
+                        "description": "Serviço completo de importação de veículos da Alemanha, incluindo transporte, inspeção e registo em Portugal.",
+                        "url": "https://izzycar.pt/importacao"
+                    }
+                },
+                {
+                    "@type": "Offer",
+                    "itemOffered": {
+                        "@type": "Service",
+                        "name": "Importação de carros da Europa",
+                        "description": "Serviço de importação automóvel de qualquer país da União Europeia, com acompanhamento total do processo.",
+                        "url": "https://izzycar.pt/importacao"
+                    }
+                },
+                {
+                    "@type": "Offer",
+                    "itemOffered": {
+                        "@type": "Service",
+                        "name": "Legalização automóvel",
+                        "description": "Serviço completo de legalização de veículos importados em Portugal, incluindo ISV, IPO e matrícula.",
+                        "url": "https://izzycar.pt/legalizacao"
+                    }
+                },
+                {
+                    "@type": "Offer",
+                    "itemOffered": {
+                        "@type": "Service",
+                        "name": "Venda de carros em consignação",
+                        "description": "Gerimos a venda do seu carro em consignação, cuidando de todo o processo.",
+                        "url": "https://izzycar.pt/consignacao"
+                    }
+                },
+                {
+                    "@type": "Offer",
+                    "itemOffered": {
+                        "@type": "Service",
+                        "name": "Simulador de custos de importação",
+                        "description": "Calcule gratuitamente os custos de importar o seu carro para Portugal, incluindo ISV e todos os encargos.",
+                        "url": "https://izzycar.pt/simulador-custos"
+                    }
+                }
+            ]
+        },
+        "sameAs": [
+            "https://www.facebook.com/exemplo",
+            "https://www.instagram.com/exemplo/"
+        ]
+    },
+    {
+        "@context": "https://schema.org",
+        "@type": "Service",
+        "name": "Importação Automóvel Chave na Mão",
+        "alternateName": "Importação de carros da Alemanha e Europa",
+        "description": "Serviço completo de importação automóvel para Portugal — pesquisa, negociação, transporte, ISV, IPO, matrícula e entrega. Processo 100% gerido pela Izzycar.",
+        "url": "{APP}/importacao",
+        "provider": {
+            "@type": "AutoDealer",
+            "name": "Izzycar",
+            "url": "{APP}",
+            "sameAs": [
+                "https://www.facebook.com/exemplo",
+                "https://www.instagram.com/exemplo/"
+            ]
+        },
+        "areaServed": {
+            "@type": "Country",
+            "name": "Portugal"
+        },
+        "serviceType": "Importação Automóvel",
+        "category": "Automóvel",
+        "offers": {
+            "@type": "Offer",
+            "description": "Cotação personalizada de importação automóvel — peça a sua gratuitamente",
+            "priceCurrency": "EUR",
+            "availability": "https://schema.org/InStock",
+            "url": "{APP}/importacao"
+        }
+    },
+    {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Início",
+                "item": "{APP}"
+            },
+            {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Importação Automóvel",
+                "item": "{APP}/importacao"
+            }
+        ]
+    },
+    {
+        "@context": "https://schema.org",
+        "@type": "HowTo",
+        "name": "Como importar um carro da Europa para Portugal",
+        "description": "Processo completo passo a passo para importar um veículo da Alemanha ou Europa para Portugal, incluindo transporte, ISV, IPO e matrícula.",
+        "estimatedCost": {
+            "@type": "MonetaryAmount",
+            "currency": "EUR",
+            "description": "Varia conforme o veículo e país de origem"
+        },
+        "step": [
+            {
+                "@type": "HowToStep",
+                "position": 1,
+                "name": "Escolha da viatura",
+                "text": "Ajudamos a escolher."
+            },
+            {
+                "@type": "HowToStep",
+                "position": 2,
+                "name": "Transporte & entrega",
+                "text": "Trazemos até si."
+            }
+        ]
+    },
+    {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+            {
+                "@type": "Question",
+                "name": "Posso financiar?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Sim."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "Quanto tempo demora?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Depende do país."
+                }
+            }
+        ]
+    }
+]

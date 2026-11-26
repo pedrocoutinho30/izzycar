@@ -1,0 +1,232 @@
+[
+    {
+        "@context": "https://schema.org",
+        "@type": "AutoDealer",
+        "@id": "https://izzycar.pt/#autodealer",
+        "name": "Izzycar",
+        "url": "https://izzycar.pt",
+        "logo": {
+            "@type": "ImageObject",
+            "url": "https://izzycar.pt/storage/settings/logo_redondo.png",
+            "width": 192,
+            "height": 192
+        },
+        "image": "https://izzycar.pt/storage/settings/logo_redondo.png",
+        "description": "Izzycar é especialista em importação automóvel chave na mão, venda de carros nacionais e previamente importados preparados para entrega imediata. Ajudamos clientes a trazer carros da Alemanha e outros países para Portugal, cuidando de todo o processo de importação, inspeção e registo.",
+        "telephone": "+351 912 345 678",
+        "email": "geral@exemplo.pt",
+        "priceRange": "€€",
+        "currenciesAccepted": "EUR",
+        "paymentAccepted": "Transferência Bancária, Multibanco",
+        "areaServed": {
+            "@type": "Country",
+            "name": "Portugal"
+        },
+        "address": {
+            "@type": "PostalAddress",
+            "addressCountry": "PT",
+            "streetAddress": "Rua de Exemplo, 10 Porto"
+        },
+        "hasOfferCatalog": {
+            "@type": "OfferCatalog",
+            "name": "Serviços Izzycar",
+            "itemListElement": [
+                {
+                    "@type": "Offer",
+                    "itemOffered": {
+                        "@type": "Service",
+                        "name": "Importação de carros da Alemanha",
+                        "description": "Serviço completo de importação de veículos da Alemanha, incluindo transporte, inspeção e registo em Portugal.",
+                        "url": "https://izzycar.pt/importacao"
+                    }
+                },
+                {
+                    "@type": "Offer",
+                    "itemOffered": {
+                        "@type": "Service",
+                        "name": "Importação de carros da Europa",
+                        "description": "Serviço de importação automóvel de qualquer país da União Europeia, com acompanhamento total do processo.",
+                        "url": "https://izzycar.pt/importacao"
+                    }
+                },
+                {
+                    "@type": "Offer",
+                    "itemOffered": {
+                        "@type": "Service",
+                        "name": "Legalização automóvel",
+                        "description": "Serviço completo de legalização de veículos importados em Portugal, incluindo ISV, IPO e matrícula.",
+                        "url": "https://izzycar.pt/legalizacao"
+                    }
+                },
+                {
+                    "@type": "Offer",
+                    "itemOffered": {
+                        "@type": "Service",
+                        "name": "Venda de carros em consignação",
+                        "description": "Gerimos a venda do seu carro em consignação, cuidando de todo o processo.",
+                        "url": "https://izzycar.pt/consignacao"
+                    }
+                },
+                {
+                    "@type": "Offer",
+                    "itemOffered": {
+                        "@type": "Service",
+                        "name": "Simulador de custos de importação",
+                        "description": "Calcule gratuitamente os custos de importar o seu carro para Portugal, incluindo ISV e todos os encargos.",
+                        "url": "https://izzycar.pt/simulador-custos"
+                    }
+                }
+            ]
+        },
+        "sameAs": [
+            "https://www.facebook.com/exemplo",
+            "https://www.instagram.com/exemplo/"
+        ]
+    },
+    {
+        "@context": "https://schema.org",
+        "@type": "Service",
+        "name": "Legalização Automóvel em Portugal",
+        "alternateName": "Legalização de carros importados",
+        "description": "Serviço completo de legalização de veículos importados em Portugal: inspeção de origem, cálculo e pagamento de ISV, IPO, IMT, matrícula e documentação.",
+        "url": "{APP}/legalizacao",
+        "provider": {
+            "@type": "AutoDealer",
+            "name": "Izzycar",
+            "url": "{APP}",
+            "sameAs": [
+                "https://www.facebook.com/exemplo",
+                "https://www.instagram.com/exemplo/"
+            ]
+        },
+        "areaServed": {
+            "@type": "Country",
+            "name": "Portugal"
+        },
+        "serviceType": "Legalização Automóvel",
+        "category": "Automóvel",
+        "offers": {
+            "@type": "Offer",
+            "description": "Serviço de legalização automóvel — peça a sua cotação gratuitamente",
+            "priceCurrency": "EUR",
+            "availability": "https://schema.org/InStock",
+            "url": "{APP}/legalizacao"
+        }
+    },
+    {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Início",
+                "item": "{APP}"
+            },
+            {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Legalização Automóvel",
+                "item": "{APP}/legalizacao"
+            }
+        ]
+    },
+    {
+        "@context": "https://schema.org",
+        "@type": "HowTo",
+        "name": "Como legalizar um carro importado em Portugal",
+        "description": "Passos para legalizar um veículo importado em Portugal: inspeção, ISV, IPO, IMT e matrícula portuguesa.",
+        "step": [
+            {
+                "@type": "HowToStep",
+                "position": 1,
+                "name": "Número de homologação",
+                "text": "Pedido ao IMT."
+            },
+            {
+                "@type": "HowToStep",
+                "position": 2,
+                "name": "Inspeção B",
+                "text": "Modelo 112."
+            }
+        ]
+    },
+    {
+        "@context": "https://schema.org",
+        "@type": "ItemList",
+        "name": "Regimes especiais de ISV na importação de automóveis",
+        "url": "{APP}/legalizacao#regimes-especiais-isv",
+        "itemListElement": [
+            {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Transferência de residência",
+                "description": "Quem muda a residência normal para Portugal pode ter isenção de ISV no veículo que já possuía, desde que cumpra as condições de propriedade e de utilização previstas na lei."
+            },
+            {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Pessoas com deficiência",
+                "description": "Condutores ou passageiros com deficiência com o grau de incapacidade exigido podem ter isenção de ISV, para veículos que cumpram os requisitos definidos."
+            },
+            {
+                "@type": "ListItem",
+                "position": 3,
+                "name": "Famílias numerosas",
+                "description": "Agregados com o número de dependentes exigido podem ter uma redução do ISV em veículos adequados ao transporte da família."
+            },
+            {
+                "@type": "ListItem",
+                "position": 4,
+                "name": "Elétricos e híbridos plug-in",
+                "description": "Os veículos 100% elétricos e os híbridos plug-in podem beneficiar de isenção ou redução de ISV, consoante as características do modelo e a lei em vigor."
+            }
+        ]
+    },
+    {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+            {
+                "@type": "Question",
+                "name": "O que inclui o serviço de legalização?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Inspeção de origem, tratamento do ISV, do IPO e do IMT, matrícula e documentação do processo."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "Como peço uma proposta?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Preencha o formulário de pedido de legalização. Entramos em contacto em menos de 24 horas com uma proposta personalizada, sem compromisso."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "Existem regimes especiais de ISV na legalização de um carro importado?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Sim. Há isenções e reduções de ISV, por exemplo na transferência de residência para Portugal, para pessoas com deficiência, famílias numerosas e veículos elétricos ou híbridos plug-in. Cada regime tem condições próprias, por isso analisamos o seu caso antes de avançar."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "Como sei se tenho direito a isenção ou redução de ISV?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Depende da sua situação e do veículo. Envie-nos o pedido de proposta com os dados do carro e do seu caso, e dizemos-lhe se se aplica algum regime especial."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "Posso acompanhar o meu processo?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Sim. Cada processo de legalização tem uma página própria de acompanhamento, com os passos já concluídos e os documentos recebidos."
+                }
+            }
+        ]
+    }
+]
