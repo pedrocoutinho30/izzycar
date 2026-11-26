@@ -48,6 +48,7 @@ return [
 
     'card' => [
         'no_photo' => 'Sem fotografia',
+        'price_was' => 'Preço anterior',
         'km' => ':km km',
     ],
 
@@ -89,6 +90,8 @@ return [
         ],
 
         'price' => 'Preço',
+        'price_was' => 'Preço anterior',
+        'price_now' => 'Preço com desconto',
         'vat' => 'IVA dedutível',
 
         'facts' => [
@@ -123,6 +126,7 @@ return [
             'title' => 'Partilhar',
             'copy' => 'Copiar link',
             'copied' => 'Link copiado.',
+            'native' => 'Partilhar…',
             'whatsapp' => 'Partilhar no WhatsApp',
             'facebook' => 'Partilhar no Facebook',
         ],

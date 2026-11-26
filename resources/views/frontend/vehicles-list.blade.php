@@ -49,6 +49,7 @@
         'count' => [trans_choice('vehicles.count', 0), trans_choice('vehicles.count', 1), trans_choice('vehicles.count', 2, ['count' => ':count'])],
         'active' => [trans_choice('vehicles.filters.active', 0), trans_choice('vehicles.filters.active', 1), trans_choice('vehicles.filters.active', 2, ['count' => ':count'])],
         'km' => __('vehicles.card.km'),
+        'priceWas' => __('vehicles.card.price_was'),
         'status' => __('vehicles.status'),
         'emptyFiltered' => __('vehicles.empty.filtered'),
         'emptyNone' => __('vehicles.empty.none'),

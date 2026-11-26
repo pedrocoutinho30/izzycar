@@ -76,6 +76,7 @@
     @include('frontend.partials.iz.referral')
 
     <script src="{{ asset('js/izzy.js') }}?v={{ @filemtime(public_path('js/izzy.js')) }}" defer></script>
+    <script src="{{ asset('js/izzy-select.js') }}?v={{ @filemtime(public_path('js/izzy-select.js')) }}" defer></script>
     @stack('scripts')
 </body>
 </html>

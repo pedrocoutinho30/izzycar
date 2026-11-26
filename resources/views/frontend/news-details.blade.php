@@ -20,7 +20,7 @@
     $schemaImage = $coverUrl ?: asset('img/logo-simples.png');
     $metaDescription = $news->seo_description ?: trim(html_entity_decode(strip_tags((string) ($news->subtitle ?? '')), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
 
-    // Mesmos valores da página anterior: <title> e twitter:title = seo_title ou "título | Izzycar"; og:title = seo_title ou título.
+    // <title> e twitter:title = seo_title ou "título | Izzycar" (compostos por x-iz.seo); og:title = seo_title ou título.
     $newsSeo = (object) [
         'title' => $news->seo_title ?: null,
         'og_title' => $news->seo_title ?: $news->title,
@@ -129,15 +129,45 @@
         <div class="iz-news-share" data-news-share data-url="{{ $url }}">
             <p class="iz-news-share__label">{{ __('news.article.share') }}</p>
             <ul class="iz-news-share__list">
-                <li><a class="iz-news-share__link" href="https://wa.me/?text={{ rawurlencode($news->title.' — '.$url) }}" target="_blank" rel="noopener">{{ __('news.article.share_whatsapp') }}<span class="iz-visually-hidden"> {{ __('news.article.opens_new_tab') }}</span></a></li>
-                <li><a class="iz-news-share__link" href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode($url) }}" target="_blank" rel="noopener">{{ __('news.article.share_facebook') }}<span class="iz-visually-hidden"> {{ __('news.article.opens_new_tab') }}</span></a></li>
-                <li><button type="button" class="iz-news-share__link" data-news-copy hidden>{{ __('news.article.share_copy') }}</button></li>
+                <li><a class="iz-btn iz-btn--secondary iz-news-share__btn" href="https://wa.me/?text={{ rawurlencode($news->title.' — '.$url) }}" target="_blank" rel="noopener" aria-label="{{ __('news.article.share_whatsapp') }} {{ __('news.article.opens_new_tab') }}"><x-iz.icon name="whatsapp" size="20" />{{ __('footer.whatsapp') }}</a></li>
+                <li><a class="iz-btn iz-btn--secondary iz-news-share__btn" href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode($url) }}" target="_blank" rel="noopener" aria-label="{{ __('news.article.share_facebook') }} {{ __('news.article.opens_new_tab') }}"><x-iz.icon name="facebook" size="20" />{{ __('footer.facebook') }}</a></li>
+                <li><button type="button" class="iz-btn iz-btn--secondary iz-news-share__btn" data-news-copy hidden><x-iz.icon name="link" size="20" />{{ __('news.article.share_copy') }}</button></li>
             </ul>
             <p class="iz-news-share__status" role="status" data-news-share-status data-copied="{{ __('news.article.share_copied') }}"></p>
         </div>
     </article>
 
     <p class="iz-news-back"><x-iz.link-arrow :href="route('frontend.news')">{{ __('news.article.all') }}</x-iz.link-arrow></p>
+</x-iz.section>
+
+{{-- Viaturas disponíveis --}}
+@if(isset($availableVehicles) && $availableVehicles->isNotEmpty())
+<x-iz.section tone="soft" class="iz-home-vehicles iz-news-vehicles">
+    <div class="iz-home-vehicles__head">
+        <x-iz.heading :eyebrow="__('news.article.vehicles.eyebrow')" :title="__('news.article.vehicles.title')" />
+        <x-iz.link-arrow :href="route('vehicles.list')">{{ __('news.article.vehicles.all') }}</x-iz.link-arrow>
+    </div>
+    <div class="iz-home-vehicles__grid">
+        @foreach($availableVehicles as $vehicle)
+        <div>@include('frontend.partials.iz.vehicle-card', ['vehicle' => $vehicle])</div>
+        @endforeach
+    </div>
+</x-iz.section>
+@endif
+
+{{-- Serviços --}}
+<x-iz.section class="iz-news-services">
+    <x-iz.heading :eyebrow="__('news.article.services.eyebrow')" :title="__('news.article.services.title')" />
+    <ul class="iz-news-services__grid">
+        @foreach(['import' => ['frontend.import', 'route'], 'legalization' => ['frontend.legalization', 'file-check'], 'vehicles' => ['vehicles.list', 'car']] as $key => [$routeName, $icon])
+        <li class="iz-news-services__card">
+            <x-iz.icon :name="$icon" size="28" class="iz-news-services__icon" />
+            <h3 class="iz-news-services__title">{{ __("home.services.items.$key.title") }}</h3>
+            <p class="iz-news-services__text">{{ __("home.services.items.$key.text") }}</p>
+            <x-iz.link-arrow :href="route($routeName)">{{ __("home.services.items.$key.link") }}</x-iz.link-arrow>
+        </li>
+        @endforeach
+    </ul>
 </x-iz.section>
 
 @if(isset($recentNews) && $recentNews->isNotEmpty())

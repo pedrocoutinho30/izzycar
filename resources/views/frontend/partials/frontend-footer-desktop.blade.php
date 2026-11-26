@@ -343,7 +343,7 @@
     }
 
     .cta-card {
-        background: linear-gradient(135deg, var(--accent-color) 0%, #B59151 100%);
+        background: linear-gradient(135deg, var(--yellow-color) 0%, #B59151 100%);
         border-radius: var(--radius-sharp-md);
         padding: 2.5rem;
         display: flex;

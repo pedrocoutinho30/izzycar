@@ -26,7 +26,7 @@ return [
             ],
             'consignment' => [
                 'title' => 'Venda do Seu Carro em Consignação',
-                'description' => 'Venda o seu carro à consignação: a Izzycar trata de toda a venda do seu veículo, sem custos iniciais. Peça a avaliação do seu carro.',
+                'description' => 'Venda o seu carro à consignação: a Izzycar trata de toda a venda do seu veículo, sem custos iniciais. Preencha o formulário e peça a avaliação do seu carro.',
             ],
             'trade-in' => [
                 'title' => 'Vendemos o Seu Carro',
@@ -34,11 +34,11 @@ return [
             ],
             'selling' => [
                 'title' => 'Venda de Viaturas',
-                'description' => 'Procura o seu próximo carro? Veja as viaturas disponíveis na Izzycar ou fale connosco e saiba como funciona a compra de uma viatura.',
+                'description' => 'Procura o seu próximo carro? Veja as viaturas disponíveis na Izzycar ou fale connosco e saiba como funciona a compra de uma viatura, passo a passo.',
             ],
             'cost-simulator' => [
                 'title' => 'Simulador de Custos de Importação',
-                'description' => 'Simulador de custos de importação automóvel: calcule o ISV, o transporte e os restantes encargos de trazer o seu carro para Portugal.',
+                'description' => 'Simulador de custos de importação automóvel: calcule o ISV, o transporte e os restantes encargos de trazer o seu carro para Portugal, sem registo.',
                 'result' => [
                     'title' => 'Resultado do Simulador de Custos',
                     'description' => 'Veja a estimativa dos custos de importação do seu carro para Portugal, com o ISV, o transporte e os restantes encargos calculados no simulador.',
@@ -46,7 +46,7 @@ return [
             ],
             'news' => [
                 'title' => 'Notícias e Guias de Importação Automóvel',
-                'description' => 'Notícias, guias e análises sobre importação automóvel, ISV e o mercado de carros em Portugal, escritos pela equipa da Izzycar.',
+                'description' => 'Notícias, guias e análises sobre importação e legalização de carros, ISV e o mercado automóvel em Portugal. Leia os artigos do blog da Izzycar.',
             ],
             'news-details' => [
                 'title' => 'Notícias Izzycar',
@@ -62,7 +62,7 @@ return [
             ],
             'terms' => [
                 'title' => 'Termos e Condições',
-                'description' => 'Termos e condições de utilização do site e dos serviços da Izzycar: o que deve saber antes de pedir uma cotação ou de comprar uma viatura.',
+                'description' => 'Termos e condições de utilização do site e dos serviços da Izzycar: leia o que deve saber antes de pedir uma cotação ou de comprar uma viatura.',
             ],
             'coming-soon' => [
                 'title' => 'Brevemente disponível',
@@ -72,7 +72,7 @@ return [
         'vehicles' => [
             'list' => [
                 'title' => 'Viaturas Disponíveis',
-                'description' => 'Consulte as viaturas disponíveis na Izzycar: carros usados selecionados, com fotografias, preço e características para escolher o seu próximo carro.',
+                'description' => 'Consulte as viaturas disponíveis na Izzycar, com fotografias, preço e características de cada carro, e escolha o seu próximo carro em Portugal.',
             ],
         ],
         'consignment' => [
@@ -84,8 +84,8 @@ return [
         'public' => [
             'angariador' => [
                 'landing' => [
-                    'title' => 'Torna-te Angariador Izzycar',
-                    'description' => 'Conheces quem queira importar um carro? Torna-te angariador Izzycar, partilha o teu link pessoal e recebe uma comissão por cada negócio fechado.',
+                    'title' => 'Torna-te Angariador',
+                    'description' => 'Conheces quem queira importar um carro? Torna-te angariador Izzycar, partilha o teu link e recebe uma comissão por cada negócio fechado, sem saberes de carros.',
                 ],
                 'register' => [
                     'title' => 'Candidatura a Angariador',

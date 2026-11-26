@@ -33,8 +33,12 @@
         @if($specs)
         <p class="iz-veh-card__specs">{{ implode(' · ', $specs) }}</p>
         @endif
-        @if(! $status && (float) $vehicle->asking_price > 0)
+        @if(! $status && $vehicle->currentPrice() > 0)
+        @if($vehicle->hasDiscount())
+        <p class="iz-veh-card__price iz-veh-card__price--discount"><span class="iz-veh-card__now">{{ iz_money($vehicle->currentPrice()) }}</span> <span class="iz-veh-card__was"><span class="iz-visually-hidden">{{ __('vehicles.card.price_was') }}: </span><del>{{ iz_money((float) $vehicle->asking_price) }}</del></span></p>
+        @else
         <p class="iz-veh-card__price">{{ iz_money((float) $vehicle->asking_price) }}</p>
+        @endif
         @endif
     </a>
 </article>

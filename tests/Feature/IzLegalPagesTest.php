@@ -58,7 +58,11 @@ class IzLegalPagesTest extends TestCase
         $html = $this->get(route($route))->getContent();
 
         $this->assertMatchesRegularExpression('#<title>'.preg_quote($h1, '#').' \| Izzycar#u', $html);
-        $this->assertStringContainsString('<meta name="description" content="'.e(__('seo.pages.'.$route.'.description')).'">', $html);
+        $description = [
+            'frontend.privacy' => 'Política de privacidade da Izzycar: saiba que dados pessoais recolhemos, para que os usamos e como pode exercer os seus direitos de proteção de dados.',
+            'frontend.terms' => 'Termos e condições de utilização do site e dos serviços da Izzycar: leia o que deve saber antes de pedir uma cotação ou de comprar uma viatura.',
+        ][$route];
+        $this->assertStringContainsString('<meta name="description" content="'.$description.'">', $html);
         $this->assertStringContainsString('<meta name="robots" content="index, follow">', $html);
         $this->assertSame(1, substr_count($html, 'name="robots"'));
         $this->assertStringContainsString('<meta property="og:type" content="website">', $html);

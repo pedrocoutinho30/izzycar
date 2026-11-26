@@ -65,10 +65,10 @@
                     <h2 class="iz-footer__title" id="iz-footer-contact">{{ __('footer.contact') }}</h2>
                     <ul class="iz-footer__list">
                         @if($footPhone)
-                        <li><a href="tel:{{ preg_replace('/[^\d+]/', '', $footPhone) }}">{{ $footPhone }}</a></li>
+                        <li><a href="tel:{{ preg_replace('/[^\d+]/', '', $footPhone) }}"><x-iz.icon name="phone" size="20" />{{ $footPhone }}</a></li>
                         @endif
                         @if($footEmail)
-                        <li><a href="mailto:{{ $footEmail }}">{{ $footEmail }}</a></li>
+                        <li><a href="mailto:{{ $footEmail }}"><x-iz.icon name="mail" size="20" />{{ $footEmail }}</a></li>
                         @endif
                         @if($footAddress)
                         <li class="iz-footer__address">{{ $footAddress }}</li>

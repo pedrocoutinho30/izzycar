@@ -22,15 +22,15 @@
     if ($vehicle->year) $descParts[] = __('vehicles.detail.seo.desc_year', ['year' => $vehicle->year]);
     if ($vehicle->kilometers) $descParts[] = __('vehicles.detail.seo.desc_km', ['km' => number_format($vehicle->kilometers, 0, ',', '.')]);
     if ($vehicle->fuel) $descParts[] = ucfirst($vehicle->fuel).'.';
-    if ($vehicle->asking_price) $descParts[] = __('vehicles.detail.seo.desc_price', ['price' => number_format($vehicle->asking_price, 0, ',', '.')]);
+    if ($vehicle->currentPrice() > 0) $descParts[] = __('vehicles.detail.seo.desc_price', ['price' => number_format($vehicle->currentPrice(), 0, ',', '.')]);
     $descParts[] = __('vehicles.detail.seo.desc_outro');
     $ogDescription = implode(' ', $descParts);
 
     $currentUrl = url()->current();
 
     /* ── Schema.org: Car com oferta só quando o preço é público (em_stock + preço), como antes ── */
-    $publicPrice = $vehicle->status === 'em_stock' && $vehicle->asking_price > 0
-        ? (string) round($vehicle->asking_price)
+    $publicPrice = $vehicle->status === 'em_stock' && $vehicle->currentPrice() > 0
+        ? (string) round($vehicle->currentPrice())
         : null;
 
     $schema = null;
@@ -209,7 +209,17 @@
                 @if($status)
                 <span class="iz-vd-status iz-vd-status--{{ $status }}">{{ __('vehicles.status.'.$status) }}</span>
                 @elseif($showPrice)
+                @if($vehicle->hasDiscount())
+                <p class="iz-vd-price iz-vd-price--discount">
+                    <span class="iz-vd-price__label">{{ __('vehicles.detail.price_now') }}</span>
+                    <span class="iz-vd-price__row">
+                        <span class="iz-vd-price__value">{{ iz_money($vehicle->currentPrice()) }}</span>
+                        <span class="iz-vd-price__was"><span class="iz-visually-hidden">{{ __('vehicles.detail.price_was') }}: </span><del>{{ iz_money((float) $vehicle->asking_price) }}</del></span>
+                    </span>
+                </p>
+                @else
                 <p class="iz-vd-price"><span class="iz-vd-price__label">{{ __('vehicles.detail.price') }}</span> <span class="iz-vd-price__value">{{ iz_money((float) $vehicle->asking_price) }}</span></p>
+                @endif
                 @if($vehicle->purchase_type === 'Geral')
                 <span class="iz-vd-vat">{{ __('vehicles.detail.vat') }}</span>
                 @endif
@@ -224,15 +234,16 @@
                 @endif
             </div>
 
-            <details class="iz-vd-share" data-vd-share data-url="{{ $detailUrl }}" data-title="{{ $title }}">
-                <summary class="iz-vd-share__toggle">{{ __('vehicles.detail.share.title') }}<x-iz.icon name="chevron-down" size="18" class="iz-vd-share__chevron" /></summary>
+            <div class="iz-vd-share" data-vd-share data-url="{{ $detailUrl }}" data-title="{{ $title }}">
+                <p class="iz-vd-share__label">{{ __('vehicles.detail.share.title') }}</p>
                 <ul class="iz-vd-share__list">
-                    <li><button type="button" class="iz-vd-share__link" data-vd-copy hidden>{{ __('vehicles.detail.share.copy') }}</button></li>
-                    <li><a class="iz-vd-share__link" href="https://wa.me/?text={{ rawurlencode($title.' - '.$detailUrl) }}" target="_blank" rel="noopener">{{ __('vehicles.detail.share.whatsapp') }}</a></li>
-                    <li><a class="iz-vd-share__link" href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode($detailUrl) }}" target="_blank" rel="noopener">{{ __('vehicles.detail.share.facebook') }}</a></li>
+                    <li><button type="button" class="iz-btn iz-btn--secondary iz-vd-share__btn" data-vd-native hidden><x-iz.icon name="share" size="20" />{{ __('vehicles.detail.share.native') }}</button></li>
+                    <li><a class="iz-btn iz-btn--secondary iz-vd-share__btn" href="https://wa.me/?text={{ rawurlencode($title.' - '.$detailUrl) }}" target="_blank" rel="noopener" aria-label="{{ __('vehicles.detail.share.whatsapp') }}"><x-iz.icon name="whatsapp" size="20" />{{ __('footer.whatsapp') }}</a></li>
+                    <li><a class="iz-btn iz-btn--secondary iz-vd-share__btn" href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode($detailUrl) }}" target="_blank" rel="noopener" aria-label="{{ __('vehicles.detail.share.facebook') }}"><x-iz.icon name="facebook" size="20" />{{ __('footer.facebook') }}</a></li>
+                    <li><button type="button" class="iz-btn iz-btn--secondary iz-vd-share__btn" data-vd-copy hidden><x-iz.icon name="link" size="20" />{{ __('vehicles.detail.share.copy') }}</button></li>
                 </ul>
                 <p class="iz-vd-share__status" role="status" data-vd-share-status data-copied="{{ __('vehicles.detail.share.copied') }}"></p>
-            </details>
+            </div>
 
             <h2 class="iz-visually-hidden">{{ __('vehicles.detail.facts.title') }}</h2>
             <dl class="iz-vd-facts">

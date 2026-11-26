@@ -64,7 +64,18 @@
     a.appendChild(el('h3', 'iz-veh-card__title iz-clamp-2', title));
     var specs = [v.year || null, v.kilometers ? (t.km || ':km km').replace(':km', num.format(v.kilometers)) : null, v.fuel || null].filter(Boolean);
     if (specs.length) a.appendChild(el('p', 'iz-veh-card__specs', specs.join(' · ')));
-    if (!status && v.asking_price && Number(v.asking_price)) a.appendChild(el('p', 'iz-veh-card__price', money.format(Math.round(Number(v.asking_price)))));
+    if (!status && v.asking_price && Number(v.asking_price)) {
+      var fmt = function (n) { return money.format(Math.round(Number(n))); };
+      if (v.discount_price && Number(v.discount_price)) {
+        var pr = el('p', 'iz-veh-card__price iz-veh-card__price--discount'), was = el('span', 'iz-veh-card__was');
+        pr.appendChild(el('span', 'iz-veh-card__now', fmt(v.discount_price)));
+        pr.appendChild(document.createTextNode(' '));
+        was.appendChild(el('span', 'iz-visually-hidden', (t.priceWas || '') + ': '));
+        was.appendChild(el('del', null, fmt(v.asking_price)));
+        pr.appendChild(was);
+        a.appendChild(pr);
+      } else a.appendChild(el('p', 'iz-veh-card__price', fmt(v.asking_price)));
+    }
     art.appendChild(a);
     return art;
   }

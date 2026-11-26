@@ -3,7 +3,7 @@
 {{-- /brevemente e página de manutenção (BlockInProduction com a definição maintenance_mode). Página isolada como
      antes (chrome "bare"). Mudanças: Google Analytics e Hotjar deixam de carregar sem consentimento (passam pelo
      aviso de cookies do layout); telefone e email vêm das definições (antes: +351 914 250 947 e
-     "izzycarpt@gmail", sem domínio). Título e descrição iguais aos de antes. --}}
+     "izzycarpt@gmail", sem domínio). Título e descrição vêm de lang/pt/seo.php (pages.frontend.coming-soon), seguindo a rota pedida. --}}
 @section('chrome', 'bare')
 @section('seo')
 <x-iz.seo />

@@ -5,15 +5,15 @@ return [
     'label' => 'Rodapé',
     'tagline' => 'Importação, legalização e venda de viaturas em Portugal.',
     'services' => 'Serviços',
-    'company' => 'Empresa',
+    'company' => 'Informação',
     'contact' => 'Contacto',
     'service_links' => [
+        ['label' => 'Viaturas', 'route' => 'vehicles.list'],
         ['label' => 'Importação', 'route' => 'frontend.import'],
         ['label' => 'Legalização', 'route' => 'frontend.legalization'],
         ['label' => 'Simulador de custos', 'route' => 'frontend.cost-simulator'],
     ],
     'company_links' => [
-        ['label' => 'Viaturas', 'route' => 'vehicles.list'],
         ['label' => 'Notícias', 'route' => 'frontend.news'],
         ['label' => 'Política de privacidade', 'route' => 'frontend.privacy'],
         ['label' => 'Termos e condições', 'route' => 'frontend.terms'],

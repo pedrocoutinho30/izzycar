@@ -193,7 +193,7 @@ class IzNewsTest extends TestCase
         $this->meta($html, 'property', 'og:url', $url);
         $this->meta($html, 'property', 'og:type', 'article');
         $this->meta($html, 'name', 'twitter:card', 'summary_large_image');
-        $this->meta($html, 'name', 'twitter:title', 'ISV explicado');
+        $this->meta($html, 'name', 'twitter:title', 'ISV explicado | Izzycar');
         $this->meta($html, 'name', 'twitter:description', $desc);
         $this->imageMeta($html, 'name', 'twitter:image', $img);
         $this->assertStringNotContainsString('noindex', $html);
@@ -390,6 +390,32 @@ class IzNewsTest extends TestCase
         $this->assertStringContainsString('data-news-copy hidden', $main);
         $this->assertStringContainsString('href="'.route('frontend.form-import').'"', $main);
         $this->assertStringContainsString('href="'.route('frontend.cost-simulator').'"', $main);
+    }
+
+    public function test_article_shows_services_and_only_available_vehicles(): void
+    {
+        $a = $this->article();
+        \App\Models\V3Vehicle::create(['reference' => \App\Models\V3Vehicle::generateReference(), 'brand' => 'Porsche', 'model' => 'Taycan', 'show_online' => true, 'status' => 'em_stock']);
+        \App\Models\V3Vehicle::create(['reference' => \App\Models\V3Vehicle::generateReference(), 'brand' => 'Vendido', 'model' => 'Modelo', 'show_online' => true, 'status' => 'vendido']);
+        \App\Models\V3Vehicle::create(['reference' => \App\Models\V3Vehicle::generateReference(), 'brand' => 'Oculto', 'model' => 'Modelo', 'show_online' => false, 'status' => 'em_stock']);
+
+        $main = $this->main($this->show($a));
+
+        $this->assertStringContainsString(e(__('news.article.vehicles.title')), $main);
+        $this->assertStringContainsString('Porsche', $main);
+        $this->assertStringNotContainsString('Vendido Modelo', $main);
+        $this->assertStringNotContainsString('Oculto', $main);
+        $this->assertStringContainsString(e(__('news.article.services.title')), $main);
+        $this->assertStringContainsString('href="'.route('frontend.import').'"', $main);
+        $this->assertStringContainsString('href="'.route('frontend.legalization').'"', $main);
+    }
+
+    public function test_article_hides_vehicles_block_without_available_vehicles(): void
+    {
+        $main = $this->main($this->show($this->article()));
+
+        $this->assertStringNotContainsString(e(__('news.article.vehicles.title')), $main);
+        $this->assertStringContainsString(e(__('news.article.services.title')), $main);
     }
 
     public function test_recent_news_excludes_the_current_article_and_is_limited_to_three(): void

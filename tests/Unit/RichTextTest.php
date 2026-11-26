@@ -126,4 +126,13 @@ class RichTextTest extends TestCase
         $this->assertSame('', RichText::display(''));
         $this->assertSame('<p>sem cor</p>', RichText::display('<p>sem cor</p>'));
     }
+
+    public function test_modo_neutro_remove_fundo_e_cores_neutras_mas_mantem_o_destaque(): void
+    {
+        $html = '<p><span style="background-color:#ffffff;color:#000000;">Texto</span> <span style="color:#990000;font-size:14px">x</span></p>';
+
+        $this->assertSame('<p><span>Texto</span> <span style="color: '.self::GOLD.'; font-size: 14px">x</span></p>', RichText::display($html, true));
+        // Sem o modo neutro, o fundo branco mantém-se.
+        $this->assertStringContainsString('background-color', RichText::display($html));
+    }
 }

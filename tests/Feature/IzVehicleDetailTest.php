@@ -424,7 +424,7 @@ class IzVehicleDetailTest extends TestCase
         $v = $this->fullVehicle();
         $main = $this->main($this->page($v));
 
-        $this->assertMatchesRegularExpression('#<details[^>]*data-vd-share#', $main);
+        $this->assertMatchesRegularExpression('#<div class="iz-vd-share" data-vd-share#', $main);
         $this->assertStringContainsString('https://www.facebook.com/sharer/sharer.php?u='.urlencode($this->url($v)), $main);
         $this->assertStringContainsString('https://wa.me/?text=', $main);
         $this->assertMatchesRegularExpression('#<button type="button"[^>]*data-vd-copy[^>]*hidden#', $main);

@@ -34,6 +34,8 @@ return [
         'summary' => 'Em resumo',
         'recent' => 'Artigos recentes',
         'share' => 'Partilhar',
+        'vehicles' => ['eyebrow' => 'Viaturas', 'title' => 'Viaturas disponíveis', 'all' => 'Ver todas as viaturas'],
+        'services' => ['eyebrow' => 'Serviços', 'title' => 'Como podemos ajudar'],
         'share_whatsapp' => 'Partilhar no WhatsApp',
         'share_facebook' => 'Partilhar no Facebook',
         'share_copy' => 'Copiar link',

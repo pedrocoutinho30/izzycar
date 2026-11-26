@@ -19,7 +19,7 @@ class IzVehiclesListTest extends TestCase
 
     /** Chaves do JSON de /viaturas-filtradas, copiadas do VehiclesController::filteredVehicles. */
     private const JSON_KEYS = ['id', 'reference', 'brand', 'model', 'sub_model', 'version', 'year', 'fuel', 'kilometers',
-        'asking_price', 'status', 'cover_url', 'cover_focal_x', 'cover_focal_y', 'url'];
+        'asking_price', 'discount_price', 'status', 'cover_url', 'cover_focal_x', 'cover_focal_y', 'url'];
 
     protected function setUp(): void
     {

@@ -91,9 +91,10 @@
   var share = $('[data-vd-share]', root);
   if (share) {
     var url = share.dataset.url, status = $('[data-vd-share-status]', share), copy = $('[data-vd-copy]', share);
-    if (navigator.share) {
-      $('summary', share).addEventListener('click', function (e) {
-        e.preventDefault();
+    var native = $('[data-vd-native]', share);
+    if (native && navigator.share) {
+      native.hidden = false;
+      native.addEventListener('click', function () {
         navigator.share({ title: share.dataset.title, url: url }).catch(function () {});
       });
     }

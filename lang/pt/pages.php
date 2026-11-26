@@ -24,6 +24,8 @@ return [
         'pending' => 'Pendente',
         'waiting' => 'Aguarda processamento',
         'progress' => 'Progresso do processo',
+        'help_title' => 'Precisa de ajuda?',
+        'help_text' => 'A nossa equipa responde a qualquer dúvida sobre o andamento do seu processo.',
     ],
 
     'expired' => [

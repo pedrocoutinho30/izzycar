@@ -43,16 +43,69 @@ final class RichText
     /** @var array<string, string> memória por pedido: o mesmo texto aparece em várias vistas. */
     private static array $cache = [];
 
-    /** HTML seguro e com as cores de destaque trocadas. */
-    public static function display(?string $html): string
+    /**
+     * HTML seguro e com as cores de destaque trocadas.
+     * Com $neutral, remove também os fundos e as cores neutras (preto, branco, cinzentos) que o editor
+     * cola ao copiar texto (ex.: background-color:#fff;color:#000), para o texto herdar o tema do site.
+     */
+    public static function display(?string $html, bool $neutral = false): string
     {
         if ($html === null || $html === '') {
             return '';
         }
 
-        $key = md5($html);
+        $key = md5($html) . ($neutral ? 'n' : '');
 
-        return self::$cache[$key] ??= self::recolor(self::sanitize($html));
+        return self::$cache[$key] ??= self::finish(self::recolor(self::sanitize($html)), $neutral);
+    }
+
+    private static function finish(string $html, bool $neutral): string
+    {
+        return $neutral ? self::neutralize($html) : $html;
+    }
+
+    /** Tira fundos e cores neutras de style="…"; cores com matiz (ex.: dourado de destaque) ficam. */
+    public static function neutralize(string $html): string
+    {
+        if (stripos($html, 'style') === false) {
+            return $html;
+        }
+
+        return preg_replace_callback(
+            '/\s*\bstyle\s*=\s*(?:"([^"]*)"|\'([^\']*)\')/i',
+            function (array $m): string {
+                $css = ($m[1] ?? '') !== '' ? $m[1] : ($m[2] ?? '');
+                $keep = [];
+                foreach (explode(';', $css) as $decl) {
+                    if (trim($decl) === '' || !str_contains($decl, ':')) {
+                        continue;
+                    }
+                    [$prop, $value] = array_map('trim', explode(':', $decl, 2));
+                    $prop = strtolower($prop);
+                    if ($prop === 'background-color' || $prop === 'background') {
+                        continue;
+                    }
+                    if ($prop === 'color' && self::isNeutral($value)) {
+                        continue;
+                    }
+                    $keep[] = $prop . ': ' . $value;
+                }
+
+                return $keep ? ' style="' . implode('; ', $keep) . '"' : '';
+            },
+            $html
+        ) ?? $html;
+    }
+
+    private static function isNeutral(string $value): bool
+    {
+        $v = strtolower(trim($value));
+        if (in_array($v, ['black', 'white', 'gray', 'grey', 'inherit', 'initial', 'transparent', 'currentcolor'], true)) {
+            return true;
+        }
+        $hsl = self::toHsl($v);
+
+        return $hsl !== null && $hsl[1] < 0.12;
     }
 
     /** Sanitiza com o HTMLPurifier (lista branca). */

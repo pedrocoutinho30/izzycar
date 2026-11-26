@@ -26,17 +26,20 @@
     if ($topic === null) {
         $fullTitle = __('seo.default_title');
     } else {
-        $hasBrand = mb_stripos($topic, $brand) !== false;
+        // A marca só dispensa o sufixo quando é um segmento do título (no fim, depois de | - – —, ou no início).
+        $b = preg_quote($brand, '/');
         $head = $topic;
-        $tail = $hasBrand ? '' : $suffix;
-        if ($hasBrand && preg_match('/^(.*?)(\s*\|\s*'.preg_quote($brand, '/').')$/iu', $topic, $m)) {
+        $tail = $suffix;
+        if (preg_match('/^(.*?)(\s*[|\-–—]\s*'.$b.')$/iu', $topic, $m)) {
             [$head, $tail] = [$m[1], $m[2]];
+        } elseif (preg_match('/^'.$b.'(?![\p{L}\p{N}])/iu', $topic)) {
+            $tail = '';
         }
         if (! $isCmsTitle && mb_strlen($head.$tail) > 60) {
             $room = max(10, 59 - mb_strlen($tail));
             $cut = mb_substr($head, 0, $room);
             $sp = mb_strrpos($cut, ' ');
-            $head = rtrim($sp !== false && $sp > 10 ? mb_substr($cut, 0, $sp) : $cut, " ,;:-–—.").'…';
+            $head = preg_replace('/[\s,;:\-–—.]+$/u', '', $sp !== false && $sp > 10 ? mb_substr($cut, 0, $sp) : $cut).'…';
         }
         $fullTitle = $head.$tail;
     }
@@ -56,7 +59,7 @@
     // Campos sociais próprios do registo SEO (quando existem) têm prioridade, como no partial antigo.
     $ogTitle = ($seo->og_title ?? null) ?: ($title ?? __('seo.site_name'));
     $ogDescription = ($seo->og_description ?? null) ?: $description;
-    $twTitle = ($seo->twitter_title ?? null) ?: ($title ?? __('seo.site_name'));
+    $twTitle = ($seo->twitter_title ?? null) ?: $fullTitle;
     $twDescription = ($seo->twitter_description ?? null) ?: $description;
     // Restantes campos do registo SEO, como no partial antigo (frontend.partials.seo): og_url, og_type, twitter_card, twitter_image.
     $ogUrl = ($seo->og_url ?? null) ?: $canonicalUrl;

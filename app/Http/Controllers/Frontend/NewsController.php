@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Frontend;
 
 use App\Http\Controllers\Controller;
 use App\Models\NewsArticle;
+use App\Models\V3Vehicle;
 
 class NewsController extends Controller
 {
@@ -41,6 +42,14 @@ class NewsController extends Controller
             ->take(3)
             ->get();
 
-        return view('frontend.news-details', compact('news', 'recentNews'));
+        // Viaturas disponíveis (publicadas e não vendidas) para a secção de destaque do artigo.
+        $availableVehicles = V3Vehicle::with(['photos:id,v3_vehicle_id,path,is_cover,focal_x,focal_y,order_position'])
+            ->where('show_online', true)
+            ->whereIn('status', ['em_stock', 'reservado'])
+            ->latest()
+            ->take(3)
+            ->get();
+
+        return view('frontend.news-details', compact('news', 'recentNews', 'availableVehicles'));
     }
 }

@@ -40,7 +40,7 @@
 @endphp
 
 @section('seo')
-<x-iz.seo :title="__('consignment.form.seo_title')" :description="__('consignment.form.seo_description')" :canonical="route('consignment.evaluation')" />
+<x-iz.seo :title="__('consignment.form.seo_title')" :canonical="route('consignment.evaluation')" />
 @endsection
 
 @section('content')

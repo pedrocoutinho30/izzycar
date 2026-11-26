@@ -23,7 +23,7 @@
     // FAQ do CMS (já ordenada no controller); sem FAQ no CMS, a de lang/pt/faq.php.
     $faqItems = collect($faq['enum'] ?? [])
         ->filter(fn ($i) => filled($i['question'] ?? null))
-        ->map(fn ($i) => ['q' => trim(strip_tags($i['question'])), 'a' => new HtmlString(RichText::display($i['answer'] ?? '')), 'text' => trim(strip_tags($i['answer'] ?? ''))])
+        ->map(fn ($i) => ['q' => trim(strip_tags($i['question'])), 'a' => new HtmlString(RichText::display($i['answer'] ?? '', true)), 'text' => trim(strip_tags($i['answer'] ?? ''))])
         ->values()->all();
     if (! $faqItems) {
         $faqItems = collect(__('faq.import'))->map(fn ($i) => $i + ['text' => $i['a']])->all();
@@ -140,7 +140,7 @@
     </x-slot:actions>
 
     @if(filled($pageDescription))
-    <x-slot:intro>{!! RichText::display($pageDescription) !!}</x-slot:intro>
+    <x-slot:intro>{!! RichText::display($pageDescription, true) !!}</x-slot:intro>
     @endif
 
     <x-slot:for_whom><x-iz.check-list :items="__('import.page.for_whom.items')" /></x-slot:for_whom>
@@ -148,8 +148,8 @@
 
     <x-slot:steps>
         @forelse($cmsSteps as $step)
-        <x-iz.step :n="$loop->iteration" :title="$step['title'] ?? ''" class="iz-reveal">
-            @if(filled($step['content'] ?? null))<div class="iz-step__text iz-import-rich">{!! RichText::display($step['content']) !!}</div>@endif
+        <x-iz.step :n="$loop->iteration" :title="preg_replace('/^\s*\d+\s*[.)\-–:]\s*/u', '', (string) ($step['title'] ?? ''))" class="iz-reveal">
+            @if(filled($step['content'] ?? null))<div class="iz-step__text iz-import-rich">{!! RichText::display($step['content'], true) !!}</div>@endif
         </x-iz.step>
         @empty
         @foreach(range(1, 4) as $n)
@@ -166,7 +166,7 @@
             @foreach($whyItems as $item)
             <li class="iz-import-list__item iz-reveal">
                 <h3 class="iz-import-list__title">{{ $item['title'] ?? '' }}</h3>
-                @if(filled($item['content'] ?? null))<div class="iz-import-list__text iz-import-rich">{!! RichText::display($item['content']) !!}</div>@endif
+                @if(filled($item['content'] ?? null))<div class="iz-import-list__text iz-import-rich">{!! RichText::display($item['content'], true) !!}</div>@endif
             </li>
             @endforeach
         </ul>
@@ -182,7 +182,7 @@
             @php $label = $costLabel($cost['title'] ?? null); @endphp
             <li class="iz-import-list__item iz-import-list__item--cost iz-reveal">
                 <h3 class="iz-import-list__title">{{ $cost['title'] ?? '' }}</h3>
-                @if(filled($cost['content'] ?? null))<div class="iz-import-list__text iz-import-rich">{!! RichText::display($cost['content']) !!}</div>@endif
+                @if(filled($cost['content'] ?? null))<div class="iz-import-list__text iz-import-rich">{!! RichText::display($cost['content'], true) !!}</div>@endif
                 @if($label)<p class="iz-import-list__tag">{{ $label }}</p>@endif
             </li>
             @endforeach

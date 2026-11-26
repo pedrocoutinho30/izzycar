@@ -113,7 +113,7 @@ class VehiclesController extends Controller
                 $query->where('fuel', $request->fuel);
             }
             if ($request->filled('price_max')) {
-                $query->where('asking_price', '<=', (float) $request->price_max);
+                $query->priceMax((float) $request->price_max);
             }
             if ($request->filled('km_max')) {
                 $query->where('kilometers', '<=', (int) $request->km_max);
@@ -151,7 +151,7 @@ class VehiclesController extends Controller
                 $query->where('fuel', $request->fuel);
             }
             if ($request->filled('price_max')) {
-                $query->where('asking_price', '<=', (float) $request->price_max);
+                $query->priceMax((float) $request->price_max);
             }
             if ($request->filled('km_max')) {
                 $query->where('kilometers', '<=', (int) $request->km_max);
@@ -177,6 +177,7 @@ class VehiclesController extends Controller
                 'fuel'         => $v->fuel,
                 'kilometers'   => $v->kilometers,
                 'asking_price' => $v->asking_price,
+                'discount_price' => $v->hasDiscount() ? $v->discount_price : null,
                 'status'        => $v->status,
                 'cover_url'     => $cover ? asset('storage/' . $cover->path) : null,
                 'cover_focal_x' => $cover ? ($cover->focal_x ?? 50) : 50,
