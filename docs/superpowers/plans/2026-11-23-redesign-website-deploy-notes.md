@@ -133,3 +133,12 @@ Detalhe e texto novo por página em `.superpowers/sdd/2026-11-23-redesign-websit
 - Termos: duas datas diferentes ("Junho de 2026" no topo, "Janeiro de 2026" no fim) — já era assim; escolher.
 - Cookie `iz_locale` ficou fora da encriptação (`EncryptCookies::$except`) para o JS o ler — reverter é 1 linha.
 - O seletor de idioma só aparece com mais de um idioma em `config/locales.php`; hoje só `pt`.
+
+## 6. SEO Task 5 (ligações relacionadas, títulos, imagens de partilha)
+
+- **`public/css/izzy.css`** muda (bloco "Ligações relacionadas", 4 regras `.iz-related*` no fim do ficheiro): copiar também.
+  Sem isto o bloco "Veja também" das páginas de serviço aparece sem estilo. Nenhum outro ficheiro de `public/` mudou.
+- Sem migrations. `php artisan view:clear` e `php artisan cache:clear` depois do `git pull` (as páginas públicas estão em cache).
+- Confirmar `APP_URL=https://izzycar.pt` em produção: `og:image`/`twitter:image` da ficha de viatura passam a usar `url()`
+  (absoluto) em vez de `asset()` (relativo quando `ASSET_URL` não está definido).
+- Depois do deploy: `docs/seo-checklist.md` (Search Console, Bing, Google Business Profile).
