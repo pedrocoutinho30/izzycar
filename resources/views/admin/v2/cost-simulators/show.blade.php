@@ -506,7 +506,7 @@
     }
 
     .summary-item.highlight {
-        background: rgba(110, 7, 7, 0.05);
+        background: rgba(146, 100, 45, 0.05);
         padding: 1rem;
         border-radius: 8px;
         margin-top: 0.5rem;

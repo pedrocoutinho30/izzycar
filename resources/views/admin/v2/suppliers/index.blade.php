@@ -60,7 +60,7 @@
     </div>
     @forelse($suppliers as $supplier)
     @include('components.admin.item-card', [
-    'image' => 'https://ui-avatars.com/api/?name=' . urlencode($supplier->company_name) . '&background=6e0707&color=fff&bold=true',
+    'image' => 'https://ui-avatars.com/api/?name=' . urlencode($supplier->company_name) . '&background=92642D&color=fff&bold=true',
     'title' => $supplier->company_name,
     'subtitle' => $supplier->contact_name ?? 'Sem contacto definido',
     'badges' => array_filter([

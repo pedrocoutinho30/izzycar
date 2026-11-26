@@ -76,7 +76,7 @@
     if (!$vehicle) {
         $v3 = $sale->v3Vehicle ?? null;
         $mainImage = null;
-        $imageUrl = 'https://via.placeholder.com/400x300/6e0707/ffffff?text=' . urlencode($v3 ? $v3->brand . '+' . $v3->model : 'V3+Vehicle');
+        $imageUrl = 'https://via.placeholder.com/400x300/92642D/ffffff?text=' . urlencode($v3 ? $v3->brand . '+' . $v3->model : 'V3+Vehicle');
         $vehicleLabel = $v3 ? $v3->brand . ' ' . $v3->model : '—';
         $vehicleRef   = $v3->reference ?? null;
     } else {
@@ -84,7 +84,7 @@
         $mainImage = $vehicle->images->first();
         $imageUrl = $mainImage
         ? asset('storage/' . $mainImage->path)
-        : 'https://via.placeholder.com/400x300/6e0707/ffffff?text=' . urlencode($vehicle->brand);
+        : 'https://via.placeholder.com/400x300/92642D/ffffff?text=' . urlencode($vehicle->brand);
         $vehicleLabel = $vehicle->brand . ' ' . $vehicle->model;
         $vehicleRef   = $vehicle->reference ?? null;
     }

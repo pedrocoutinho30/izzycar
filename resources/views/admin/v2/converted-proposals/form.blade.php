@@ -95,7 +95,7 @@
 }
 
 .cp-step.active .cp-step-icon {
-    background: linear-gradient(135deg, #990000 0%, #6e0707 100%);
+    background: linear-gradient(135deg, #92642D 0%, #6f4a1f 100%);
     border-color: #990000;
     color: #fff;
     box-shadow: 0 4px 14px rgba(153,0,0,0.4), 0 0 0 3px rgba(153,0,0,0.12);
@@ -271,7 +271,7 @@
     width: 20px;
     height: 20px;
     border-radius: 50%;
-    background: linear-gradient(135deg, #990000 0%, #6e0707 100%);
+    background: linear-gradient(135deg, #92642D 0%, #6f4a1f 100%);
     border: 2px solid #fff;
     box-shadow: 0 0 0 2px rgba(153,0,0,0.2);
     margin-top: 2px;

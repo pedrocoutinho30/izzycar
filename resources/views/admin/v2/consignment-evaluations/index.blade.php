@@ -58,7 +58,7 @@
     @include('components.admin.item-card', [
         'image'    => null,
         'initials' => strtoupper(substr($ev->brand, 0, 1) . substr($ev->model, 0, 1)),
-        'color'    => '#6e0707',
+        'color'    => '#92642D',
         'title'    => $ev->brand . ' ' . $ev->model . ($ev->version ? ' · ' . $ev->version : ''),
         'subtitle' => $ev->name . ' · ' . $ev->phone,
         'badges'   => [

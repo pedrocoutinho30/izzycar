@@ -5,7 +5,7 @@
 <script src="https://cdn.ckeditor.com/ckeditor5/39.0.1/super-build/ckeditor.js"></script>
 <style>
 .af-label { display:block; font-size:.72rem; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:#374151; margin-bottom:.4rem; }
-.af-req   { color:#6e0707; }
+.af-req   { color: var(--admin-primary); }
 .af-char  { font-size:.72rem; color:#9ca3af; text-align:right; margin-top:.2rem; }
 .af-wc    { font-size:.72rem; color:#9ca3af; font-weight:500; }
 
@@ -22,7 +22,7 @@
 .af-remove-btn:hover { background:rgba(220,38,38,.9); }
 
 .af-drop { border:2px dashed #e5e7eb; border-radius:12px; padding:1.5rem 1rem; text-align:center; position:relative; cursor:pointer; transition:.2s; }
-.af-drop:hover, .af-drop--over { border-color:#6e0707; background:#fdf2f8; }
+.af-drop:hover, .af-drop--over { border-color: var(--admin-primary); background:#fdf2f8; }
 .af-drop__input { position:absolute; inset:0; opacity:0; cursor:pointer; width:100%; height:100%; }
 .af-drop__icon  { font-size:1.75rem; color:#9ca3af; display:block; margin-bottom:.35rem; }
 .af-drop__text  { font-size:.85rem; font-weight:600; color:#374151; margin:0; }

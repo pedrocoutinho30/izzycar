@@ -237,7 +237,7 @@ document.querySelectorAll('.an-delete').forEach(function(btn) {
 .an-thumb__empty { width:100%; height:100%; background:#f3f4f6; display:flex; align-items:center; justify-content:center; color:#d1d5db; font-size:.85rem; }
 
 .an-title { font-weight:700; color:#111; text-decoration:none; font-size:.88rem; line-height:1.35; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
-.an-title:hover { color:#6e0707; }
+.an-title:hover { color: var(--admin-primary); }
 .an-meta { display:flex; gap:.8rem; flex-wrap:wrap; font-size:.7rem; color:#9ca3af; }
 .an-meta span { display:flex; align-items:center; gap:.2rem; }
 

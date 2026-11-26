@@ -45,7 +45,7 @@
         @include('components.admin.item-card', [
         'image' => $partner->image
             ? asset('storage/' . $partner->image)
-            : 'https://ui-avatars.com/api/?name=' . urlencode($partner->name) . '&background=6e0707&color=fff&bold=true',
+            : 'https://ui-avatars.com/api/?name=' . urlencode($partner->name) . '&background=92642D&color=fff&bold=true',
         'title' => $partner->name,
         'subtitle' => $partner->contact_name ?? 'Sem contacto definido',
         'badges' => array_filter([

@@ -381,7 +381,7 @@
 .lad-text  { font-size: .85rem; color: #444; margin: .35rem 0 .4rem; }
 .lad-tags  { display: flex; flex-wrap: wrap; gap: .35rem; }
 .lad-tag   { background: #f1f3f5; border-radius: 6px; padding: .15rem .5rem; font-size: .75rem; color: #555; }
-.lad-tag--accent { background: rgba(110,7,7,.08); color: #6e0707; font-weight: 600; }
+.lad-tag--accent { background: rgba(146, 100, 45,.08); color: var(--admin-primary); font-weight: 600; }
 
 .lead-info-list { padding: .5rem 1.25rem 1rem; }
 .lil-row { display: flex; align-items: center; gap: .6rem; padding: .5rem 0;

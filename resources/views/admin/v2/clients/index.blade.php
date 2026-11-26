@@ -68,7 +68,7 @@
     @forelse($clients as $client)
     @php
     $clientImage = $client->gender === 'masculino'
-    ? 'https://ui-avatars.com/api/?name=' . urlencode($client->name) . '&background=6e0707&color=fff&bold=true'
+    ? 'https://ui-avatars.com/api/?name=' . urlencode($client->name) . '&background=92642D&color=fff&bold=true'
     : 'https://ui-avatars.com/api/?name=' . urlencode($client->name) . '&background=e91e63&color=fff&bold=true';
     @endphp
 

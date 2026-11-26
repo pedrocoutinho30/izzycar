@@ -120,7 +120,7 @@
             'perdida'     => ['label' => 'Perdida', 'color' => 'danger'],
         ];
         $st = $statusLabels[$lead->lead_status ?? 'nova'] ?? $statusLabels['nova'];
-        $leadImage = 'https://ui-avatars.com/api/?name=' . urlencode($lead->name) . '&background=6e0707&color=fff&bold=true';
+        $leadImage = 'https://ui-avatars.com/api/?name=' . urlencode($lead->name) . '&background=92642D&color=fff&bold=true';
     @endphp
 
     @include('components.admin.item-card', [

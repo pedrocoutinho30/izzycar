@@ -85,8 +85,8 @@ $faqGroups = [
 @push('styles')
 <style>
 .accordion-button:not(.collapsed) {
-    background: rgba(110, 7, 7, 0.06);
-    color: var(--admin-primary, #6e0707);
+    background: rgba(146, 100, 45, 0.06);
+    color: var(--admin-primary, #92642D);
     box-shadow: none;
 }
 .accordion-button:focus { box-shadow: none; border-color: rgba(0,0,0,.125); }

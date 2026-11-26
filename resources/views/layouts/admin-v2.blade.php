@@ -9,7 +9,7 @@
 
     {{-- PWA — instalável no ecrã principal (Android/Chrome usa o manifest;
          o iOS usa sobretudo o apple-touch-icon, por isso os dois ficam cá). --}}
-    <meta name="theme-color" content="#6e0707">
+    <meta name="theme-color" content="#14110d">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -154,7 +154,7 @@
             outline: none;
             border-color: var(--admin-primary);
             background: white;
-            box-shadow: 0 0 0 3px rgba(110, 7, 7, 0.1);
+            box-shadow: 0 0 0 3px rgba(146, 100, 45, 0.1);
         }
 
         .topbar-search .search-icon {
@@ -895,6 +895,13 @@
             background: rgba(255,255,255,0.25);
         }
     </style>
+    {{-- Backoffice premium (fase 1): tokens e sobreposições; remover esta linha repõe o aspeto anterior. --}}
+    {{-- Tom Select (tema Bootstrap 5) antes do CSS premium, que o sobrepõe --}}
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select@2.4.3/dist/css/tom-select.bootstrap5.min.css">
+    <link rel="stylesheet" href="{{ asset('css/admin-premium.css') }}?v={{ @filemtime(public_path('css/admin-premium.css')) }}">
+    {{-- Selects uniformes: admin-selects.js carrega primeiro para embrulhar window.TomSelect (ver o ficheiro) --}}
+    <script src="{{ asset('js/admin-selects.js') }}?v={{ @filemtime(public_path('js/admin-selects.js')) }}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tom-select@2.4.3/dist/js/tom-select.complete.min.js" defer></script>
 
     @stack('styles')
 </head>
@@ -942,7 +949,7 @@
         <!-- User menu -->
         <div class="dropdown">
             <div class="topbar-user" data-bs-toggle="dropdown">
-                <img src="https://ui-avatars.com/api/?name={{ Auth::user()->name }}&background=6e0707&color=fff" alt="User">
+                <img src="https://ui-avatars.com/api/?name={{ Auth::user()->name }}&background=92642D&color=fff" alt="User">
                 <span class="d-none d-md-block">{{ Auth::user()->name }}</span>
                 <i class="bi bi-chevron-down"></i>
             </div>
@@ -977,11 +984,12 @@
                         'leads'       => \App\Models\Client::where('is_lead', true)->whereNotIn('lead_status', ['fria', 'perdida'])->count(),
                         'proposals'   => \App\Models\Proposal::where('status', 'Pendente')->count(),
                         'simulations' => \App\Models\CostSimulator::where('read', 0)->count(),
+                        'legalization_requests' => \App\Models\LegalizationRequest::where('status', 'novo')->count(),
                     };
                 };
                 $navGroups = [
                     'funil' => ['admin.v2.leads.*', 'admin.v2.pre-leads.*', 'admin.v2.form-proposals.*', 'admin.v2.proposals.*', 'admin.v2.converted-proposals.*', 'admin.v2.clients.*', 'admin.v2.cost-simulators.*'],
-                    'operacoes' => ['admin.v3.vehicles.*', 'admin.v3.inspections.*', 'admin.legalizations.*', 'admin.transport-quotes.*', 'admin.v2.sales.*', 'admin.v2.movements.*', 'admin.v2.expenses.*', 'admin.v2.quick-entry.*', 'admin.tasks.*'],
+                    'operacoes' => ['admin.v3.vehicles.*', 'admin.v3.inspections.*', 'admin.legalizations.*', 'admin.v2.legalization-requests.*', 'admin.transport-quotes.*', 'admin.v2.sales.*', 'admin.v2.movements.*', 'admin.v2.expenses.*', 'admin.v2.quick-entry.*', 'admin.tasks.*'],
                     'rede' => ['admin.v2.angariadores.*', 'admin.v2.sellers.*', 'admin.v2.suppliers.*', 'admin.v2.partners.*'],
                     'analise' => ['admin.v2.reports.*', 'calculator.profit', 'admin.v2.comparator.*', 'car-analysis.*', 'admin.v2.radar.*'],
                     'conteudo' => ['admin.news.*', 'admin.testimonials.*', 'admin.v2.newsletter-management.*', 'admin.v2.menus.*', 'admin.v2.social-posts.*'],
@@ -1077,6 +1085,18 @@
                     <a href="{{ route('admin.legalizations.index') }}" class="nav-link {{ request()->routeIs('admin.legalizations.*') ? 'active' : '' }}">
                         <i class="bi bi-file-earmark-check"></i>
                         <span>Legalizações</span>
+                    </a>
+                </div>
+                @endcanroute
+                @canroute('admin.v2.legalization-requests.index')
+                <div class="nav-item">
+                    <a href="{{ route('admin.v2.legalization-requests.index') }}" class="nav-link {{ request()->routeIs('admin.v2.legalization-requests.*') ? 'active' : '' }}">
+                        <i class="bi bi-inbox"></i>
+                        <span>Formulários Legalização</span>
+                        @php $newLegReqCount = $navBadge('legalization_requests'); @endphp
+                        @if($newLegReqCount > 0)
+                        <span class="nav-badge">{{ $newLegReqCount }}</span>
+                        @endif
                     </a>
                 </div>
                 @endcanroute
@@ -1538,6 +1558,14 @@
                 <a href="{{ route('admin.legalizations.index') }}" class="abn-sheet-item {{ request()->routeIs('admin.legalizations.*') ? 'active' : '' }}">
                     <i class="bi bi-file-earmark-check"></i>
                     <span>Legalizações</span>
+                </a>
+                @endcanroute
+                @canroute('admin.v2.legalization-requests.index')
+                <a href="{{ route('admin.v2.legalization-requests.index') }}" class="abn-sheet-item {{ request()->routeIs('admin.v2.legalization-requests.*') ? 'active' : '' }}">
+                    <i class="bi bi-inbox"></i>
+                    <span>Formulários Legalização</span>
+                    @php $mNewLegReqCount = $navBadge('legalization_requests'); @endphp
+                    @if($mNewLegReqCount > 0)<span class="abn-badge">{{ $mNewLegReqCount }}</span>@endif
                 </a>
                 @endcanroute
                 @canroute('admin.v3.vehicles.index')
@@ -2213,6 +2241,7 @@
     @endif
 
     @stack('scripts')
+    <script src="{{ asset('js/admin-premium.js') }}?v={{ @filemtime(public_path('js/admin-premium.js')) }}" defer></script>
 </body>
 
 </html>

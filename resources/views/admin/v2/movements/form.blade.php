@@ -167,16 +167,14 @@
 
                         <div class="col-md-6">
                             <label class="form-label fw-semibold">Parceiro / Fornecedor</label>
-                            <select name="partner_id" id="partner_id"
-                                    class="form-select @error('partner_id') is-invalid @enderror">
-                                <option value="">Sem parceiro</option>
-                                @foreach($partners as $p)
-                                    <option value="{{ $p->id }}"
-                                        {{ old('partner_id', $movement->partner_id ?? '') == $p->id ? 'selected' : '' }}>
-                                        {{ $p->name }}
-                                    </option>
-                                @endforeach
+                            <select name="counterparty" id="counterparty"
+                                    class="form-select @error('counterparty') is-invalid @enderror">
+                                <option value="">Sem parceiro nem fornecedor</option>
+                                @include('admin.partials._counterparty-options', ['selected' => old('counterparty', isset($movement) ? $movement->counterparty_value : null)])
                             </select>
+                            @error('counterparty')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
                         </div>
 
                         <div class="col-12">
@@ -366,7 +364,7 @@
 
     new TomSelect('#v3_vehicle_id', { ...tsOpts, placeholder: 'Pesquisar veículo...' });
     new TomSelect('#client_id',     { ...tsOpts, placeholder: 'Pesquisar cliente...' });
-    new TomSelect('#partner_id',    { ...tsOpts, placeholder: 'Pesquisar parceiro...' });
+    new TomSelect('#counterparty',  { ...tsOpts, placeholder: 'Pesquisar parceiro ou fornecedor...' });
     new TomSelect('#legalization_id', { ...tsOpts, placeholder: 'Pesquisar legalização...' });
 
     // Image preview

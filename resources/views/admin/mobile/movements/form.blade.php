@@ -163,11 +163,9 @@
 
             <div>
                 <label for="mov-partner" class="form-label fw-semibold">Parceiro / Fornecedor</label>
-                <select id="mov-partner" name="partner_id" class="form-select @error('partner_id') is-invalid @enderror">
-                    <option value="">Sem parceiro</option>
-                    @foreach($partners as $p)
-                        <option value="{{ $p->id }}" @selected((string) $valor('partner_id') === (string) $p->id)>{{ $p->name }}</option>
-                    @endforeach
+                <select id="mov-partner" name="counterparty" class="form-select @error('counterparty') is-invalid @enderror">
+                    <option value="">Sem parceiro nem fornecedor</option>
+                    @include('admin.partials._counterparty-options', ['selected' => old('counterparty', $movement->counterparty_value)])
                 </select>
             </div>
 

@@ -394,7 +394,7 @@
         margin: 0.5rem 0 0.7rem;
     }
 
-    .radar-card-specs i { color: var(--admin-primary, #6e0707); margin-right: 0.2rem; }
+    .radar-card-specs i { color: var(--admin-primary, #92642D); margin-right: 0.2rem; }
 
     .radar-card-footer {
         display: flex;
@@ -419,7 +419,7 @@
         height: 30px;
         border-radius: 50%;
         background: var(--admin-light, #f8f9fa);
-        color: var(--admin-primary, #6e0707);
+        color: var(--admin-primary, #92642D);
         margin-left: 0.35rem;
     }
 

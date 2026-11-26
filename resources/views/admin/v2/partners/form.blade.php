@@ -178,7 +178,7 @@ $existAction = isset($partner) ? 'Editar' : 'Criar';
                 </div>
                 <div class="partner-img-preview-wrap mb-3">
                     <img id="partnerImgPreview"
-                         src="{{ isset($partner) && $partner->image ? asset('storage/' . $partner->image) : 'https://ui-avatars.com/api/?name=' . urlencode($partner->name ?? 'P') . '&background=6e0707&color=fff&bold=true&size=200' }}"
+                         src="{{ isset($partner) && $partner->image ? asset('storage/' . $partner->image) : 'https://ui-avatars.com/api/?name=' . urlencode($partner->name ?? 'P') . '&background=92642D&color=fff&bold=true&size=200' }}"
                          alt="Preview"
                          class="partner-img-preview">
                 </div>

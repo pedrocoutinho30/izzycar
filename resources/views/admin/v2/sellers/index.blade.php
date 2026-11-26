@@ -67,7 +67,7 @@
     @forelse($sellers as $seller)
         @php $primary = $seller->primaryContact; @endphp
         @include('components.admin.item-card', [
-            'image' => 'https://ui-avatars.com/api/?name=' . urlencode($seller->name) . '&background=6e0707&color=fff&bold=true',
+            'image' => 'https://ui-avatars.com/api/?name=' . urlencode($seller->name) . '&background=92642D&color=fff&bold=true',
             'title' => $seller->name,
             'subtitle' => $primary
                 ? trim($primary->name . ($primary->role ? ' · ' . $primary->role : ''))

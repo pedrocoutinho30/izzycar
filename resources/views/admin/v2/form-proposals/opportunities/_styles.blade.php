@@ -39,12 +39,12 @@
     .opp-card-body { padding: .9rem 1rem; flex: 1; display: flex; flex-direction: column; gap: .55rem; }
     .opp-card-title { font-weight: 700; color: var(--admin-secondary, #111); line-height: 1.2; }
     .opp-card-title a { color: inherit; text-decoration: none; }
-    .opp-card-title a:hover { color: var(--admin-primary, #6e0707); }
+    .opp-card-title a:hover { color: var(--admin-primary, #92642D); }
     .opp-card-version { font-size: .8rem; color: #6c757d; }
     .opp-card-specs { font-size: .88rem; color: #495057; }
     .opp-card-specs strong { color: var(--admin-secondary, #111); }
     .opp-card-meta { font-size: .8rem; color: #495057; display: flex; flex-direction: column; gap: .2rem; }
-    .opp-card-meta i { color: var(--admin-primary, #6e0707); width: 1rem; display: inline-block; }
+    .opp-card-meta i { color: var(--admin-primary, #92642D); width: 1rem; display: inline-block; }
     .opp-card-footer {
         display: flex; align-items: center; justify-content: space-between; gap: .5rem;
         padding: .6rem 1rem; border-top: 1px solid var(--admin-light, #f8f9fa);
@@ -65,7 +65,7 @@
         border: 1px solid var(--admin-border, #dee2e6); background: #fff; color: #495057;
         border-radius: 999px; padding: .25rem .75rem; font-size: .8rem; font-weight: 600;
     }
-    .opp-filter-chip.active { background: var(--admin-primary, #6e0707); border-color: var(--admin-primary, #6e0707); color: #fff; }
+    .opp-filter-chip.active { background: var(--admin-primary, #92642D); border-color: var(--admin-primary, #92642D); color: #fff; }
     .opp-filter-chip .count { opacity: .7; margin-left: .2rem; }
 
     /* Checklist de 3 estados */
@@ -102,7 +102,7 @@
     .opp-timeline li:last-child { padding-bottom: 0; }
     .opp-timeline .dot {
         position: absolute; left: -.6rem; top: 0; width: 1.15rem; height: 1.15rem; border-radius: 50%;
-        background: #fff; border: 2px solid var(--admin-primary, #6e0707); color: var(--admin-primary, #6e0707);
+        background: #fff; border: 2px solid var(--admin-primary, #92642D); color: var(--admin-primary, #92642D);
         display: flex; align-items: center; justify-content: center; font-size: .6rem;
     }
     .opp-timeline .when { font-size: .78rem; color: #6c757d; }

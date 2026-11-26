@@ -129,7 +129,7 @@
     }
 
     .stat-icon-primary {
-        background: linear-gradient(135deg, rgba(110, 7, 7, 0.1), rgba(110, 7, 7, 0.2));
+        background: linear-gradient(135deg, rgba(146, 100, 45, 0.1), rgba(146, 100, 45, 0.2));
         color: var(--admin-primary);
     }
 

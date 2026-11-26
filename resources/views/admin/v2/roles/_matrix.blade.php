@@ -59,7 +59,7 @@
                                 <input class="form-check-input" type="checkbox" name="{{ $field }}" value="1" @checked($current === true)
                                        aria-label="{{ $registry->actionLabel($action) }} {{ $resource['label'] }}">
                             @else
-                                <select name="{{ $field }}" class="form-select form-select-sm mx-auto" style="max-width:120px"
+                                <select name="{{ $field }}" data-native class="form-select form-select-sm mx-auto" style="max-width:120px"
                                         aria-label="{{ $registry->actionLabel($action) }} {{ $resource['label'] }}">
                                     <option value="">—</option>
                                     @foreach($scopes as $scope)

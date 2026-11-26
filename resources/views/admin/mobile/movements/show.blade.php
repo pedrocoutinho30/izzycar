@@ -69,7 +69,7 @@
     @endif
 
     {{-- Ligações --}}
-    @if($movement->v3Vehicle || $client || $movement->partner || $leg)
+    @if($movement->v3Vehicle || $client || $movement->partner || $movement->supplier || $leg)
         <div class="m-card">
             <div class="fw-semibold mb-2"><i class="bi bi-link-45deg me-1"></i> Associado a</div>
             <dl class="m-dl small mb-0">
@@ -95,6 +95,10 @@
                 @if($movement->partner)
                     <dt>Parceiro</dt>
                     <dd class="text-break">{{ $movement->partner->name }}</dd>
+                @endif
+                @if($movement->supplier)
+                    <dt>Fornecedor</dt>
+                    <dd class="text-break">{{ $movement->supplier->company_name }}</dd>
                 @endif
                 @if($leg)
                     <dt>Legalização</dt>

@@ -947,7 +947,7 @@ $existAction = isset($proposal->id) ? 'Editar' : 'Criar';
     .form-control:focus,
     .form-select:focus {
         border-color: var(--admin-primary);
-        box-shadow: 0 0 0 0.25rem rgba(110, 7, 7, 0.1);
+        box-shadow: 0 0 0 0.25rem rgba(146, 100, 45, 0.1);
     }
 
     /* Required indicator */
@@ -981,7 +981,7 @@ $existAction = isset($proposal->id) ? 'Editar' : 'Criar';
 
     .form-check-input:focus {
         border-color: var(--admin-primary);
-        box-shadow: 0 0 0 0.25rem rgba(110, 7, 7, 0.1);
+        box-shadow: 0 0 0 0.25rem rgba(146, 100, 45, 0.1);
     }
 
     /* Price Summary Card */
