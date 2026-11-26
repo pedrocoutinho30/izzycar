@@ -29,6 +29,7 @@ class PrivateFiles
     public const TIPOS = [
         'retomas' => 'retoma',
         'consignacao' => 'consignment-evaluations',
+        'legalizacao-pedidos' => 'legalization-requests',
         'comprovativos' => 'comissoes/comprovativos',
         'despesas' => 'expenses/attachments',
         'movimentos' => 'movements/attachments',
@@ -41,6 +42,7 @@ class PrivateFiles
     public const HABILIDADES = [
         'retomas' => 'form-proposals.view.all',
         'consignacao' => 'form-proposals.view.all',
+        'legalizacao-pedidos' => 'legalizations.view',
         'comprovativos' => 'commissions.view.all',
         'despesas' => 'movements.view',
         'movimentos' => 'movements.view',

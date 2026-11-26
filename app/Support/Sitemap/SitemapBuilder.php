@@ -18,7 +18,7 @@ class SitemapBuilder
     public const STATIC_ROUTES = [
         'frontend.home', 'vehicles.list', 'frontend.legalization', 'frontend.import',
         'frontend.consignment', 'frontend.news', 'frontend.cost-simulator',
-        'frontend.form-import', 'frontend.privacy', 'frontend.terms',
+        'frontend.form-import', 'frontend.legalization-form', 'frontend.privacy', 'frontend.terms',
     ];
 
     private const CACHE_TTL = 3600;

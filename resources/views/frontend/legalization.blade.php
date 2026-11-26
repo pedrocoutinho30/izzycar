@@ -27,7 +27,7 @@
 
     $phone = preg_replace('/[^\d+]/', '', (string) \App\Models\Setting::cachedValue('phone', ''));
     $pageUrl = route($isSelling ? 'frontend.selling' : 'frontend.legalization');
-    $ctaUrl = $isSelling ? route('vehicles.list') : route('frontend.form-import');
+    $ctaUrl = $isSelling ? route('vehicles.list') : route('frontend.legalization-form');
 
     // Dados estruturados: os mesmos tipos e texto da página anterior (Service, BreadcrumbList, HowTo),
     // mais a FAQPage da FAQ visível. Na venda só o BreadcrumbList (não há texto de serviço/FAQ para a venda).
@@ -80,6 +80,19 @@
             ])->all(),
         ];
     }
+    $isvRegimes = $isSelling ? [] : __('legalization_page.isv_regimes.items');
+    if ($isvRegimes) $jsonLd[] = [
+        '@context' => 'https://schema.org',
+        '@type' => 'ItemList',
+        'name' => __('legalization_page.isv_regimes.schema_name'),
+        'url' => $pageUrl.'#regimes-especiais-isv',
+        'itemListElement' => collect($isvRegimes)->values()->map(fn ($r, $i) => [
+            '@type' => 'ListItem',
+            'position' => $i + 1,
+            'name' => $r['title'],
+            'description' => $r['text'],
+        ])->all(),
+    ];
     if ($faqItems) $jsonLd[] = [
         '@context' => 'https://schema.org',
         '@type' => 'FAQPage',
@@ -123,10 +136,11 @@
 
     <x-slot:actions>
         <x-iz.button :href="$ctaUrl" icon="arrow-right">{{ __($t.'.cta_primary') }}</x-iz.button>
+        @unless($isSelling)<x-iz.button href="#regimes-especiais-isv" variant="secondary">{{ __('legalization_page.isv_regimes.nav') }}</x-iz.button>@endunless
     </x-slot:actions>
 
     @if(filled($pageDescription))
-    <x-slot:intro>{!! RichText::display($pageDescription) !!}</x-slot:intro>
+    <x-slot:intro>{!! RichText::display($pageDescription, true) !!}</x-slot:intro>
     @endif
 
     @unless($isSelling)
@@ -137,12 +151,28 @@
     @if($cmsSteps)
     <x-slot:steps>
         @foreach($cmsSteps as $step)
-        <x-iz.step :n="$loop->iteration" :title="$step['title'] ?? ''" class="iz-reveal">
-            @if(filled($step['content'] ?? null))<div class="iz-step__text iz-import-rich">{!! RichText::display($step['content']) !!}</div>@endif
+        <x-iz.step :n="$loop->iteration" :title="preg_replace('/^\s*\d+\s*[.)\-–:]\s*/u', '', (string) ($step['title'] ?? ''))" class="iz-reveal">
+            @if(filled($step['content'] ?? null))<div class="iz-step__text iz-import-rich">{!! RichText::display($step['content'], true) !!}</div>@endif
         </x-iz.step>
         @endforeach
     </x-slot:steps>
     @endif
+
+    @unless($isSelling)
+    <x-iz.section id="regimes-especiais-isv" class="iz-isv-regimes">
+        <x-iz.heading :eyebrow="__('legalization_page.isv_regimes.eyebrow')" :title="__('legalization_page.isv_regimes.title')" :subtitle="__('legalization_page.isv_regimes.subtitle')" class="iz-reveal" />
+        <ul class="iz-import-list iz-import-list--2">
+            @foreach($isvRegimes as $regime)
+            <li class="iz-import-list__item iz-reveal">
+                <h3 class="iz-import-list__title">{{ $regime['title'] }}</h3>
+                <p class="iz-import-list__text">{{ $regime['text'] }}</p>
+            </li>
+            @endforeach
+        </ul>
+        <p class="iz-import-list__text iz-reveal">{{ __('legalization_page.isv_regimes.note') }}</p>
+        <x-iz.link-arrow :href="$ctaUrl" class="iz-import-costs__link">{{ __('legalization_page.isv_regimes.cta') }}</x-iz.link-arrow>
+    </x-iz.section>
+    @endunless
 
     @if($faqItems)
     <x-slot:faq>

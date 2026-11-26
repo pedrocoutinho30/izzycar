@@ -33,6 +33,9 @@ use App\Http\Controllers\Api\BrandsModelsController;
 // Sem throttle nem antispam por decisão do Pedro (um cliente não conseguia submeter); reavaliar depois.
 Route::post('/formulario-importacao', [ImportController::class, 'submitFormImport'])->name('frontend.import-submit');
 Route::get('/formulario-importacao', [ContactController::class, 'importForm'])->name('frontend.form-import');
+// Pedido de legalização (formulário próprio, ligado a partir da página de legalização)
+Route::get('/formulario-legalizacao', [App\Http\Controllers\Frontend\LegalizationRequestController::class, 'create'])->name('frontend.legalization-form');
+Route::post('/formulario-legalizacao', [App\Http\Controllers\Frontend\LegalizationRequestController::class, 'store'])->middleware(['throttle:10,1', 'antispam'])->name('frontend.legalization-form.submit');
 Route::get('/simulador-custos', [CostSimulatorController::class, 'index'])->name('frontend.cost-simulator');
 Route::post('/simulador-custos', [CostSimulatorController::class, 'calculate'])->middleware(['throttle:10,1', 'antispam'])->name('frontend.cost-simulator.calculate');
 Route::get('/simulador-custos/resultado/{token}', [CostSimulatorController::class, 'result'])->name('frontend.cost-simulator.result');

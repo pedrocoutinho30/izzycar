@@ -122,7 +122,7 @@ return [
         'operacoes' => [
             'label' => 'Operações',
             'resources' => [
-                'legalizations' => ['label' => 'Legalizações', 'routes' => ['admin.legalizations.*']],
+                'legalizations' => ['label' => 'Legalizações', 'routes' => ['admin.legalizations.*', 'admin.v2.legalization-requests.*']],
                 'vehicles' => ['label' => 'Viaturas', 'routes' => ['admin.v3.vehicles.*', 'admin.v2.vehicles.*']],
                 'tasks' => ['label' => 'Tarefas', 'routes' => ['admin.tasks.*',
                     // Mobile: nomes explícitos. O objeto não tem âmbito "próprios" (como no desktop, quem pode

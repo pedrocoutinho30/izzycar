@@ -82,7 +82,7 @@ class IzLegalizationPageTest extends TestCase
         $this->assertStringContainsString('Tratamos da <strong>legalização</strong> do seu carro.', $html);
         $this->assertStringContainsString('Número de homologação', $html);
         $this->assertStringContainsString('Modelo 112.', $html);
-        $this->assertStringContainsString('href="'.route('frontend.form-import').'"', $html);
+        $this->assertStringContainsString('href="'.route('frontend.legalization-form').'"', $html);
         $this->assertStringContainsString('href="tel:+351928459346"', $html);
         $this->assertStringNotContainsString('linear-gradient', $html);
         $this->assertStringNotContainsString('<style>', $html);
@@ -110,13 +110,25 @@ class IzLegalizationPageTest extends TestCase
         }
     }
 
+    public function test_page_has_isv_special_regimes_section_with_structured_data(): void
+    {
+        $this->fillCms();
+        $html = $this->get(route('frontend.legalization'))->assertOk()->getContent();
+
+        $this->assertStringContainsString('id="regimes-especiais-isv"', $html);
+        $this->assertStringContainsString('href="#regimes-especiais-isv"', $html);
+        $this->assertStringContainsString('Transferência de residência', $html);
+        $this->assertStringContainsString('"@type":"ItemList"', $html);
+        $this->assertStringContainsString('Existem regimes especiais de ISV', $html);
+    }
+
     public function test_page_renders_without_optional_cms_content(): void
     {
         PageContent::create(['page_id' => $this->page->id, 'field_name' => 'content', 'field_value' => '']);
         $html = $this->get(route('frontend.legalization'))->assertOk()->getContent();
 
         $this->assertSame(1, substr_count($html, '<h1'));
-        $this->assertStringContainsString('href="'.route('frontend.form-import').'"', $html);
+        $this->assertStringContainsString('href="'.route('frontend.legalization-form').'"', $html);
     }
 
     public function test_h1_in_cms_rich_text_does_not_create_a_second_h1(): void

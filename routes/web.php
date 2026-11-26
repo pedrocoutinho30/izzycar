@@ -367,6 +367,15 @@ Route::prefix('gestao')->middleware(['auth', 'restrictAngariador', 'authorizeRes
         Route::delete('/{id}',         [App\Http\Controllers\Admin\ConsignmentEvaluationController::class, 'destroy'])->name('destroy');
     });
 
+    // Pedidos do formulário público de legalização
+    Route::prefix('v2/legalization-requests')->name('admin.v2.legalization-requests.')->group(function () {
+        Route::get('/', [App\Http\Controllers\Admin\LegalizationRequestController::class, 'index'])->name('index');
+        Route::get('/{legalizationRequest}', [App\Http\Controllers\Admin\LegalizationRequestController::class, 'show'])->name('show');
+        Route::patch('/{legalizationRequest}/status', [App\Http\Controllers\Admin\LegalizationRequestController::class, 'updateStatus'])->name('update-status');
+        Route::patch('/{legalizationRequest}/notes', [App\Http\Controllers\Admin\LegalizationRequestController::class, 'updateNotes'])->name('update-notes');
+        Route::delete('/{legalizationRequest}', [App\Http\Controllers\Admin\LegalizationRequestController::class, 'destroy'])->name('destroy');
+    });
+
     Route::prefix('v2/form-proposals')->name('admin.v2.form-proposals.')->group(function () {
         Route::get('/', [App\Http\Controllers\Admin\FormProposalV2Controller::class, 'index'])->name('index');
         Route::post('/bulk-status', [App\Http\Controllers\Admin\FormProposalV2Controller::class, 'bulkUpdateStatus'])->name('bulk-status');

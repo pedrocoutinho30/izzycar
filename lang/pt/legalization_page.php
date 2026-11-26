@@ -36,6 +36,36 @@ return [
         'title' => 'Passos para legalizar o seu veículo',
     ],
 
+    // Regimes especiais de ISV (secção #regimes-especiais-isv). Texto informativo e genérico: sem percentagens
+    // nem limites, que mudam com o Orçamento do Estado. A confirmação das condições é sempre feita caso a caso.
+    'isv_regimes' => [
+        'nav' => 'Regimes especiais de ISV',
+        'eyebrow' => 'ISV',
+        'title' => 'Regimes especiais de ISV',
+        'subtitle' => 'Em alguns casos, o Imposto Sobre Veículos (ISV) de um carro importado tem isenção ou redução. Estes são os regimes mais comuns.',
+        'items' => [
+            [
+                'title' => 'Transferência de residência',
+                'text' => 'Quem muda a residência normal para Portugal pode ter isenção de ISV no veículo que já possuía, desde que cumpra as condições de propriedade e de utilização previstas na lei.',
+            ],
+            [
+                'title' => 'Pessoas com deficiência',
+                'text' => 'Condutores ou passageiros com deficiência com o grau de incapacidade exigido podem ter isenção de ISV, para veículos que cumpram os requisitos definidos.',
+            ],
+            [
+                'title' => 'Famílias numerosas',
+                'text' => 'Agregados com o número de dependentes exigido podem ter uma redução do ISV em veículos adequados ao transporte da família.',
+            ],
+            [
+                'title' => 'Elétricos e híbridos plug-in',
+                'text' => 'Os veículos 100% elétricos e os híbridos plug-in podem beneficiar de isenção ou redução de ISV, consoante as características do modelo e a lei em vigor.',
+            ],
+        ],
+        'note' => 'Cada regime tem condições próprias e a lei pode mudar. Analisamos o seu caso e dizemos-lhe, antes de avançar, se tem direito.',
+        'cta' => 'Pedir análise do meu caso',
+        'schema_name' => 'Regimes especiais de ISV na importação de automóveis',
+    ],
+
     'faq' => [
         'eyebrow' => 'FAQ',
         'title' => 'Perguntas frequentes',
@@ -46,7 +76,15 @@ return [
             ],
             [
                 'q' => 'Como peço uma proposta?',
-                'a' => 'Preencha o formulário de pedido. Entramos em contacto em menos de 24 horas com uma proposta personalizada, sem compromisso.',
+                'a' => 'Preencha o formulário de pedido de legalização. Entramos em contacto em menos de 24 horas com uma proposta personalizada, sem compromisso.',
+            ],
+            [
+                'q' => 'Existem regimes especiais de ISV na legalização de um carro importado?',
+                'a' => 'Sim. Há isenções e reduções de ISV, por exemplo na transferência de residência para Portugal, para pessoas com deficiência, famílias numerosas e veículos elétricos ou híbridos plug-in. Cada regime tem condições próprias, por isso analisamos o seu caso antes de avançar.',
+            ],
+            [
+                'q' => 'Como sei se tenho direito a isenção ou redução de ISV?',
+                'a' => 'Depende da sua situação e do veículo. Envie-nos o pedido de proposta com os dados do carro e do seu caso, e dizemos-lhe se se aplica algum regime especial.',
             ],
             [
                 'q' => 'Posso acompanhar o meu processo?',
