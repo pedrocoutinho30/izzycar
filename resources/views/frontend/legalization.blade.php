@@ -33,10 +33,9 @@
     // Dados estruturados (App\Support\StructuredData): os mesmos tipos e texto da página anterior (Service, BreadcrumbList,
     // HowTo), mais a ItemList dos regimes de ISV e a FAQPage da FAQ visível. Na venda só o BreadcrumbList (não há texto de
     // serviço/FAQ para a venda).
-    $breadcrumbLd = StructuredData::breadcrumb([
-        ['name' => __('site.breadcrumb_home'), 'url' => route('frontend.home')],
-        ['name' => __($t.'.schema.breadcrumb'), 'url' => $pageUrl],
-    ]);
+    // Trilho visível e o mesmo trilho em JSON-LD, para não divergirem.
+    $crumbs = [['label' => __('site.breadcrumb_home'), 'url' => route('frontend.home')], ['label' => __($t.'.breadcrumb')]];
+    $breadcrumbLd = StructuredData::breadcrumb($crumbs, $pageUrl);
     $isvRegimes = $isSelling ? [] : __('legalization_page.isv_regimes.items');
     $jsonLd = $isSelling ? [$breadcrumbLd] : [
         StructuredData::service([
@@ -86,7 +85,7 @@
     :eyebrow="__($t.'.eyebrow')"
     :title="__($t.'.title')"
     :subtitle="$pageSubtitle"
-    :breadcrumb="[['label' => __('site.breadcrumb_home'), 'url' => route('frontend.home')], ['label' => __($t.'.breadcrumb')]]"
+    :breadcrumb="$crumbs"
     :for-whom-title="$isSelling ? null : __($t.'.for_whom.title')"
     :includes-title="$isSelling ? null : __($t.'.includes.title')"
     :steps-eyebrow="__($t.'.steps.eyebrow')"

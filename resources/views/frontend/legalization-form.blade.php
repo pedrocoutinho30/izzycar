@@ -14,17 +14,18 @@
     $documentsError = $errors->first('documents') ?: $errors->first('documents.*');
     $consentChecked = request()->hasSession() && session()->hasOldInput() ? (bool) old('data_processing_consent') : true;
 
-    // Dados estruturados (App\Support\StructuredData): ContactPage com o trilho visível (Início > Legalização > formulário).
+    $crumbs = [
+        ['label' => __('site.breadcrumb_home'), 'url' => route('frontend.home')],
+        ['label' => __('legalization_page.breadcrumb'), 'url' => $legalizationUrl],
+        ['label' => __('legalization_form.breadcrumb')],
+    ];
+    // Dados estruturados (App\Support\StructuredData): ContactPage com o trilho visível ($crumbs) (Início > Legalização > formulário).
     $jsonLd = App\Support\StructuredData::node('ContactPage', [
         'name' => __('legalization_form.schema.name'),
         'description' => __('legalization_form.schema.description'),
         'url' => $formUrl,
         'provider' => App\Support\StructuredData::provider(),
-        'breadcrumb' => App\Support\StructuredData::breadcrumb([
-            ['name' => __('site.breadcrumb_home'), 'url' => route('frontend.home')],
-            ['name' => __('legalization_page.breadcrumb'), 'url' => $legalizationUrl],
-            ['name' => __('legalization_form.breadcrumb'), 'url' => $formUrl],
-        ], nested: true),
+        'breadcrumb' => App\Support\StructuredData::breadcrumb($crumbs, $formUrl, nested: true),
     ]);
 @endphp
 
@@ -38,7 +39,7 @@
 
 @section('content')
 <x-iz.section tone="soft" class="iz-service__hero iz-import-form__hero">
-    <x-iz.breadcrumb :items="[['label' => __('site.breadcrumb_home'), 'url' => route('frontend.home')], ['label' => __('legalization_page.breadcrumb'), 'url' => $legalizationUrl], ['label' => __('legalization_form.breadcrumb')]]" class="iz-service__crumbs" />
+    <x-iz.breadcrumb :items="$crumbs" class="iz-service__crumbs" />
     <x-iz.heading as="h1" :eyebrow="__('legalization_form.eyebrow')" :title="__('legalization_form.title')" :subtitle="__('legalization_form.subtitle')" class="iz-service__head" />
 </x-iz.section>
 

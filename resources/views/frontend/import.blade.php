@@ -44,6 +44,8 @@
     $importPhone = preg_replace('/\D+/', '', (string) ($settings->where('label', 'phone')->first()?->value ?? ''));
     $importUrl = route('frontend.import');
 
+    // Trilho visível e o mesmo trilho em JSON-LD, para não divergirem.
+    $crumbs = [['label' => __('site.breadcrumb_home'), 'url' => route('frontend.home')], ['label' => __('import.page.breadcrumb')]];
     // Dados estruturados (App\Support\StructuredData): os mesmos tipos da página anterior (Service, BreadcrumbList, HowTo, FAQPage).
     $jsonLd = [
         StructuredData::service([
@@ -63,10 +65,7 @@
                 'url' => $importUrl,
             ],
         ]),
-        StructuredData::breadcrumb([
-            ['name' => __('site.breadcrumb_home'), 'url' => route('frontend.home')],
-            ['name' => __('import.schema.breadcrumb_import'), 'url' => $importUrl],
-        ]),
+        StructuredData::breadcrumb($crumbs, $importUrl),
         StructuredData::howTo([
             'name' => __('import.schema.howto.name'),
             'description' => __('import.schema.howto.description'),
@@ -93,7 +92,7 @@
     :eyebrow="__('import.page.eyebrow')"
     :title="$pageTitle"
     :subtitle="$pageSubtitle"
-    :breadcrumb="[['label' => __('site.breadcrumb_home'), 'url' => route('frontend.home')], ['label' => __('import.page.breadcrumb')]]"
+    :breadcrumb="$crumbs"
     :for-whom-title="__('import.page.for_whom.title')"
     :includes-title="__('import.page.includes.title')"
     :steps-eyebrow="__('import.page.steps.eyebrow')"

@@ -28,20 +28,23 @@
 
     $currentUrl = url()->current();
 
+    /* ── Página ──────────────────────────────────────────────────────────── */
+    // Título como no cartão: marca, modelo, sub_model e versão.
+    $title = trim(implode(' ', array_filter([$vehicle->brand, $vehicle->model, $vehicle->sub_model, $vehicle->version], fn ($p) => trim((string) $p) !== '')));
+
+    // Trilho visível; o JSON-LD (BreadcrumbList) usa o mesmo, para não divergirem.
+    $crumbs = [
+        ['label' => __('site.breadcrumb_home'), 'url' => route('frontend.home')],
+        ['label' => __('vehicles.page.breadcrumb'), 'url' => route('vehicles.list')],
+        ['label' => $title],
+    ];
+
     /* ── Schema.org (App\Support\StructuredData): Car com oferta só quando o preço é público (em_stock + preço), como
        antes; o preço da oferta é o preço atual que a ficha mostra (com desconto, o promocional). ── */
     $jsonLd = [
         App\Support\StructuredData::vehicle($vehicle, $currentUrl, $caixa ? (string) $caixa : null),
-        App\Support\StructuredData::breadcrumb([
-            ['name' => __('vehicles.seo.breadcrumb_home'), 'url' => url('/')],
-            ['name' => __('vehicles.seo.breadcrumb_list'), 'url' => url('/viaturas')],
-            ['name' => $nameWithYear, 'url' => $currentUrl],
-        ]),
+        App\Support\StructuredData::breadcrumb($crumbs, $currentUrl),
     ];
-
-    /* ── Página ──────────────────────────────────────────────────────────── */
-    // Título como no cartão: marca, modelo, sub_model e versão.
-    $title = trim(implode(' ', array_filter([$vehicle->brand, $vehicle->model, $vehicle->sub_model, $vehicle->version], fn ($p) => trim((string) $p) !== '')));
     $altBase = trim(($vehicle->brand ?? '').' '.($vehicle->model ?? ''));
     $status = in_array($vehicle->status, ['reservado', 'vendido'], true) ? $vehicle->status : null;
     $showPrice = ! $status && (float) $vehicle->asking_price > 0;
@@ -106,11 +109,7 @@
 @section('content')
 <x-iz.section class="iz-vd" data-vd>
     <div class="iz-vd-top">
-        <x-iz.breadcrumb class="iz-vd-crumbs" :items="[
-            ['label' => __('site.breadcrumb_home'), 'url' => route('frontend.home')],
-            ['label' => __('vehicles.page.breadcrumb'), 'url' => route('vehicles.list')],
-            ['label' => $title],
-        ]" />
+        <x-iz.breadcrumb class="iz-vd-crumbs" :items="$crumbs" />
         <a href="{{ route('vehicles.list') }}" class="iz-link-arrow iz-vd-back"><x-iz.icon name="arrow-left" size="20" /><span>{{ __('vehicles.detail.cta.back') }}</span></a>
     </div>
 

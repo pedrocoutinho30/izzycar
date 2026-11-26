@@ -134,9 +134,10 @@ class IzVehicleDetailTest extends TestCase
             '@context' => 'https://schema.org',
             '@type' => 'BreadcrumbList',
             'itemListElement' => [
-                ['@type' => 'ListItem', 'position' => 1, 'name' => 'Início', 'item' => url('/')],
-                ['@type' => 'ListItem', 'position' => 2, 'name' => 'Carros Usados', 'item' => url('/viaturas')],
-                ['@type' => 'ListItem', 'position' => 3, 'name' => 'BMW Série 3 320d Pack M 2020', 'item' => $this->url($v)],
+                // O trilho em JSON-LD é o trilho visível (Início › Viaturas › título da ficha) (Task 4 SEO, fix 1).
+                ['@type' => 'ListItem', 'position' => 1, 'name' => 'Início', 'item' => route('frontend.home')],
+                ['@type' => 'ListItem', 'position' => 2, 'name' => 'Viaturas', 'item' => route('vehicles.list')],
+                ['@type' => 'ListItem', 'position' => 3, 'name' => 'BMW Série 3 320d Pack M', 'item' => $this->url($v)],
             ],
         ], $this->block($blocks, 'BreadcrumbList'));
     }

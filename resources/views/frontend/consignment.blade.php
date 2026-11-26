@@ -13,8 +13,10 @@
     $phone = preg_replace('/\D+/', '', (string) \App\Models\Setting::cachedValue('phone', ''));
     $pageUrl = route('frontend.consignment');
 
-    // Dados estruturados (App\Support\StructuredData): o mesmo Service (com o BreadcrumbList) da página anterior, mais a
-    // FAQPage da FAQ visível.
+    // Trilho visível e o mesmo trilho em JSON-LD, para não divergirem.
+    $crumbs = [['label' => __('site.breadcrumb_home'), 'url' => route('frontend.home')], ['label' => __('consignment.page.breadcrumb')]];
+    // Dados estruturados (App\Support\StructuredData): o mesmo Service da página anterior, o BreadcrumbList como bloco
+    // próprio (breadcrumb não é propriedade de Service) e a FAQPage da FAQ visível.
     $jsonLd = [
         App\Support\StructuredData::service([
             'name' => __('consignment.schema.service.name'),
@@ -25,11 +27,8 @@
             'areaServed' => ['@type' => 'Country', 'name' => __('consignment.schema.service.country')],
             'serviceType' => __('consignment.schema.service.service_type'),
             'category' => __('consignment.schema.service.category'),
-            'breadcrumb' => App\Support\StructuredData::breadcrumb([
-                ['name' => __('site.breadcrumb_home'), 'url' => route('frontend.home')],
-                ['name' => __('consignment.schema.breadcrumb'), 'url' => $pageUrl],
-            ], nested: true),
         ]),
+        App\Support\StructuredData::breadcrumb($crumbs, $pageUrl),
         App\Support\StructuredData::faq($faqItems),
     ];
 @endphp
@@ -51,7 +50,7 @@
     :eyebrow="__('consignment.page.eyebrow')"
     :title="__('consignment.page.title')"
     :subtitle="$pageSubtitle"
-    :breadcrumb="[['label' => __('site.breadcrumb_home'), 'url' => route('frontend.home')], ['label' => __('consignment.page.breadcrumb')]]"
+    :breadcrumb="$crumbs"
     :for-whom-title="__('consignment.page.for_whom.title')"
     :includes-title="__('consignment.page.includes.title')"
     :steps-eyebrow="__('consignment.page.steps.eyebrow')"

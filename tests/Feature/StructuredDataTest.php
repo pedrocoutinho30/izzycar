@@ -398,6 +398,115 @@ class StructuredDataTest extends TestCase
         }
     }
 
+    /** Nomes do trilho visível (<nav class="iz-breadcrumb">), pela ordem; null se a página não tiver trilho. */
+    private function visibleTrail(string $html): ?array
+    {
+        $dom = new \DOMDocument();
+        libxml_use_internal_errors(true);
+        $dom->loadHTML('<?xml encoding="UTF-8">'.$html);
+        libxml_clear_errors();
+        $nav = (new \DOMXPath($dom))->query('//nav[contains(concat(" ", normalize-space(@class), " "), " iz-breadcrumb ")]')->item(0);
+        if (! $nav) {
+            return null;
+        }
+        $names = [];
+        foreach ((new \DOMXPath($dom))->query('.//li', $nav) as $li) {
+            $names[] = trim(preg_replace('/\s+/u', ' ', $li->textContent));
+        }
+
+        return $names;
+    }
+
+    /** BreadcrumbList da página: bloco próprio ou aninhado em "breadcrumb" (ContactPage). */
+    private function breadcrumbList(array $blocks): ?array
+    {
+        foreach ($blocks as $b) {
+            if (($b['@type'] ?? null) === 'BreadcrumbList') {
+                return $b;
+            }
+            if (($b['breadcrumb']['@type'] ?? null) === 'BreadcrumbList') {
+                return $b['breadcrumb'];
+            }
+        }
+
+        return null;
+    }
+
+    public function test_breadcrumb_json_ld_names_equal_the_visible_trail_on_every_page(): void
+    {
+        $pages = $this->fixture();
+        // Título longo: o trilho visível encurta-o a 50 caracteres e o JSON-LD tem de dizer o mesmo.
+        NewsArticle::create(['title' => str_repeat('Importar carro da Alemanha ', 4), 'slug' => 'titulo-longo', 'content' => '<p>x</p>', 'status' => 'Publicado', 'published_at' => now()]);
+        $pages['news-article-long'] = route('frontend.news-details', 'titulo-longo');
+        $pages['legal-terms'] = route('frontend.terms');
+
+        $checked = 0;
+        foreach ($pages as $name => $url) {
+            $html = $this->html($url);
+            $visible = $this->visibleTrail($html);
+            if ($visible === null) {
+                continue;
+            }
+            $bc = $this->breadcrumbList($this->jsonLd($html));
+            $this->assertNotNull($bc, "$name: trilho visível sem BreadcrumbList");
+            $this->assertSame($visible, array_column($bc['itemListElement'], 'name'), $name);
+            // Último item = a própria página (as notícias usam o domínio https://izzycar.pt fixo: compara-se o caminho).
+            $this->assertSame(parse_url($url, PHP_URL_PATH) ?: '/', parse_url(end($bc['itemListElement'])['item'], PHP_URL_PATH) ?: '/', "$name: último item");
+            $checked++;
+        }
+        $this->assertGreaterThanOrEqual(17, $checked);
+    }
+
+    public function test_consignment_breadcrumb_is_its_own_block_not_a_service_property(): void
+    {
+        $pages = $this->fixture();
+        $blocks = $this->jsonLd($this->html($pages['consignment']));
+
+        $this->assertArrayNotHasKey('breadcrumb', $this->block($blocks, 'Service'));
+        $this->assertNotNull($this->block($blocks, 'BreadcrumbList'));
+    }
+
+    /** @return array<string, array{0: float, 1: string, 2: string}> */
+    public static function halfPrices(): array
+    {
+        return [
+            '27900,50' => [27900.50, '27901', '27.901'],
+            '27901,50' => [27901.50, '27902', '27.902'],
+            '18999,50' => [18999.50, '19000', '19.000'],
+            '27900,40' => [27900.40, '27900', '27.900'],
+        ];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('halfPrices')]
+    public function test_price_at_the_half_euro_is_rounded_the_same_on_the_page_offer_and_description(float $price, string $offer, string $desc): void
+    {
+        V3Vehicle::create(['reference' => 'V3-2026-050', 'brand' => 'Audi', 'model' => 'A3', 'asking_price' => $price, 'status' => 'em_stock', 'show_online' => true]);
+        $html = $this->html(route('vehicles.details', ['brand' => 'audi', 'model' => 'a3', 'id' => 'V3-2026-050']));
+
+        $shown = html_entity_decode(Str::before(Str::after($html, 'iz-vd-price__value">'), '</span>'));
+        $this->assertSame(number_format((float) $offer, 0, ',', "\u{a0}")."\u{a0}€", str_replace(["\u{202f}", ' '], "\u{a0}", $shown));
+        $this->assertSame($offer, $this->block($this->jsonLd($html), 'Car')['offers']['price']);
+        $this->assertMatchesRegularExpression('#<meta name="description" content="[^"]*'.preg_quote($desc, '#').' €#', $html);
+    }
+
+    public function test_no_sitemap_page_has_ratings_or_reviews_in_its_json_ld(): void
+    {
+        $this->fixture();
+        $urls = (new \App\Support\Sitemap\SitemapBuilder())->urls();
+        $this->assertTrue(collect($urls)->contains(fn ($u) => str_contains($u['path'], '/viaturas/')), 'sitemap sem viaturas');
+        $this->assertTrue(collect($urls)->contains(fn ($u) => str_contains($u['path'], '/noticias/')), 'sitemap sem notícias');
+
+        foreach ($urls as $u) {
+            foreach ($this->jsonLd($this->html($u['path'])) as $block) {
+                foreach (array_keys($this->leaves($block)) as $path) {
+                    $this->assertDoesNotMatchRegularExpression('/(^|\.)(aggregateRating|reviews?)(\.|$)/i', $path, $u['path']);
+                }
+                $this->assertStringNotContainsStringIgnoringCase('"Review"', json_encode($block), $u['path']);
+                $this->assertStringNotContainsStringIgnoringCase('AggregateRating', json_encode($block), $u['path']);
+            }
+        }
+    }
+
     public function test_seo_audit_finds_no_invalid_json_ld(): void
     {
         $this->fixture();

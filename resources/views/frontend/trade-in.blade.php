@@ -47,11 +47,9 @@
         'check' => __('forms.status.check_fields'),
     ];
 
-    // Dados estruturados (App\Support\StructuredData): o trilho visível.
-    $jsonLd = App\Support\StructuredData::breadcrumb([
-        ['name' => __('site.breadcrumb_home'), 'url' => route('frontend.home')],
-        ['name' => __('trade_in.breadcrumb'), 'url' => $pageUrl],
-    ]);
+    // Trilho visível e o mesmo trilho em JSON-LD (App\Support\StructuredData), para não divergirem.
+    $crumbs = [['label' => __('site.breadcrumb_home'), 'url' => route('frontend.home')], ['label' => __('trade_in.breadcrumb')]];
+    $jsonLd = App\Support\StructuredData::breadcrumb($crumbs, $pageUrl);
 @endphp
 
 @section('seo')
@@ -71,7 +69,7 @@
     :eyebrow="__('trade_in.eyebrow')"
     :title="$pageTitle"
     :subtitle="$pageSubtitle"
-    :breadcrumb="[['label' => __('site.breadcrumb_home'), 'url' => route('frontend.home')], ['label' => __('trade_in.breadcrumb')]]"
+    :breadcrumb="$crumbs"
     :for-whom-title="__('trade_in.for_whom.title')"
     :steps-eyebrow="__('trade_in.steps.eyebrow')"
     :steps-title="__('trade_in.steps.title')">

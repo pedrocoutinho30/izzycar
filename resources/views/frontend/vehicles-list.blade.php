@@ -33,11 +33,12 @@
     $listUrl = route('vehicles.list');
     $count = $vehicles->count();
 
-    // Dados estruturados (App\Support\StructuredData): o trilho, como antes.
-    $jsonLd = App\Support\StructuredData::breadcrumb([
-        ['name' => __('vehicles.seo.breadcrumb_home'), 'url' => url('/')],
-        ['name' => __('vehicles.seo.breadcrumb_list'), 'url' => $listUrl],
-    ]);
+    // Trilho visível e o mesmo trilho em JSON-LD (App\Support\StructuredData), para não divergirem.
+    $crumbs = [
+        ['label' => __('site.breadcrumb_home'), 'url' => route('frontend.home')],
+        ['label' => __('vehicles.page.breadcrumb')],
+    ];
+    $jsonLd = App\Support\StructuredData::breadcrumb($crumbs, $listUrl);
 
     // Textos e formatos para o JS (o cartão gerado no browser tem de ser igual ao do partial).
     $i18n = [
@@ -79,10 +80,7 @@
 
 @section('content')
 <x-iz.section tone="soft" class="iz-service__hero iz-veh-hero">
-    <x-iz.breadcrumb class="iz-service__crumbs" :items="[
-        ['label' => __('site.breadcrumb_home'), 'url' => route('frontend.home')],
-        ['label' => __('vehicles.page.breadcrumb')],
-    ]" />
+    <x-iz.breadcrumb class="iz-service__crumbs" :items="$crumbs" />
     <header class="iz-service__head">
         <p class="iz-eyebrow">{{ __('vehicles.page.eyebrow') }}</p>
         <h1 class="iz-h1 iz-service__title">{{ __('vehicles.page.title') }}</h1>

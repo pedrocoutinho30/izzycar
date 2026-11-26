@@ -90,6 +90,48 @@ class StructuredDataCharacterizationTest extends TestCase
 
                 return $b;
             }), 'Imagem da viatura com URL absoluto (era relativo sem ASSET_URL).'], ['vehicle-stock', 'vehicle-discount']),
+            // Fix 1 da revisão: o BreadcrumbList passa a ser o trilho visível ($crumbs partilhado pela vista e pelo JSON-LD).
+            ...array_map(fn ($c) => [$c[0], $onType('BreadcrumbList', function ($b) use ($c) {
+                $b['itemListElement'][1]['name'] = $c[1];
+
+                return $b;
+            }), 'Nome do 2.º nível igual ao trilho visível ("'.$c[1].'", antes com maiúsculas de título).'], [
+                ['import', 'Importação automóvel'], ['legalization', 'Legalização automóvel'], ['selling', 'Venda automóvel'],
+            ]),
+            ['consignment', function (array $blocks) {
+                $service = collect($blocks)->firstWhere('@type', 'Service');
+                $crumbs = $service['breadcrumb'];
+                $crumbs['itemListElement'][1]['name'] = 'Consignação automóvel';
+                $blocks = array_map(function ($b) {
+                    unset($b['breadcrumb']);
+
+                    return $b;
+                }, $blocks);
+
+                return [...$blocks, ['@context' => 'https://schema.org'] + $crumbs];
+            }, 'breadcrumb não é propriedade de Service: o trilho passa a bloco BreadcrumbList próprio, com o nome visível.'],
+            ['vehicles-list', $onType('BreadcrumbList', function ($b) {
+                $b['itemListElement'][1]['name'] = 'Viaturas';
+
+                return $b;
+            }), 'Trilho visível: "Viaturas" (antes "Carros Usados").'],
+            ...array_map(fn ($c) => [$c[0], $onType('BreadcrumbList', function ($b) use ($c) {
+                $b['itemListElement'][1]['name'] = 'Viaturas';
+                $b['itemListElement'][2]['name'] = $c[1];
+
+                return $b;
+            }), 'Trilho visível: "Viaturas" e o título da ficha (marca, modelo, submodelo, versão; sem o ano).'], [
+                ['vehicle-stock', 'BMW Série 3 320d Pack M'], ['vehicle-discount', 'Audi A4'], ['vehicle-sold', 'Mercedes Classe C'],
+            ]),
+            ['form-import', $onType('ContactPage', function ($b) {
+                $b['breadcrumb']['itemListElement'] = [
+                    $b['breadcrumb']['itemListElement'][0],
+                    ['@type' => 'ListItem', 'position' => 2, 'name' => 'Importação automóvel', 'item' => '{APP}/importacao'],
+                    ['@type' => 'ListItem', 'position' => 3, 'name' => 'Pedir proposta de importação', 'item' => $b['url']],
+                ];
+
+                return $b;
+            }), 'Trilho visível de 3 níveis (Início › Importação automóvel › Pedir proposta de importação); antes 2 níveis com "Pedido de Cotação".'],
             ['news-article', $onType('Article', function ($b) use ($absolute) {
                 $b['image']['url'] = $absolute($b['image']['url']);
 

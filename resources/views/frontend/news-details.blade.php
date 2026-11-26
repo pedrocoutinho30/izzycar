@@ -24,13 +24,21 @@
     ];
     $pageTitle = $news->seo_title ?: $news->title;
 
+    // Trilho visível (também usado pelo BreadcrumbList).
+    $crumbs = [
+        ['label' => __('site.breadcrumb_home'), 'url' => route('frontend.home')],
+        ['label' => __('news.list.breadcrumb'), 'url' => route('frontend.news')],
+        ['label' => Str::limit((string) $news->title, 50)],
+    ];
+
     // Dados estruturados (App\Support\StructuredData): Article e BreadcrumbList, como na página anterior.
     $jsonLd = [
         App\Support\StructuredData::article($news, $url),
+        // Os nomes são os do trilho visível ($crumbs; o título encurtado a 50 caracteres, como se vê); os URLs, os de antes.
         App\Support\StructuredData::breadcrumb([
-            ['name' => __('news.seo.breadcrumb_home'), 'url' => App\Support\StructuredData::SITE_URL],
-            ['name' => __('news.seo.breadcrumb_list'), 'url' => App\Support\StructuredData::SITE_URL.'/noticias'],
-            ['name' => (string) $news->title, 'url' => $url],
+            ['name' => $crumbs[0]['label'], 'url' => App\Support\StructuredData::SITE_URL],
+            ['name' => $crumbs[1]['label'], 'url' => App\Support\StructuredData::SITE_URL.'/noticias'],
+            ['name' => $crumbs[2]['label'], 'url' => $url],
         ]),
     ];
 
@@ -57,11 +65,7 @@
 @section('content')
 <x-iz.section width="narrow" class="iz-news-page" data-news-page>
     <div class="iz-news-top">
-        <x-iz.breadcrumb class="iz-news-crumbs" :items="[
-            ['label' => __('site.breadcrumb_home'), 'url' => route('frontend.home')],
-            ['label' => __('news.list.breadcrumb'), 'url' => route('frontend.news')],
-            ['label' => Str::limit($news->title, 50)],
-        ]" />
+        <x-iz.breadcrumb class="iz-news-crumbs" :items="$crumbs" />
     </div>
 
     <article class="iz-news-article">

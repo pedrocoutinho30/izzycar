@@ -36,16 +36,19 @@
     $photosError = $errors->first('retoma_photos') ?: $errors->first('retoma_photos.*');
 
     $formUrl = route('frontend.form-import');
+    // Trilho visível e o mesmo trilho em JSON-LD, para não divergirem.
+    $crumbs = [
+        ['label' => __('site.breadcrumb_home'), 'url' => route('frontend.home')],
+        ['label' => __('import.page.breadcrumb'), 'url' => route('frontend.import')],
+        ['label' => __('import.form.title')],
+    ];
     // Dados estruturados (App\Support\StructuredData): ContactPage com o trilho, como no formulário anterior.
     $jsonLd = App\Support\StructuredData::node('ContactPage', [
         'name' => __('import.schema.form.name'),
         'description' => __('import.schema.form.description'),
         'url' => $formUrl,
         'provider' => App\Support\StructuredData::provider(),
-        'breadcrumb' => App\Support\StructuredData::breadcrumb([
-            ['name' => __('site.breadcrumb_home'), 'url' => route('frontend.home')],
-            ['name' => __('import.schema.form.breadcrumb'), 'url' => $formUrl],
-        ], nested: true),
+        'breadcrumb' => App\Support\StructuredData::breadcrumb($crumbs, $formUrl, nested: true),
     ]);
     $i18n = [
         'sending' => __('forms.status.sending'),
@@ -70,7 +73,7 @@
 
 @section('content')
 <x-iz.section tone="soft" class="iz-service__hero iz-import-form__hero">
-    <x-iz.breadcrumb :items="[['label' => __('site.breadcrumb_home'), 'url' => route('frontend.home')], ['label' => __('import.page.breadcrumb'), 'url' => route('frontend.import')], ['label' => __('import.form.title')]]" class="iz-service__crumbs" />
+    <x-iz.breadcrumb :items="$crumbs" class="iz-service__crumbs" />
     <x-iz.heading as="h1" :eyebrow="__('import.form.eyebrow')" :title="__('import.form.title')" :subtitle="__('import.form.subtitle')" class="iz-service__head" />
 </x-iz.section>
 

@@ -22,6 +22,8 @@
     // O envio vem de uma tentativa falhada: respeita o que a pessoa deixou por assinalar.
     $freshForm = ! request()->hasSession() || ! session()->hasOldInput();
 
+    // Trilho visível e o mesmo trilho em JSON-LD, para não divergirem.
+    $crumbs = [['label' => __('site.breadcrumb_home'), 'url' => route('frontend.home')], ['label' => __('simulator.breadcrumb')]];
     // Dados estruturados (App\Support\StructuredData): WebApplication e BreadcrumbList, como na página anterior.
     $jsonLd = [
         App\Support\StructuredData::node('WebApplication', [
@@ -33,10 +35,7 @@
             'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'EUR', 'description' => __('simulator.seo.offer_description')],
             'provider' => App\Support\StructuredData::provider(true),
         ]),
-        App\Support\StructuredData::breadcrumb([
-            ['name' => __('site.breadcrumb_home'), 'url' => route('frontend.home')],
-            ['name' => __('simulator.breadcrumb'), 'url' => $pageUrl],
-        ]),
+        App\Support\StructuredData::breadcrumb($crumbs, $pageUrl),
     ];
 
     $i18n = [
@@ -60,7 +59,7 @@
 
 @section('content')
 <x-iz.section tone="soft" class="iz-service__hero iz-import-form__hero">
-    <x-iz.breadcrumb :items="[['label' => __('site.breadcrumb_home'), 'url' => route('frontend.home')], ['label' => __('simulator.breadcrumb')]]" class="iz-service__crumbs" />
+    <x-iz.breadcrumb :items="$crumbs" class="iz-service__crumbs" />
     <x-iz.heading as="h1" :eyebrow="__('simulator.form.eyebrow')" :title="__('simulator.form.title')" :subtitle="__('simulator.form.subtitle')" class="iz-service__head" />
     <ul class="iz-sim__pills" aria-label="{{ __('simulator.form.pills_label') }}">
         @foreach(__('simulator.form.pills') as $pill)
