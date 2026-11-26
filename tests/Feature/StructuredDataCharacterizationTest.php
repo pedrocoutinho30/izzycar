@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\URL;
 use Tests\RefreshesDatabaseWithoutMysqlOnlyMigrations;
 use Tests\StructuredDataFixture;
 use Tests\TestCase;
@@ -28,6 +29,10 @@ class StructuredDataCharacterizationTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        // O oráculo guarda o URL base como "{APP}": fixa-o para o resultado não depender do APP_URL do ambiente.
+        config(['app.url' => 'http://localhost']);
+        URL::forceRootUrl('http://localhost');
+        URL::forceScheme('http');
         $this->setUpStructuredDataFixture();
     }
 

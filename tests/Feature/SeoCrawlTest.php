@@ -113,6 +113,7 @@ class SeoCrawlTest extends TestCase
     {
         config(['app.url' => 'https://izzycar.pt']);
         URL::forceRootUrl('https://izzycar.pt');
+        URL::forceScheme('https');
         $v = $this->vehicle();
         V3VehiclePhoto::create(['v3_vehicle_id' => $v->id, 'path' => "v3-vehicles/{$v->id}/photos/a.jpg", 'order_position' => 1, 'is_cover' => true]);
         $body = $this->sitemap();
