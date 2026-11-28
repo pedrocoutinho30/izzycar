@@ -89,24 +89,24 @@
     </div>
 </x-iz.section>
 
-{{-- 4b. Testemunhos (só publicados; texto original, apenas encurtado) --}}
-@php $homeReviews = ($reviews ?? collect())->filter(fn ($r) => filled($r->comment))->take(9); @endphp
+{{-- 4b. Testemunhos (só publicados; texto original, apenas encurtado). Sem média, contagem nem JSON-LD de avaliações (auto-promoção). --}}
+@php
+    $homeReviews = ($reviews ?? collect())->filter(fn ($r) => filled(trim((string) $r->comment)))->take(9);
+    $reviewUrl = config('services.google.review_url');
+    $reviewUrl = App\Support\SafeUrl::isHttp($reviewUrl) ? trim($reviewUrl) : null;
+@endphp
 @if($homeReviews->isNotEmpty())
 <x-iz.section tone="soft" class="iz-home-testimonials">
-    <x-iz.heading :eyebrow="__('home.testimonials.eyebrow')" :title="__('home.testimonials.title')" class="iz-reveal" />
+    <div class="iz-home-testimonials__head iz-reveal">
+        <x-iz.heading :eyebrow="__('home.testimonials.eyebrow')" :title="__('home.testimonials.title')" />
+        @if($reviewUrl)
+        <x-iz.link-arrow :href="$reviewUrl" target="_blank" rel="noopener noreferrer">{{ __('home.testimonials.leave_review') }}<span class="iz-visually-hidden">{{ __('home.testimonials.new_tab') }}</span></x-iz.link-arrow>
+        @endif
+    </div>
     <x-iz.carousel :label="__('home.testimonials.title')" class="iz-carousel--quotes">
-        <ul class="iz-carousel__track iz-quotes" data-carousel-track>
+        <ul class="iz-carousel__track iz-quotes" data-carousel-track tabindex="0">
             @foreach($homeReviews as $review)
-            @php $stars = max(0, min(5, (int) round($review->rating ?? 0))); @endphp
-            <li class="iz-quote">
-                @if($stars > 0)
-                <div class="iz-stars" role="img" aria-label="{{ __('home.testimonials.rating', ['rating' => $stars]) }}">
-                    @for($i = 1; $i <= 5; $i++)<x-iz.icon name="star" size="20" @class(['iz-stars__star', 'is-on' => $i <= $stars]) />@endfor
-                </div>
-                @endif
-                <blockquote class="iz-quote__text">{{ Str::limit(trim($review->comment), 260) }}</blockquote>
-                <p class="iz-quote__by"><strong>{{ $review->name }}</strong>@if($review->origin && isset(App\Models\Testimonial::ORIGINS[$review->origin])) <span>· {{ App\Models\Testimonial::ORIGINS[$review->origin] }}</span>@endif</p>
-            </li>
+            @include('frontend.partials.iz.testimonial', ['review' => $review])
             @endforeach
         </ul>
     </x-iz.carousel>

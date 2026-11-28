@@ -80,6 +80,9 @@ return [
         'eyebrow' => 'Testemunhos',
         'title' => 'O que dizem os nossos clientes',
         'rating' => ':rating em 5 estrelas',
+        'anonymous' => 'Cliente',
+        'leave_review' => 'Deixar a sua opinião no Google',
+        'new_tab' => '(abre num novo separador)',
     ],
 
     'vehicles' => [

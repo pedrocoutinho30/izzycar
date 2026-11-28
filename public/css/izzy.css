@@ -1283,9 +1283,10 @@ html:not(.iz-quote-js) .iz-quote-dialog__close, .iz-quote-dialog[data-static] .i
 /* ---------- Carrossel (scroll-snap; setas via izzy.js) ---------- */
 .iz-carousel { --iz-per-view: 1; --iz-cgap: var(--iz-s-6); }
 @media (min-width: 900px) { .iz-carousel--steps { --iz-per-view: 3; } }
-.iz-carousel--quotes { --iz-per-view: 1; }
-@media (min-width: 700px) { .iz-carousel--quotes { --iz-per-view: 2; } }
-@media (min-width: 1024px) { .iz-carousel--quotes { --iz-per-view: 3; } }
+/* Testemunhos: 1 cartão com o seguinte a espreitar (telemóvel), 2 a partir de 720px, 3 a partir de 1100px. */
+.iz-carousel--quotes { --iz-per-view: 1.15; --iz-cgap: var(--iz-s-4); }
+@media (min-width: 720px) { .iz-carousel--quotes { --iz-per-view: 2; --iz-cgap: var(--iz-s-6); } }
+@media (min-width: 1100px) { .iz-carousel--quotes { --iz-per-view: 3; } }
 .iz-carousel .iz-carousel__track {
   display: flex; gap: var(--iz-cgap); margin: 0; padding: 0; list-style: none;
   overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch;
@@ -1301,11 +1302,30 @@ html:not(.iz-quote-js) .iz-quote-dialog__close, .iz-quote-dialog[data-static] .i
 .iz-carousel__nav .iz-icon-btn { border: 1px solid var(--iz-line-strong); border-radius: var(--iz-radius-pill); }
 .iz-carousel__nav .iz-icon-btn:hover:not(:disabled) { background: var(--iz-dark); border-color: var(--iz-dark); color: var(--iz-on-dark); }
 
-/* ---------- Testemunhos da home ---------- */
-.iz-quote { display: flex; flex-direction: column; justify-content: space-between; gap: var(--iz-s-6); padding: var(--iz-s-6); border: 1px solid var(--iz-line); border-radius: var(--iz-radius); background: var(--iz-bg); }
-.iz-quote__text { margin: 0; font-size: var(--iz-fs-lead); line-height: 1.5; }
-.iz-quote__by { margin: 0; font-size: var(--iz-fs-sm); color: var(--iz-muted); }
-.iz-quote__by strong { color: var(--iz-text); }
+/* ---------- Testemunhos da home (frontend/partials/iz/testimonial) ---------- */
+.iz-home-testimonials__head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--iz-s-4) var(--iz-s-8); margin-bottom: clamp(var(--iz-s-8), 3vw, var(--iz-s-12)); }
+.iz-home-testimonials__head .iz-heading { margin-bottom: 0; }
+/* Faixa focável (setas do teclado); a margem interna evita que o contorno de foco fique cortado. */
+.iz-carousel--quotes .iz-quotes { padding: 4px; margin: -4px; scroll-padding-inline: 4px; }
+.iz-carousel--quotes .iz-quotes:focus-visible { outline-offset: 0; }
+/* Com 1–2 testemunhos ficam ao centro; com mais, as margens automáticas valem 0 e o deslizar não muda. */
+.iz-quotes > .iz-quote:first-child { margin-inline-start: auto; }
+.iz-quotes > .iz-quote:last-child { margin-inline-end: auto; }
+.iz-quote { display: flex; border: 1px solid var(--iz-line); border-radius: var(--iz-radius); background: var(--iz-bg); }
+.iz-quote__figure { position: relative; display: flex; flex: 1; flex-direction: column; gap: var(--iz-s-5); min-width: 0; margin: 0; padding: var(--iz-s-8) var(--iz-s-6) var(--iz-s-6); }
+@media (min-width: 720px) { .iz-quote__figure { padding: var(--iz-s-10) var(--iz-s-8) var(--iz-s-8); } }
+/* Aspas e estrelas na mesma linha: o texto começa à mesma altura com ou sem nota. */
+.iz-quote__top { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--iz-s-4); min-height: 2rem; }
+.iz-quote__mark { display: block; height: 2rem; font-family: Georgia, 'Times New Roman', serif; font-size: 4rem; line-height: 0.85; color: var(--iz-accent-light); user-select: none; }
+.iz-quote__top .iz-stars { padding-top: var(--iz-s-1); }
+.iz-quote__text { flex: 1; max-width: var(--iz-measure); margin: 0; }
+.iz-quote__text p { margin: 0; font-size: clamp(1.0625rem, 1rem + 0.2vw, 1.1875rem); line-height: 1.65; color: var(--iz-text); overflow-wrap: break-word; }
+.iz-quote__by { display: flex; align-items: center; gap: var(--iz-s-3); margin: 0; padding-top: var(--iz-s-5); border-top: 1px solid var(--iz-line); }
+.iz-quote__avatar { flex: none; display: inline-grid; place-items: center; width: var(--iz-tap); height: var(--iz-tap); border-radius: 50%; background: #f3ece2; color: #7a5223; font-family: var(--iz-font-title); font-size: var(--iz-fs-sm); font-weight: 600; letter-spacing: 0.04em; }
+.iz-quote__who { display: grid; gap: 2px; min-width: 0; }
+.iz-quote__name { font-family: var(--iz-font-title); font-size: var(--iz-fs-sm); font-weight: 600; color: var(--iz-text); overflow-wrap: anywhere; }
+.iz-quote__meta { font-size: var(--iz-fs-xs); color: var(--iz-muted); }
+.iz-quote__source + time::before { content: '·'; margin-inline-end: 0.4em; }
 .iz-stars { display: flex; gap: 2px; color: var(--iz-line-strong); }
 .iz-stars__star { fill: none; }
 .iz-stars__star.is-on { fill: currentColor; color: #e0a526; stroke: #c48a0c; }
