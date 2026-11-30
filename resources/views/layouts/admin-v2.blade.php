@@ -988,8 +988,8 @@
                     };
                 };
                 $navGroups = [
-                    'funil' => ['admin.v2.leads.*', 'admin.v2.pre-leads.*', 'admin.v2.form-proposals.*', 'admin.v2.proposals.*', 'admin.v2.converted-proposals.*', 'admin.v2.clients.*', 'admin.v2.cost-simulators.*'],
-                    'operacoes' => ['admin.v3.vehicles.*', 'admin.v3.inspections.*', 'admin.legalizations.*', 'admin.v2.legalization-requests.*', 'admin.transport-quotes.*', 'admin.v2.sales.*', 'admin.v2.movements.*', 'admin.v2.expenses.*', 'admin.v2.quick-entry.*', 'admin.tasks.*'],
+                    'funil' => ['admin.v2.leads.*', 'admin.v2.pre-leads.*', 'admin.v2.form-proposals.*', 'admin.v2.proposals.*', 'admin.v2.converted-proposals.*', 'admin.v2.clients.*', 'admin.v2.cost-simulators.*', 'admin.v2.legalization-requests.*'],
+                    'operacoes' => ['admin.v3.vehicles.*', 'admin.v3.inspections.*', 'admin.legalizations.*', 'admin.transport-quotes.*', 'admin.v2.sales.*', 'admin.v2.movements.*', 'admin.v2.expenses.*', 'admin.v2.quick-entry.*', 'admin.tasks.*'],
                     'rede' => ['admin.v2.angariadores.*', 'admin.v2.sellers.*', 'admin.v2.suppliers.*', 'admin.v2.partners.*'],
                     'analise' => ['admin.v2.reports.*', 'calculator.profit', 'admin.v2.comparator.*', 'car-analysis.*', 'admin.v2.radar.*'],
                     'conteudo' => ['admin.news.*', 'admin.testimonials.*', 'admin.v2.newsletter-management.*', 'admin.v2.menus.*', 'admin.v2.social-posts.*'],
@@ -1012,7 +1012,7 @@
             </div>
             @endcanroute
 
-            @canroutes(['admin.v2.leads.index', 'admin.v2.clients.index', 'admin.v2.proposals.index', 'admin.v2.converted-proposals.index', 'admin.v2.cost-simulators.index'])
+            @canroutes(['admin.v2.leads.index', 'admin.v2.clients.index', 'admin.v2.proposals.index', 'admin.v2.converted-proposals.index', 'admin.v2.cost-simulators.index', 'admin.v2.legalization-requests.index'])
             {{-- ═══════ FUNIL DE VENDAS ═══════ --}}
             <button type="button" class="nav-group" data-bs-toggle="collapse" data-bs-target="#navGroupFunil" aria-expanded="{{ $activeGroup === 'funil' ? 'true' : 'false' }}">
                 <span>Funil de Vendas</span>
@@ -1069,6 +1069,18 @@
                     </a>
                 </div>
                 @endcanroute
+                @canroute('admin.v2.legalization-requests.index')
+                <div class="nav-item">
+                    <a href="{{ route('admin.v2.legalization-requests.index') }}" class="nav-link {{ request()->routeIs('admin.v2.legalization-requests.*') ? 'active' : '' }}">
+                        <i class="bi bi-inbox"></i>
+                        <span>Formulários Legalização</span>
+                        @php $newLegReqCount = $navBadge('legalization_requests'); @endphp
+                        @if($newLegReqCount > 0)
+                        <span class="nav-badge">{{ $newLegReqCount }}</span>
+                        @endif
+                    </a>
+                </div>
+                @endcanroute
             </div>
             @endcanroutes
 
@@ -1085,18 +1097,6 @@
                     <a href="{{ route('admin.legalizations.index') }}" class="nav-link {{ request()->routeIs('admin.legalizations.*') ? 'active' : '' }}">
                         <i class="bi bi-file-earmark-check"></i>
                         <span>Legalizações</span>
-                    </a>
-                </div>
-                @endcanroute
-                @canroute('admin.v2.legalization-requests.index')
-                <div class="nav-item">
-                    <a href="{{ route('admin.v2.legalization-requests.index') }}" class="nav-link {{ request()->routeIs('admin.v2.legalization-requests.*') ? 'active' : '' }}">
-                        <i class="bi bi-inbox"></i>
-                        <span>Formulários Legalização</span>
-                        @php $newLegReqCount = $navBadge('legalization_requests'); @endphp
-                        @if($newLegReqCount > 0)
-                        <span class="nav-badge">{{ $newLegReqCount }}</span>
-                        @endif
                     </a>
                 </div>
                 @endcanroute
@@ -1470,7 +1470,7 @@
          submenus já definidos no sidebar de desktop; "Mais" cobre o resto
          (Dashboard, Conteúdo do Site, Configurações, Sistema). ═══════ --}}
     <nav class="admin-bottom-nav" id="adminBottomNav" aria-label="Acesso rápido (mobile)">
-        @canroutes(['admin.v2.leads.index', 'admin.v2.clients.index', 'admin.v2.proposals.index', 'admin.v2.converted-proposals.index', 'admin.v2.cost-simulators.index'])
+        @canroutes(['admin.v2.leads.index', 'admin.v2.clients.index', 'admin.v2.proposals.index', 'admin.v2.converted-proposals.index', 'admin.v2.cost-simulators.index', 'admin.v2.legalization-requests.index'])
         <button type="button" class="abn-item {{ $activeGroup === 'funil' ? 'is-active' : '' }}" data-group="funil">
             <span class="abn-icon-wrap"><i class="bi bi-funnel"></i></span>
             <span class="abn-label">Funil</span>
@@ -1550,6 +1550,14 @@
                     @if($mNewSimulationsCount > 0)<span class="abn-badge">{{ $mNewSimulationsCount }}</span>@endif
                 </a>
                 @endcanroute
+                @canroute('admin.v2.legalization-requests.index')
+                <a href="{{ route('admin.v2.legalization-requests.index') }}" class="abn-sheet-item {{ request()->routeIs('admin.v2.legalization-requests.*') ? 'active' : '' }}">
+                    <i class="bi bi-inbox"></i>
+                    <span>Formulários Legalização</span>
+                    @php $mNewLegReqCount = $navBadge('legalization_requests'); @endphp
+                    @if($mNewLegReqCount > 0)<span class="abn-badge">{{ $mNewLegReqCount }}</span>@endif
+                </a>
+                @endcanroute
             </div>
 
             {{-- Operações --}}
@@ -1558,14 +1566,6 @@
                 <a href="{{ route('admin.legalizations.index') }}" class="abn-sheet-item {{ request()->routeIs('admin.legalizations.*') ? 'active' : '' }}">
                     <i class="bi bi-file-earmark-check"></i>
                     <span>Legalizações</span>
-                </a>
-                @endcanroute
-                @canroute('admin.v2.legalization-requests.index')
-                <a href="{{ route('admin.v2.legalization-requests.index') }}" class="abn-sheet-item {{ request()->routeIs('admin.v2.legalization-requests.*') ? 'active' : '' }}">
-                    <i class="bi bi-inbox"></i>
-                    <span>Formulários Legalização</span>
-                    @php $mNewLegReqCount = $navBadge('legalization_requests'); @endphp
-                    @if($mNewLegReqCount > 0)<span class="abn-badge">{{ $mNewLegReqCount }}</span>@endif
                 </a>
                 @endcanroute
                 @canroute('admin.v3.vehicles.index')
