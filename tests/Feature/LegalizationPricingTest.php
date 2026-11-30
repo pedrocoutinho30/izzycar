@@ -157,4 +157,33 @@ class LegalizationPricingTest extends TestCase
         $this->post('/formulario-legalizacao', $this->payload(['service_plan' => 'premium']))->assertSessionHasErrors('service_plan');
         $this->assertSame(1, LegalizationRequest::count());
     }
+
+    public function test_seo_fallback_title_and_description_use_the_entry_price(): void
+    {
+        $html = $this->get(route('frontend.legalization'))->assertOk()->getContent();
+
+        $this->assertStringContainsString('<title>Legalização de Carro Importado em Portugal | Izzycar</title>', $html);
+        $this->assertMatchesRegularExpression('/<meta name="description" content="[^"]*desde 270,60\s*€ \(IVA incluído\)/u', $html);
+        // "Ver preços" no cabeçalho aponta para a secção
+        $this->assertStringContainsString('href="#precos"', $html);
+        $this->assertStringContainsString('id="precos"', $html);
+    }
+
+    public function test_seo_cms_description_wins_and_hidden_prices_drop_price_from_meta_and_button(): void
+    {
+        $page = Page::where('slug', 'legalizacao-automovel')->first();
+        $page->seo()->create(['title' => 'Título do CMS', 'meta_description' => 'Descrição escrita no CMS.']);
+        $html = $this->get(route('frontend.legalization'))->getContent();
+        $this->assertStringContainsString('<meta name="description" content="Descrição escrita no CMS.">', $html);
+        $this->assertStringContainsString('Título do CMS', $html);
+
+        $page->seo()->update(['meta_description' => null]);
+        $this->actingAs($this->backofficeUser('admin'));
+        $this->put(route('admin.v2.settings.legalizations.update'), $this->settingsPayload(['prices_visible' => '0']));
+        auth()->logout();
+        $html = $this->get(route('frontend.legalization'))->getContent();
+        $this->assertStringNotContainsString('desde', explode('<meta name="description"', $html)[1] ? substr(explode('<meta name="description"', $html)[1], 0, 250) : '');
+        $this->assertStringNotContainsString('href="#precos"', $html);
+        $this->assertStringContainsString('href="#regimes-especiais-isv"', $html);
+    }
 }

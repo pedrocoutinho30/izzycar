@@ -8,6 +8,10 @@ return [
     'eyebrow' => 'Legalização de veículos',
     'title' => 'Legalização automóvel',
     'breadcrumb' => 'Legalização automóvel',
+    // SEO (só quando o CMS não traz título/descrição): o tema que as pessoas pesquisam, e o preço de entrada quando visível.
+    'seo_title' => 'Legalização de Carro Importado em Portugal',
+    'seo_description' => 'Legalização de carro importado em Portugal: ISV, IMT e matrícula tratados pela Izzycar, com acompanhamento de cada passo do processo.',
+    'seo_description_priced' => 'Legalização de carro importado em Portugal desde :price (IVA incluído): ISV, IMT e matrícula tratados pela Izzycar, com acompanhamento do processo.',
     'cta_primary' => 'Pedir proposta',
     'cta_phone' => 'Ligar agora',
 
@@ -96,6 +100,7 @@ return [
     // Secção de preços (x-iz: cartões Standard e Completa). Os VALORES vêm das definições do backoffice
     // (App\Support\LegalizationPricing) e são partilhados por todos os idiomas; aqui fica só o texto.
     'pricing' => [
+        'nav' => 'Ver preços',
         'title' => 'Escolha a solução de legalização ideal para si',
         'subtitle' => 'Preços transparentes, acompanhamento personalizado e todo o processo tratado por profissionais.',
         'recommended' => 'Recomendado',

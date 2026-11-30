@@ -68,8 +68,21 @@
     ];
 @endphp
 
+@php
+    // Título e descrição de reserva (o CMS tem prioridade): tema pesquisado e, com os preços visíveis, o preço de entrada.
+    // A descrição é uma prop, que ganharia ao CMS, por isso só se passa quando o registo de SEO não tem meta_description.
+    $showPrices = ! $isSelling && \App\Support\LegalizationPricing::visible();
+    $seoTitle = ($seo->title ?? null) ?: ($isSelling ? __($t.'.title') : __('legalization_page.seo_title'));
+    $seoDescription = null;
+    if (! $isSelling && blank($seo->meta_description ?? null)) {
+        $seoDescription = $showPrices
+            ? __('legalization_page.seo_description_priced', ['price' => \App\Support\LegalizationPricing::money(min(\App\Support\LegalizationPricing::standard(), \App\Support\LegalizationPricing::complete()))])
+            : __('legalization_page.seo_description');
+    }
+@endphp
+
 @section('seo')
-<x-iz.seo :seo="$seo" :title="($seo->title ?? null) ?: __($t.'.title')" :canonical="($seo->canonical_url ?? null) ?: $pageUrl" />
+<x-iz.seo :seo="$seo" :title="$seoTitle" :description="$seoDescription" :canonical="($seo->canonical_url ?? null) ?: $pageUrl" />
 @if($seoKeywords)
 <meta name="keywords" content="{{ $seoKeywords }}">
 @endif
@@ -98,7 +111,8 @@
 
     <x-slot:actions>
         <x-iz.button :href="$ctaUrl" icon="arrow-right">{{ __($t.'.cta_primary') }}</x-iz.button>
-        @unless($isSelling)<x-iz.button href="#regimes-especiais-isv" variant="secondary">{{ __('legalization_page.isv_regimes.nav') }}</x-iz.button>@endunless
+        @if($showPrices)<x-iz.button href="#precos" variant="secondary">{{ __('legalization_page.pricing.nav') }}</x-iz.button>@endif
+        @unless($isSelling)<x-iz.button href="#regimes-especiais-isv" :variant="$showPrices ? 'ghost' : 'secondary'">{{ __('legalization_page.isv_regimes.nav') }}</x-iz.button>@endunless
     </x-slot:actions>
 
     @if(filled($pageDescription))
