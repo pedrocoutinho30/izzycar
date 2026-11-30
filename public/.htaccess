@@ -5,6 +5,10 @@
 
     RewriteEngine On
 
+    # www -> domínio sem www (301): um só site para o Google; os canonical e o sitemap usam izzycar.pt
+    RewriteCond %{HTTP_HOST} ^www\.izzycar\.pt$ [NC]
+    RewriteRule ^ https://izzycar.pt%{REQUEST_URI} [L,R=301]
+
     # Serve WebP automaticamente se o browser suportar e o ficheiro .webp existir
     RewriteCond %{HTTP_ACCEPT} image/webp
     RewriteCond %{REQUEST_FILENAME} (.*)\.(jpe?g|png)$
