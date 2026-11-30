@@ -94,11 +94,14 @@
             <div class="iz-import-form__grid">
                 <x-iz.field name="brand" :label="__($f.'brand')" :placeholder="__($f.'brand_placeholder')" required maxlength="100" />
                 <x-iz.field name="model" :label="__($f.'model')" :placeholder="__($f.'model_placeholder')" required maxlength="100" />
-                <x-iz.field name="first_registration_date" type="date" :label="__($f.'first_registration_date')" :hint="__($f.'first_registration_hint')" required min="1900-01-01" :max="date('Y-m-d')" />
-                <x-iz.field name="origin_country" :label="__($f.'origin_country')" :placeholder="__($f.'origin_country_placeholder')" required maxlength="100" list="iz-origin-countries" />
                 <x-iz.field name="fuel" :label="__($f.'fuel')">
                     <x-iz.select :placeholder="__('forms.select')" :options="__('forms.fuel')" required />
                 </x-iz.field>
+                <x-iz.field name="origin_country" :label="__($f.'origin_country')" :placeholder="__($f.'origin_country_placeholder')" required maxlength="100"  />
+                
+                <x-iz.field name="first_registration_date" type="date" :label="__($f.'first_registration_date')" :hint="__($f.'first_registration_hint')" required min="1900-01-01" :max="date('Y-m-d')" />
+
+              
             </div>
             <datalist id="iz-origin-countries">
                 @foreach(['Alemanha', 'Bélgica', 'Espanha', 'França', 'Itália', 'Luxemburgo', 'Países Baixos', 'Reino Unido', 'Suíça'] as $country)
@@ -116,17 +119,18 @@
             <div class="iz-import-form__cond" data-legalization-entry @if($inPortugal === 'nao' && ! $hasEntryError) hidden @endif>
                 <x-iz.field name="entry_date" type="date" :label="__($f.'entry_date')" :hint="__($f.'entry_date_hint')" min="1900-01-01" :max="date('Y-m-d')" />
             </div>
-            <div class="iz-import-form__grid">
+            <div class="iz-import-form__group">
                 <x-iz.field name="has_coc" :label="__($f.'has_coc')" :hint="__($f.'has_coc_hint')">
                     <x-iz.select :placeholder="__('forms.select')" :options="__($o.'yes_no_unknown')" required />
                 </x-iz.field>
                 <x-iz.field name="inspection_done" :label="__($f.'inspection_done')">
                     <x-iz.select :placeholder="__('forms.select')" :options="__($o.'yes_no')" required />
                 </x-iz.field>
-            </div>
-            <x-iz.field name="isv_regime" :label="__($f.'isv_regime')" :hint="__($f.'isv_regime_hint')">
+                <x-iz.field name="isv_regime" :label="__($f.'isv_regime')" :hint="__($f.'isv_regime_hint')">
                 <x-iz.select :placeholder="__('forms.select')" :options="__($o.'isv_regime')" required />
             </x-iz.field>
+            </div>
+            
         </fieldset>
 
         {{-- Documentação e observações --}}
