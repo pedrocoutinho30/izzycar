@@ -20,6 +20,7 @@
         ['Possui COC', $resposta($pedido->has_coc)],
         ['Inspeção para matrícula', $resposta($pedido->inspection_done)],
         ['Regime especial de ISV', $pedido->regimeLabel()],
+        ['Modalidade de serviço', $pedido->servicePlanLabel() ?? '—'],
     ];
 @endphp
 

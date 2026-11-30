@@ -136,6 +136,10 @@
     </x-iz.section>
     @endunless
 
+    @unless($isSelling)
+    @include('frontend.partials.iz.legalization-pricing')
+    @endunless
+
     @if($faqItems)
     <x-slot:faq>
         <x-iz.faq :items="collect($faqItems)->map(fn ($i) => ['q' => $i['q'], 'a' => $i['a']])->all()" class="iz-reveal" />

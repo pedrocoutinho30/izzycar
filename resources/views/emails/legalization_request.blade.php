@@ -17,6 +17,10 @@
         ['Telefone', $pedido->phone],
     ]])
 
+    @if($pedido->servicePlanLabel())
+    @include('emails.partials.rows', ['title' => 'Modalidade', 'rows' => [['Serviço escolhido', $pedido->servicePlanLabel()]]])
+    @endif
+
     @include('emails.partials.rows', ['title' => 'Veículo', 'rows' => array_values(array_filter([
         ['Marca e modelo', $pedido->brand.' '.$pedido->model],
         ['Primeira matrícula', $pedido->first_registration_date->format('d/m/Y')],

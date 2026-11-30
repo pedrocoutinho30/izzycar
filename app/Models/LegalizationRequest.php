@@ -12,7 +12,7 @@ class LegalizationRequest extends Model
         'reference', 'client_id', 'name', 'email', 'phone',
         'brand', 'model', 'first_registration_date', 'origin_country', 'fuel',
         'in_portugal', 'entry_date', 'has_coc', 'inspection_done', 'isv_regime',
-        'documents', 'message', 'data_processing_consent', 'status', 'notes',
+        'service_plan', 'documents', 'message', 'data_processing_consent', 'status', 'notes',
     ];
 
     protected $casts = [
@@ -33,6 +33,12 @@ class LegalizationRequest extends Model
 
     /** Resposta sim/não/não sei. */
     public const RESPOSTAS = ['sim' => 'Sim', 'nao' => 'Não', 'nao_sei' => 'Não sei'];
+
+    /** Modalidades de serviço dos cartões de preços do site (chave = valor guardado em service_plan). */
+    public const SERVICE_PLANS = [
+        'standard' => 'Legalização Standard',
+        'completa' => 'Legalização Completa',
+    ];
 
     public const REGIMES = [
         'nao' => 'Não',
@@ -57,6 +63,11 @@ class LegalizationRequest extends Model
     public function regimeLabel(): string
     {
         return self::REGIMES[$this->isv_regime] ?? (string) $this->isv_regime;
+    }
+
+    public function servicePlanLabel(): ?string
+    {
+        return self::SERVICE_PLANS[$this->service_plan] ?? null;
     }
 
     public function fuelLabel(): string

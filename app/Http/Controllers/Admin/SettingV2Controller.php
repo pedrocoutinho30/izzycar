@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\LegalizationSettingsRequest;
 use App\Models\Setting;
 use App\Services\ThumbnailService;
+use App\Support\LegalizationPricing;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -58,6 +60,37 @@ class SettingV2Controller extends Controller
         ];
 
         return view('admin.v2.settings.index', compact('settings', 'stats'));
+    }
+
+    /** Secção "Legalizações": preços das modalidades da página pública (Standard e Completa). */
+    public function legalizations()
+    {
+        return view('admin.v2.settings.legalizations', [
+            'visible' => LegalizationPricing::visible(),
+            'standard' => LegalizationPricing::standard(),
+            'complete' => LegalizationPricing::complete(),
+        ]);
+    }
+
+    public function updateLegalizations(LegalizationSettingsRequest $request)
+    {
+        $v = $request->validated();
+
+        // Cada escrita via modelo invalida a cache das definições (Setting::booted), por isso o site vê já os novos valores.
+        $linhas = [
+            LegalizationPricing::KEY_VISIBLE => ['boolean', $request->boolean('prices_visible') ? '1' : '0'],
+            LegalizationPricing::KEY_STANDARD => ['number', $v['standard_price']],
+            LegalizationPricing::KEY_COMPLETE => ['number', $v['complete_price']],
+        ];
+        foreach ($linhas as $label => [$type, $value]) {
+            Setting::updateOrCreate(
+                ['label' => $label],
+                ['title' => LegalizationPricing::TITLES[$label], 'type' => $type, 'value' => (string) $value]
+            );
+        }
+
+        return redirect()->route('admin.v2.settings.legalizations')
+            ->with('success', 'Preços de legalização atualizados.');
     }
 
     public function create()

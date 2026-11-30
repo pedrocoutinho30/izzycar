@@ -13,7 +13,10 @@
     'title' => 'Configurações',
     'subtitle' => 'Gerir configurações do sistema',
     'actionHref' => route('admin.v2.settings.create'),
-    'actionLabel' => 'Nova Configuração'
+    'actionLabel' => 'Nova Configuração',
+    'action2Href' => route('admin.v2.settings.legalizations'),
+    'action2Label' => 'Legalizações',
+    'action2Icon' => 'bi-file-earmark-check'
 ])
 
 <!-- Stats Cards -->

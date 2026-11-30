@@ -23,7 +23,13 @@ class LegalizationRequestController extends Controller
 
     public function create()
     {
-        return view('frontend.legalization-form', ['sentRef' => session('legalization_request_ref')]);
+        // ?plano=standard|completa (CTAs dos cartões de preços) pré-seleciona a modalidade; valor desconhecido é ignorado.
+        $plano = request()->query('plano');
+
+        return view('frontend.legalization-form', [
+            'sentRef' => session('legalization_request_ref'),
+            'selectedPlan' => array_key_exists((string) $plano, LegalizationRequest::SERVICE_PLANS) ? $plano : null,
+        ]);
     }
 
     public function store(LegalizationRequestForm $request)
@@ -62,6 +68,7 @@ class LegalizationRequestController extends Controller
             'has_coc' => $data['has_coc'],
             'inspection_done' => $data['inspection_done'],
             'isv_regime' => $data['isv_regime'],
+            'service_plan' => $data['service_plan'] ?? null,
             'documents' => $paths,
             'message' => $data['message'] ?? null,
             'data_processing_consent' => true,
@@ -116,7 +123,8 @@ class LegalizationRequestController extends Controller
         LeadActivity::log(
             $client->id,
             'Pedido de legalização submetido',
-            "{$pedido->brand} {$pedido->model} ({$pedido->origin_country}), referência {$pedido->reference}.",
+            "{$pedido->brand} {$pedido->model} ({$pedido->origin_country}), referência {$pedido->reference}."
+                .($pedido->servicePlanLabel() ? " Modalidade: {$pedido->servicePlanLabel()}." : ''),
             'bi-file-earmark-check',
             'primary'
         );

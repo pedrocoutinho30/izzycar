@@ -58,6 +58,7 @@
         'badges' => array_values(array_filter([
             ['text' => $sl['label'], 'color' => $sl['color']],
             ['text' => $r->reference, 'color' => 'secondary'],
+            $r->servicePlanLabel() ? ['text' => $r->servicePlanLabel(), 'color' => 'warning text-dark'] : null,
             $r->isv_regime !== 'nao' ? ['text' => 'ISV: '.$r->regimeLabel(), 'color' => 'light text-dark'] : null,
         ])),
         'meta' => [

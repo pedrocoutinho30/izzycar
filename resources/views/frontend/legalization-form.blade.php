@@ -12,6 +12,14 @@
     $inPortugal = old('in_portugal');
     $hasEntryError = $errors->has('entry_date');
     $documentsError = $errors->first('documents') ?: $errors->first('documents.*');
+    // Opções da modalidade; com os preços ativos o nome leva o valor (os mesmos dos cartões da página de legalização).
+    $planOptions = collect(\App\Models\LegalizationRequest::SERVICE_PLANS)->keys()->mapWithKeys(fn ($k) => [
+        $k => __('legalization_page.pricing.plans.'.$k.'.name').(\App\Support\LegalizationPricing::visible()
+            ? ' · '.__('legalization_page.pricing.plans.'.$k.'.option_price', [
+                'price' => \App\Support\LegalizationPricing::money($k === 'standard' ? \App\Support\LegalizationPricing::standard() : \App\Support\LegalizationPricing::complete()),
+            ])
+            : ''),
+    ])->all();
     $consentChecked = request()->hasSession() && session()->hasOldInput() ? (bool) old('data_processing_consent') : true;
 
     $crumbs = [
@@ -61,6 +69,14 @@
         @include('frontend.partials._honeypot')
 
         <p class="iz-import-form__note">{{ __('forms.required_note') }}</p>
+
+        {{-- Modalidade de serviço (pré-selecionada por ?plano= a partir dos cartões de preços; opcional) --}}
+        <fieldset class="iz-import-form__group">
+            <legend class="iz-import-form__legend">{{ __('legalization_page.pricing.form.legend') }}</legend>
+            <x-iz.field name="service_plan" :label="__('legalization_page.pricing.form.label')" optional>
+                <x-iz.select :placeholder="__('legalization_page.pricing.form.placeholder')" :options="$planOptions" :value="$selectedPlan" />
+            </x-iz.field>
+        </fieldset>
 
         {{-- Contacto --}}
         <fieldset class="iz-import-form__group">

@@ -28,11 +28,11 @@ if (! function_exists('localized_route')) {
 }
 
 if (! function_exists('iz_money')) {
-    function iz_money(float $v, string $currency = 'EUR'): string
+    function iz_money(float $v, string $currency = 'EUR', int $decimals = 0): string
     {
         $f = new NumberFormatter(Locale::intl(), NumberFormatter::CURRENCY);
-        $f->setAttribute(NumberFormatter::MAX_FRACTION_DIGITS, 0);
-        $f->setAttribute(NumberFormatter::MIN_FRACTION_DIGITS, 0);
+        $f->setAttribute(NumberFormatter::MAX_FRACTION_DIGITS, $decimals);
+        $f->setAttribute(NumberFormatter::MIN_FRACTION_DIGITS, $decimals);
         // Metade para cima (27 900,50 → 27 901), como round()/number_format(): o preço mostrado, o do JSON-LD
         // (Offer.price) e o da meta description têm de coincidir. O ICU arredonda por omissão para o par.
         $f->setAttribute(NumberFormatter::ROUNDING_MODE, NumberFormatter::ROUND_HALFUP);

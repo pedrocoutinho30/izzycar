@@ -35,6 +35,7 @@ class LegalizationRequestForm extends FormRequest
             'has_coc' => 'required|in:sim,nao,nao_sei',
             'inspection_done' => 'required|in:sim,nao',
             'isv_regime' => ['required', Rule::in(array_keys(LegalizationRequest::REGIMES))],
+            'service_plan' => ['nullable', Rule::in(array_keys(LegalizationRequest::SERVICE_PLANS))],
             'documents' => 'nullable|array|max:10',
             'documents.*' => 'file|mimes:pdf,jpg,jpeg,png,webp|max:8192',
             'message' => 'nullable|string|max:2000',

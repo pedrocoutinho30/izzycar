@@ -93,6 +93,67 @@ return [
         ],
     ],
 
+    // Secção de preços (x-iz: cartões Standard e Completa). Os VALORES vêm das definições do backoffice
+    // (App\Support\LegalizationPricing) e são partilhados por todos os idiomas; aqui fica só o texto.
+    'pricing' => [
+        'title' => 'Escolha a solução de legalização ideal para si',
+        'subtitle' => 'Preços transparentes, acompanhamento personalizado e todo o processo tratado por profissionais.',
+        'recommended' => 'Recomendado',
+        'includes_title' => 'Inclui',
+        'excludes_title' => 'Não inclui',
+        'plans' => [
+            'standard' => [
+                'name' => 'Legalização Standard',
+                'intro' => 'Ideal para quem pretende delegar todo o tratamento administrativo da legalização da sua viatura.',
+                'vat_included' => 'IVA incluído',
+                'option_price' => ':price IVA incluído',
+                'includes' => [
+                    'Análise e validação da documentação;',
+                    'Preenchimento e submissão da DAV;',
+                    'Tratamento do processo de ISV;',
+                    'Tratamento do processo junto do IMT, incluindo as taxas oficiais;',
+                    'Tratamento do registo automóvel, incluindo as taxas de registo;',
+                    'Acompanhamento personalizado durante todo o processo.',
+                ],
+                'excludes' => [
+                    'ISV;',
+                    'Inspeção B;',
+                    'Chapas de matrícula;',
+                    'Despesas extraordinárias.',
+                ],
+                'cta' => 'Pedir legalização',
+            ],
+            'completa' => [
+                'name' => 'Legalização Completa',
+                'intro' => 'Uma solução completa para quem pretende legalizar a sua viatura com um preço definido e sem surpresas nos processos abrangidos.',
+                'vat_included' => 'IVA incluído',
+                'option_price' => ':price IVA incluído',
+                'includes' => [
+                    'Tudo o que está incluído na Legalização Standard;',
+                    'Custo da inspeção B;',
+                    'Chapas de matrícula;',
+                    'Acompanhamento até à conclusão do processo.',
+                ],
+                'excludes' => [
+                    'ISV;',
+                    'Obtenção do COC, quando necessário;',
+                    'Homologações especiais;',
+                    'Transporte da viatura;',
+                    'Inspeções adicionais ou reinspeções;',
+                    'Outras despesas extraordinárias.',
+                ],
+                'cta' => 'Pedir legalização completa',
+            ],
+        ],
+        'note' => 'Os preços apresentados aplicam-se a veículos ligeiros de passageiros provenientes da União Europeia, em regime normal de legalização, com documentação completa e homologação nacional disponível. O ISV não está incluído. Processos especiais ou despesas adicionais estão sujeitos a orçamento personalizado.',
+        'simulator_link' => 'Estime o custo total no simulador de ISV',
+        'form' => [
+            'legend' => 'Modalidade de serviço',
+            'label' => 'Modalidade',
+            'placeholder' => 'Ainda não decidi',
+        ],
+    ],
+
     'cta' => [
         'title' => 'Pronto para legalizar o seu veículo?',
         'text' => 'Receba uma proposta personalizada, sem compromisso.',

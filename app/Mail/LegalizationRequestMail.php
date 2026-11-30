@@ -25,7 +25,9 @@ class LegalizationRequestMail extends Mailable
     {
         return new Envelope(
             replyTo: [new Address($this->pedido->email, $this->pedido->name)],
-            subject: "Novo pedido de legalização — {$this->pedido->brand} {$this->pedido->model} ({$this->pedido->reference})",
+            subject: "Novo pedido de legalização"
+                .($this->pedido->servicePlanLabel() ? " ({$this->pedido->servicePlanLabel()})" : '')
+                ." — {$this->pedido->brand} {$this->pedido->model} ({$this->pedido->reference})",
         );
     }
 

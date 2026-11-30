@@ -1433,3 +1433,26 @@ html:not(.iz-quote-js) .iz-quote-dialog__close, .iz-quote-dialog[data-static] .i
 .iz-related__list { display: grid; gap: var(--iz-s-2) var(--iz-s-6); margin: 0; padding: 0; list-style: none; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
 .iz-related__link { display: flex; align-items: center; min-height: var(--iz-tap); font-weight: 600; color: var(--iz-accent); text-decoration: underline 1px transparent; text-underline-offset: 0.25em; transition: text-decoration-color var(--iz-dur) var(--iz-ease); }
 .iz-related__link:hover { color: var(--iz-text); text-decoration-color: currentColor; }
+
+/* ---------- Preços de legalização (frontend.legalization, partial legalization-pricing; classes iz-pricing-) ---------- */
+.iz-pricing__grid { display: grid; gap: var(--iz-s-6); margin-top: var(--iz-s-10); align-items: stretch; }
+@media (min-width: 900px) { .iz-pricing__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--iz-s-8); } }
+.iz-pricing__card { display: flex; flex-direction: column; padding: clamp(var(--iz-s-6), 3vw, var(--iz-s-10)); background: var(--iz-bg); border: 1px solid var(--iz-line); border-radius: var(--iz-radius); }
+.iz-pricing__card--featured { border-color: var(--iz-accent-light); box-shadow: 0 0 0 1px var(--iz-accent-light); }
+.iz-pricing__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--iz-s-3); }
+.iz-pricing__name { font-size: var(--iz-fs-h3); font-weight: 600; letter-spacing: -0.005em; }
+.iz-pricing__badge { padding: 2px var(--iz-s-3); border: 1px solid var(--iz-accent); border-radius: var(--iz-radius-pill); font-size: var(--iz-fs-xs); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--iz-accent); }
+.iz-pricing__intro { margin-top: var(--iz-s-3); color: var(--iz-muted); }
+.iz-pricing__price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--iz-s-2); margin: var(--iz-s-6) 0 var(--iz-s-8); padding-bottom: var(--iz-s-6); border-bottom: 1px solid var(--iz-line); }
+.iz-pricing__amount { font-family: var(--iz-font-title); font-size: var(--iz-fs-h2); font-weight: 700; line-height: var(--iz-lh-tight); letter-spacing: -0.02em; }
+.iz-pricing__suffix { font-weight: 600; }
+.iz-pricing__detail { flex-basis: 100%; margin-top: var(--iz-s-1); font-size: var(--iz-fs-sm); color: var(--iz-muted); }
+.iz-pricing__list-title { margin-bottom: var(--iz-s-3); font-size: var(--iz-fs-xs); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--iz-muted); }
+.iz-pricing__list { margin: 0 0 var(--iz-s-8); padding: 0; list-style: none; }
+.iz-pricing__list li { display: flex; align-items: flex-start; gap: var(--iz-s-3); padding-block: var(--iz-s-2); font-size: var(--iz-fs-sm); }
+.iz-pricing__icon { flex: none; margin-top: 2px; color: var(--iz-accent); }
+.iz-pricing__list--excluded li { color: var(--iz-muted); }
+.iz-pricing__list--excluded .iz-pricing__icon { color: var(--iz-line-strong); }
+.iz-pricing__cta { margin-top: auto; justify-content: center; }
+.iz-pricing__note { max-width: var(--iz-measure); margin-top: var(--iz-s-8); font-size: var(--iz-fs-sm); color: var(--iz-muted); }
+.iz-pricing__simulator { margin-top: var(--iz-s-4); }

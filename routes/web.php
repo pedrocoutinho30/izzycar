@@ -881,6 +881,9 @@ Route::prefix('gestao')->middleware(['auth', 'restrictAngariador', 'authorizeRes
     // ============================================================
     Route::prefix('v2/settings')->name('admin.v2.settings.')->group(function () {
         Route::get('/', [App\Http\Controllers\Admin\SettingV2Controller::class, 'index'])->name('index');
+        // Secção "Legalizações" (antes de /{id}, para o PUT não ser apanhado por update)
+        Route::get('/legalizacoes', [App\Http\Controllers\Admin\SettingV2Controller::class, 'legalizations'])->name('legalizations');
+        Route::put('/legalizacoes', [App\Http\Controllers\Admin\SettingV2Controller::class, 'updateLegalizations'])->name('legalizations.update');
         Route::get('/create', [App\Http\Controllers\Admin\SettingV2Controller::class, 'create'])->name('create');
         Route::post('/', [App\Http\Controllers\Admin\SettingV2Controller::class, 'store'])->name('store');
         Route::get('/{id}/edit', [App\Http\Controllers\Admin\SettingV2Controller::class, 'edit'])->name('edit');
