@@ -23,8 +23,8 @@ Disallow: /newsletter/
 Disallow: /definir-password
 Disallow: /registo-angariador
 
-# Parâmetros de filtro/paginação duplicados (evita conteúdo duplicado)
+# Endpoint JSON dos filtros (não é uma página). A paginação não se bloqueia: o conteúdo das páginas
+# seguintes tem de ser descoberto pelo Google (cada página com ligações rastreáveis e canonical próprio).
 Disallow: /viaturas-filtradas
-Disallow: /*?*page=
 
 Sitemap: https://izzycar.pt/sitemap.xml

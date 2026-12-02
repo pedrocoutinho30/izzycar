@@ -86,10 +86,12 @@ class SeoCrawlTest extends TestCase
         }
         foreach ([
             '/gestao/', '/api/', '/proposta/', '/legalizacao/estado/', '/simulador-custos/resultado/',
-            '/newsletter/', '/definir-password', '/registo-angariador', '/viaturas-filtradas', '/*?*page=',
+            '/newsletter/', '/definir-password', '/registo-angariador', '/viaturas-filtradas',
         ] as $path) {
             $this->assertContains('Disallow: '.$path, $lines);
         }
+        // A paginação não se bloqueia: o Google tem de chegar aos conteúdos das páginas seguintes.
+        $this->assertNotContains('Disallow: /*?*page=', $lines);
         $this->assertContains('Sitemap: https://izzycar.pt/sitemap.xml', $lines);
     }
 
