@@ -14,6 +14,7 @@
 
 @include('components.admin.stats-cards', [
     'stats' => [
+        ['title' => 'Pedidos de cotação', 'value' => $pedidosCotacao, 'icon' => 'bi-inbox', 'color' => 'secondary'],
         ['title' => 'Processos', 'value' => $processosTotal, 'icon' => 'bi-check2-circle', 'color' => 'primary'],
         ['title' => 'Em curso', 'value' => $processosEmCurso, 'icon' => 'bi-arrow-repeat', 'color' => 'info'],
         ['title' => 'Concluídos', 'value' => $processosConcluidos, 'icon' => 'bi-patch-check', 'color' => 'success'],

@@ -30,6 +30,8 @@ class AngariadorController extends Controller
 
         // Processos do angariador por estado (só contagens, sem dados do cliente).
         $processos = ConvertedProposal::whereHas('client', fn ($q) => $q->where('owner_id', Auth::id()))->get();
+        // Pedidos de cotação (formulário de importação) que chegaram pelo link/código deste angariador.
+        $metrics['pedidosCotacao'] = FormProposal::whereHas('client', fn ($q) => $q->where('owner_id', Auth::id()))->count();
         $metrics['processosTotal'] = $processos->count();
         $metrics['processosCancelados'] = $processos->filter->isCancelled()->count();
         $metrics['processosConcluidos'] = $processos->reject->isCancelled()->where('status', 'Concluido')->count();
