@@ -18,10 +18,4 @@ class LoginSemLimiteTest extends TestCase
             $this->assertStringNotContainsStringIgnoringCase('tentativas', session('errors')->first('email'));
         }
     }
-
-    public function test_registo_de_angariador_nao_tem_throttle(): void
-    {
-        $route = app('router')->getRoutes()->getByName('public.angariador.register.store');
-        $this->assertSame([], array_values(array_filter($route->gatherMiddleware(), fn ($m) => is_string($m) && (str_starts_with($m, 'throttle') || $m === 'antispam'))));
-    }
 }

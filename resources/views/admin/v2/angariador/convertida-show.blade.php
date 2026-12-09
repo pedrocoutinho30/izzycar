@@ -9,19 +9,19 @@
     $valorFinal = $converted->proposal?->totalCost();
 @endphp
 
-@section('title', 'Cotação convertida — ' . $veiculo)
+@section('title', 'Processo #' . $converted->id)
 
 @section('content')
 
 @include('components.admin.page-header', [
     'breadcrumbs' => [
         ['icon' => 'bi bi-house-door', 'label' => 'Início', 'href' => route('admin.angariador.dashboard')],
-        ['icon' => '', 'label' => 'Cotações convertidas', 'href' => route('admin.angariador.convertidas')],
-        ['icon' => '', 'label' => $veiculo ?: 'Cotação convertida'],
+        ['icon' => '', 'label' => 'Processos', 'href' => route('admin.angariador.convertidas')],
+        ['icon' => '', 'label' => 'Processo #' . $converted->id],
     ],
-    'title' => $veiculo ?: 'Cotação convertida',
+    'title' => $veiculo ?: 'Processo #' . $converted->id,
     'titleBrandLogo' => $converted->brand,
-    'subtitle' => 'Cliente: ' . ($converted->client->name ?? '—') . ' · convertida em ' . $converted->created_at->format('d/m/Y'),
+    'subtitle' => 'Processo #' . $converted->id . ' · iniciado em ' . $converted->created_at->format('d/m/Y'),
 ])
 
 <div class="row g-4">
@@ -33,7 +33,7 @@
             </div>
             <div class="p-3">
                 @if($cancelada)
-                <div class="alert alert-danger mb-3"><i class="bi bi-x-circle me-1"></i> Esta cotação convertida foi cancelada.</div>
+                <div class="alert alert-danger mb-3"><i class="bi bi-x-circle me-1"></i> Este processo foi cancelado.</div>
                 @endif
                 <ul class="list-unstyled mb-0">
                     @foreach($etapas as $i => $etapa)
@@ -66,25 +66,6 @@
                 @else
                 <span class="text-muted">Sem valor associado.</span>
                 @endif
-            </div>
-        </div>
-
-        <div class="modern-card mb-4">
-            <div class="modern-card-header">
-                <h5 class="modern-card-title"><i class="bi bi-link-45deg"></i> O que o cliente vê</h5>
-            </div>
-            <div class="p-3 d-grid gap-2">
-                <a href="{{ $converted->trackingUrl() }}" target="_blank" class="btn btn-primary-modern">
-                    <i class="bi bi-clock-history me-1"></i> Acompanhamento do cliente
-                </a>
-                @if($converted->proposal?->proposal_code)
-                <a href="{{ route('proposals.detail', $converted->proposal->proposal_code) }}" target="_blank" class="btn btn-secondary-modern">
-                    <i class="bi bi-file-earmark-text me-1"></i> Ver a cotação
-                </a>
-                @endif
-                <a href="{{ route('admin.angariador.leads.show', $converted->client_id) }}" class="btn btn-secondary-modern">
-                    <i class="bi bi-person me-1"></i> Ver a lead
-                </a>
             </div>
         </div>
     </div>

@@ -50,7 +50,7 @@ return [
         'program' => 'Programa de Angariadores',
         'title' => 'Torna-te Angariador Izzycar',
         'lead' => 'Não precisas de saber nada sobre importação de carros. Só precisas de conhecer pessoas interessadas — nós tratamos de tudo o resto, da pesquisa à entrega chave na mão.',
-        'apply' => 'Candidatar-me a Angariador',
+        'apply' => 'Contactar a Izzycar',
         'see_how' => 'Ver Como Funciona',
         'why' => [
             'eyebrow' => 'Porque Ser Angariador',
@@ -68,7 +68,7 @@ return [
             'title' => 'Do Registo à Comissão em 4 Passos',
             'subtitle' => 'Sem burocracia, sem necessidade de dedicação a tempo inteiro.',
             'steps' => [
-                ['title' => 'Candidata-te', 'text' => 'Preenches o formulário de candidatura. A nossa equipa analisa o teu registo e ativa a tua conta.'],
+                ['title' => 'Fala connosco', 'text' => 'Contacta a Izzycar. A nossa equipa avalia o teu perfil e, se avançarmos, cria a tua conta de angariador.'],
                 ['title' => 'Recebe o Teu Link', 'text' => 'Depois de aprovado, recebes um código pessoal e um link único para partilhares com quem conheces.'],
                 ['title' => 'Partilha e Acompanha', 'text' => 'Envias o teu link a quem tem interesse em importar um carro e acompanhas cada lead e proposta no teu painel.'],
                 ['title' => 'Recebe a Tua Comissão', 'text' => 'Quando o negócio se fecha e o carro é entregue, a tua comissão é paga até 48 horas depois.'],

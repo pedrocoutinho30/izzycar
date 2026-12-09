@@ -61,7 +61,7 @@ class SendFollowupReminder extends Command
         // os follow-ups que lhe pertencem (uma lead sem angariador não gera
         // este segundo email).
         $followups
-            ->filter(fn (Client $lead) => $lead->owner && $lead->owner->email)
+            ->filter(fn (Client $lead) => $lead->owner && $lead->owner->email && ! $lead->owner->isAngariadorOnly())
             ->groupBy('owner_id')
             ->each(function ($ownerFollowups) use ($dataFormatada) {
                 $owner = $ownerFollowups->first()->owner;

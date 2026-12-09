@@ -162,6 +162,9 @@ class PhaseThreeFunnelTest extends TestCase
     {
         $this->client(['name' => 'Cliente Secreto', 'email' => 'segredo@example.com']);
         $angariador = $this->backofficeUser('angariador', ['referral_code' => 'ANG1']);
+        // Com outro perfil além de angariador deixa de ser "angariador puro" (que só vê processos)
+        // e usa estas rotas, que continuam a filtrar pelo dono.
+        $angariador->assignRole('cms');
 
         $response = $this->actingAs($angariador)
             ->post(route('admin.angariador.leads.store'), ['name' => 'Lead', 'email' => 'SEGREDO@example.com']);

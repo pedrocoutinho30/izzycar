@@ -4,8 +4,6 @@ namespace Tests\Feature;
 
 use App\Models\Client;
 use App\Models\ConvertedProposal;
-use App\Models\FormProposal;
-use App\Models\LeadActivity;
 use App\Models\Proposal;
 use App\Models\StatusProposalHistory;
 use Illuminate\Support\Facades\Cache;
@@ -58,18 +56,21 @@ class AngariadorPortalTest extends TestCase
         $this->assertSame(26071.0, $this->proposal($this->meuCliente, 'AA00000001')->totalCost());
     }
 
-    public function test_angariador_lists_only_converted_quotes_of_own_clients(): void
+    public function test_angariador_lists_only_own_processes_without_client_data(): void
     {
         $this->converted($this->meuCliente, $this->proposal($this->meuCliente, 'AA00000001'));
-        $this->converted($this->clienteDoOutro, $this->proposal($this->clienteDoOutro, 'BB00000001'));
+        $outro = $this->converted($this->clienteDoOutro, $this->proposal($this->clienteDoOutro, 'BB00000001'));
 
         $this->actingAs($this->angariador)->get(route('admin.angariador.convertidas'))
             ->assertOk()
-            ->assertSee('Cliente Meu')
-            ->assertDontSee('Cliente Alheio');
+            ->assertSee('Audi A4')
+            ->assertSee('Transporte')
+            ->assertDontSee('Cliente Meu')
+            ->assertDontSee('Cliente Alheio')
+            ->assertDontSee('Processo #' . $outro->id);
     }
 
-    public function test_detail_shows_status_and_final_value_but_not_the_cost_breakdown(): void
+    public function test_detail_shows_status_and_final_value_but_not_client_nor_cost_breakdown(): void
     {
         $converted = $this->converted($this->meuCliente, $this->proposal($this->meuCliente, 'AA00000001'));
         StatusProposalHistory::create(['converted_proposal_id' => $converted->id, 'old_status' => 'Iniciada', 'new_status' => 'Transporte']);
@@ -77,95 +78,63 @@ class AngariadorPortalTest extends TestCase
         $response = $this->actingAs($this->angariador)->get(route('admin.angariador.convertidas.show', $converted->id))
             ->assertOk()
             ->assertSee('Transporte')
-            ->assertSee('26.071 €', false);
+            ->assertSee('26.071 €', false)
+            ->assertDontSee('Cliente Meu')
+            ->assertDontSee('AA00000001')
+            ->assertDontSee('/gestao/angariador/leads', false);
 
         foreach (['777', '4321', '4.321', '1234', '1.234', 'nota interna secreta'] as $interno) {
             $response->assertDontSee($interno);
         }
     }
 
-    public function test_angariador_cannot_open_the_converted_quote_of_another_angariador(): void
+    public function test_angariador_cannot_open_the_process_of_another_angariador(): void
     {
         $converted = $this->converted($this->clienteDoOutro, $this->proposal($this->clienteDoOutro, 'BB00000001'));
 
         $this->actingAs($this->angariador)->get(route('admin.angariador.convertidas.show', $converted->id))->assertNotFound();
     }
 
-    public function test_quotes_page_is_scoped_and_shows_the_total(): void
+    public function test_commissions_page_does_not_show_the_client_name(): void
     {
-        $this->proposal($this->meuCliente, 'AA00000001');
-        $this->proposal($this->clienteDoOutro, 'BB00000001');
+        $converted = $this->converted($this->meuCliente, $this->proposal($this->meuCliente, 'AA00000001'));
+        $converted->forceFill(['owner_id' => $this->angariador->id])->save();
 
-        $this->actingAs($this->angariador)->get(route('admin.angariador.cotacoes'))
+        $this->actingAs($this->angariador)->get(route('admin.angariador.comissoes'))
             ->assertOk()
-            ->assertSee('Cliente Meu')
-            ->assertSee('26.071 €', false)
-            ->assertDontSee('Cliente Alheio');
+            ->assertSee('Processo')
+            ->assertSee('#' . $converted->id)
+            ->assertDontSee('Cliente Meu');
     }
 
-    public function test_old_urls_redirect_to_the_new_pages(): void
-    {
-        $this->actingAs($this->angariador)->get(route('admin.angariador.propostas'))->assertRedirect('/gestao/angariador/cotacoes');
-        $this->actingAs($this->angariador)->get(route('admin.angariador.formularios'))->assertRedirect('/gestao/angariador/leads');
-    }
-
-    public function test_lead_page_shows_import_requests_quotes_and_converted_quotes_of_that_lead_only(): void
-    {
-        $lead = Client::create(['name' => 'Lead Dela', 'is_lead' => true, 'lead_status' => 'qualificada', 'owner_id' => $this->angariador->id]);
-        FormProposal::forceCreate(['name' => 'Lead Dela', 'phone' => '912345678', 'email' => 'lead@example.com', 'client_id' => $lead->id, 'title' => 'Pedido do BMW', 'status' => 'novo']);
-        FormProposal::forceCreate(['name' => 'Cliente Alheio', 'phone' => '913333333', 'email' => 'alheio@example.com', 'client_id' => $this->clienteDoOutro->id, 'title' => 'Pedido alheio', 'status' => 'novo']);
-        $proposal = $this->proposal($lead, 'AA00000001');
-        $this->converted($lead, $proposal);
-
-        $this->actingAs($this->angariador)->get(route('admin.angariador.leads.show', $lead->id))
-            ->assertOk()
-            ->assertSee('Pedidos de importação')
-            ->assertSee('Pedido do BMW')
-            ->assertDontSee('Pedido alheio')
-            ->assertSee('Cotações convertidas')
-            ->assertSee('26.071 €', false);
-    }
-
-    public function test_menu_uses_the_new_names(): void
+    public function test_dashboard_and_menu_only_offer_processes_and_commissions(): void
     {
         $this->actingAs($this->angariador)->get(route('admin.angariador.dashboard'))
             ->assertOk()
-            ->assertSee('Cotações convertidas')
-            ->assertSee('/gestao/angariador/cotacoes', false)
-            ->assertDontSee('/gestao/angariador/formularios', false);
+            ->assertSee('/gestao/angariador/cotacoes-convertidas', false)
+            ->assertSee('/gestao/angariador/comissoes', false)
+            ->assertDontSee('/gestao/angariador/leads', false)
+            ->assertDontSee('/gestao/angariador/cotacoes"', false);
     }
 
-    public function test_timeline_shows_only_the_angariadors_own_entries(): void
+    public function test_lead_and_client_areas_are_forbidden_for_a_pure_angariador(): void
     {
         $lead = Client::create(['name' => 'Lead Dela', 'is_lead' => true, 'lead_status' => 'nova', 'owner_id' => $this->angariador->id]);
 
-        // Eventos que o angariador não deve ver: sistema e equipa.
-        LeadActivity::log($lead->id, 'Proprietário da lead alterado para: Josué');
-        LeadActivity::create(['client_id' => $lead->id, 'user_id' => $this->outro->id, 'type' => 'note', 'title' => 'Nota da equipa', 'icon' => 'bi-sticky-fill', 'color' => 'warning']);
+        foreach ([
+            route('admin.angariador.leads'),
+            route('admin.angariador.leads.kanban'),
+            route('admin.angariador.leads.show', $lead->id),
+            route('admin.angariador.cotacoes'),
+            route('admin.angariador.manual'),
+        ] as $url) {
+            $this->actingAs($this->angariador)->get($url)->assertForbidden();
+        }
 
-        // O que ele próprio faz.
-        $this->actingAs($this->angariador)->post(route('admin.angariador.leads.activity', $lead->id), ['type' => 'call', 'title' => 'Liguei ao cliente'])->assertRedirect();
-        $this->actingAs($this->angariador)->postJson(route('admin.angariador.leads.status', $lead->id), ['status' => 'em_contacto'])->assertOk();
-        $this->actingAs($this->angariador)->post(route('admin.angariador.leads.followup', $lead->id), ['next_followup_at' => now()->addDay()->format('Y-m-d H:i')])->assertRedirect();
-
-        $this->actingAs($this->angariador)->get(route('admin.angariador.leads.show', $lead->id))
-            ->assertOk()
-            ->assertSee('Liguei ao cliente')
-            ->assertSee('Estado alterado: Nova → Em Contacto')
-            ->assertSee('Follow-up agendado para')
-            ->assertDontSee('Proprietário da lead alterado')
-            ->assertDontSee('Nota da equipa');
-    }
-
-    public function test_kanban_card_shows_only_the_angariadors_last_activity(): void
-    {
-        $lead = Client::create(['name' => 'Lead Dela', 'is_lead' => true, 'lead_status' => 'nova', 'owner_id' => $this->angariador->id]);
-        LeadActivity::create(['client_id' => $lead->id, 'user_id' => $this->angariador->id, 'type' => 'note', 'title' => 'Minha nota', 'icon' => 'bi-sticky-fill', 'color' => 'warning']);
-        LeadActivity::log($lead->id, 'Evento interno da equipa');
-
-        $this->actingAs($this->angariador)->get(route('admin.angariador.leads.kanban'))
-            ->assertOk()
-            ->assertSee('Minha nota')
-            ->assertDontSee('Evento interno da equipa');
+        $this->actingAs($this->angariador)->post(route('admin.angariador.leads.store'), ['name' => 'Nova'])->assertForbidden();
+        $this->actingAs($this->angariador)->postJson(route('admin.angariador.leads.status', $lead->id), ['status' => 'fria'])->assertForbidden();
+        $this->actingAs($this->angariador)->post(route('admin.angariador.leads.activity', $lead->id), ['type' => 'note', 'title' => 'x'])->assertForbidden();
+        $this->actingAs($this->angariador)->post(route('admin.angariador.leads.followup', $lead->id), ['next_followup_at' => now()->addDay()->format('Y-m-d H:i')])->assertForbidden();
+        $this->actingAs($this->angariador)->get(route('admin.v2.clients.index'))->assertForbidden();
     }
 }

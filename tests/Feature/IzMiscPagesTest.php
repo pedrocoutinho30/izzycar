@@ -275,12 +275,12 @@ class IzMiscPagesTest extends TestCase
             'Uma Forma Simples de Ganhar Dinheiro Extra', 'Zero Conhecimento Técnico', 'O Teu Link Pessoal',
             'fica associada a ti durante 30 dias', 'Comissão Por Cada Negócio', 'paga até 48 horas após a entrega do veículo ao cliente',
             'Tudo Num Painel', 'id="como-funciona"', 'href="#como-funciona"', 'Do Registo à Comissão em 4 Passos',
-            'Candidata-te', 'Recebe o Teu Link', 'Partilha e Acompanha', 'Recebe a Tua Comissão',
+            'Fala connosco', 'Recebe o Teu Link', 'Partilha e Acompanha', 'Recebe a Tua Comissão',
             '100€', 'por cada proposta convertida em negócio',
             'Valor de referência, gerado automaticamente quando a lead aceita a proposta e pago até 48h após a entrega do veículo.',
             'Tudo o Que Precisas, Num Só Lugar', 'Comissão Pendente &amp; Recebida',
             'Pronto Para Começares a Ganhar?',
-            'href="' . route('public.angariador.register') . '"', 'Candidatar-me a Angariador',
+            'href="mailto:geral@izzycar.pt"', 'Contactar a Izzycar',
             'href="' . route('public.manual.angariador') . '"', 'Já Sou Angariador — Ver Manual',
             'href="' . route('login') . '"', 'Iniciar Sessão',
         ]);
@@ -306,52 +306,8 @@ class IzMiscPagesTest extends TestCase
             'img/manual/painel.png', 'img/manual/leads.png', 'img/manual/contactos.png', 'img/manual/comissoes.png',
             'Quando é Paga', 'Pagamento efetuado até <strong>48 horas</strong> após a entrega.',
             'Respeitar a confidencialidade', 'Quero Ser Angariador Izzycar',
-            'href="' . route('public.angariador.register') . '"',
+            'href="mailto:geral@izzycar.pt"',
         ]);
-    }
-
-    public function test_angariador_registration_form_keeps_its_contract(): void
-    {
-        $html = $this->get(route('public.angariador.register'))->assertOk()->getContent();
-
-        $this->assertSame(1, substr_count($html, '<h1'));
-        $this->assertStringContainsString('<title>Candidatura a Angariador - Izzycar</title>', $html);
-        $this->assertStringNotContainsString('noindex', $html);
-        $this->assertMatchesRegularExpression('/<form method="POST" action="' . preg_quote(route('public.angariador.register.store'), '/') . '" enctype="multipart\/form-data"/', $html);
-        $this->assertSeeAll($html, [
-            'name="_token"', 'name="company_website"', 'name="_form_started"',
-            'Candidatura a Angariador', 'Junte-se ao programa de angariadores Izzycar',
-            'Documento de identificação', 'Cartão de cidadão, passaporte ou carta de condução. JPG, PNG ou PDF, até 5 MB cada.',
-            'Usamos o documento apenas para confirmar a sua identidade; fica guardado de forma privada e só a administração o consulta.',
-            'Enviar Candidatura', 'Ainda não sabe como funciona?',
-            'href="' . route('public.angariador.landing') . '"', 'Conheça o programa de angariadores',
-        ]);
-        foreach (['name', 'last_name', 'email', 'phone', 'location', 'nif', 'iban', 'message', 'documento_frente', 'documento_verso'] as $name) {
-            $this->assertStringContainsString('name="' . $name . '"', $html);
-        }
-        foreach (['name', 'last_name', 'email', 'phone', 'documento_frente', 'documento_verso'] as $name) {
-            $this->assertMatchesRegularExpression('/<(input|textarea)[^>]*name="' . $name . '"[^>]*required/', $html, "required em $name");
-        }
-        $this->assertSame(2, substr_count($html, 'accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf"'));
-    }
-
-    public function test_angariador_registration_shows_success_errors_and_old_input(): void
-    {
-        $this->withSession(['success' => 'Candidatura enviada com sucesso! A nossa equipa vai analisar o seu registo e entrará em contacto em breve.'])
-            ->get(route('public.angariador.register'))->assertOk()
-            ->assertSee('Candidatura enviada com sucesso!');
-
-        $this->from(route('public.angariador.register'))
-            ->post(route('public.angariador.register.store'), ['name' => 'Rita', 'email' => 'nao-e-email', '_form_started' => time() - 10])
-            ->assertRedirect(route('public.angariador.register'))
-            ->assertSessionHasErrors(['last_name', 'email', 'phone', 'documento_frente', 'documento_verso']);
-
-        $this->followingRedirects()
-            ->from(route('public.angariador.register'))
-            ->post(route('public.angariador.register.store'), ['name' => 'Rita', '_form_started' => time() - 10])
-            ->assertOk()
-            ->assertSee('Envie a frente do documento de identificação.')
-            ->assertSee('value="Rita"', false);
     }
 
     public function test_newsletter_confirmation_pages(): void
@@ -413,7 +369,6 @@ class IzMiscPagesTest extends TestCase
             'expirada' => [$this->get(route('proposals.detail', 'EXP99999'))->assertOk()->getContent(), ['noindex, nofollow'], 'full'],
             'linha do tempo' => [$this->get($converted->fresh()->trackingUrl())->assertOk()->getContent(), ['noindex, nofollow'], 'full'],
             'seja angariador' => [$this->get(route('public.angariador.landing'))->assertOk()->getContent(), [], 'full'],
-            'registo' => [$this->get(route('public.angariador.register'))->assertOk()->getContent(), ['index, follow'], 'bare'],
             'newsletter confirmada' => [$this->get(NewsletterLinks::confirm($client->id))->assertOk()->getContent(), ['noindex'], 'bare'],
             'newsletter inválida' => [$this->get(route('newsletter.confirm', $client->id))->assertForbidden()->getContent(), ['noindex'], 'bare'],
             'newsletter cancelada' => [$this->get(NewsletterLinks::unsubscribe('ana@example.com'))->assertOk()->getContent(), ['index, follow'], 'bare'],
@@ -521,27 +476,6 @@ class IzMiscPagesTest extends TestCase
         $this->assertStringNotContainsString('material-symbols-outlined', $html);
         $this->assertSame(4, substr_count($html, '<summary'));
         $this->assertMatchesRegularExpression('/<summary[^>]*>\s*<h2/', $html);
-    }
-
-    public function test_angariador_registration_uses_accessible_fields(): void
-    {
-        $html = $this->get(route('public.angariador.register'))->assertOk()->getContent();
-
-        foreach (['name', 'last_name', 'email', 'phone', 'location', 'nif', 'iban', 'message', 'documento_frente', 'documento_verso'] as $name) {
-            $this->assertMatchesRegularExpression('/<label for="' . $name . '"/', $html, "label de $name");
-            $this->assertMatchesRegularExpression('/id="' . $name . '"/', $html, "id de $name");
-        }
-        $this->assertStringContainsString(__('forms.required_note'), $html);
-        $this->assertStringContainsString('class="iz-input"', $html);
-        $this->assertStringNotContainsString('form-control', $html);
-
-        $html = $this->followingRedirects()
-            ->from(route('public.angariador.register'))
-            ->post(route('public.angariador.register.store'), ['name' => 'Rita', '_form_started' => time() - 10])
-            ->assertOk()->getContent();
-        $this->assertMatchesRegularExpression('/name="last_name"[^>]*aria-invalid="true"/', $html);
-        $this->assertMatchesRegularExpression('/id="documento_frente-error"[^>]*>Envie a frente do documento de identificação\./', $html);
-        $this->assertStringContainsString('role="alert"', $html);
     }
 
     public function test_coming_soon_has_one_h1_and_no_tracking_before_consent(): void

@@ -1,21 +1,21 @@
 @extends('layouts.admin-v2')
 
-@section('title', 'As Minhas Cotações Convertidas')
+@section('title', 'Os Meus Processos')
 
 @section('content')
 
 @include('components.admin.page-header', [
     'breadcrumbs' => [
         ['icon' => 'bi bi-house-door', 'label' => 'Início', 'href' => route('admin.angariador.dashboard')],
-        ['icon' => '', 'label' => 'Cotações convertidas'],
+        ['icon' => '', 'label' => 'Processos'],
     ],
-    'title' => 'Cotações Convertidas',
-    'subtitle' => 'Cotações aceites pelos clientes das suas leads — estado do processo e valor final',
+    'title' => 'Processos',
+    'subtitle' => 'Processos dos clientes associados a si e o estado de cada um',
 ])
 
 <div class="modern-card">
     <div class="modern-card-header">
-        <h5 class="modern-card-title"><i class="bi bi-check2-circle"></i> Cotações convertidas</h5>
+        <h5 class="modern-card-title"><i class="bi bi-check2-circle"></i> Processos</h5>
         <span class="badge bg-secondary rounded-pill">{{ $convertidas->count() }} total</span>
     </div>
 
@@ -28,7 +28,7 @@
     <div class="lead-activity-item align-items-center">
         <div class="lad-icon" style="background:rgba(25,135,84,.1);color:#198754;"><i class="bi bi-check2-circle"></i></div>
         <div class="lad-body">
-            <div class="lad-title"><x-admin.brand-logo :brand="$cp->brand" :size="24" class="me-1" />{{ $cp->client->name ?? '—' }} — {{ trim(($cp->brand ?? '') . ' ' . ($cp->modelCar ?? '')) }}</div>
+            <div class="lad-title"><x-admin.brand-logo :brand="$cp->brand" :size="24" class="me-1" />{{ trim(($cp->brand ?? '') . ' ' . ($cp->modelCar ?? '')) ?: 'Viatura por definir' }} <span class="text-muted fw-normal">· Processo #{{ $cp->id }}</span></div>
             <div class="lad-meta">
                 @if($cpTotal) <strong>{{ number_format($cpTotal, 0, ',', '.') }} €</strong> · @endif
                 Convertida em {{ $cp->created_at->format('d/m/Y') }}
@@ -36,15 +36,15 @@
             <div class="lad-tags"><span class="lad-tag badge bg-{{ $cpColor }}">{{ $cpStatus }}</span></div>
         </div>
         <a href="{{ route('admin.angariador.convertidas.show', $cp->id) }}"
-           class="btn btn-icon btn-primary-modern ms-auto flex-shrink-0" title="Ver cotação convertida">
+           class="btn btn-icon btn-primary-modern ms-auto flex-shrink-0" title="Ver processo">
             <i class="bi bi-arrow-up-right-square"></i>
         </a>
     </div>
     @empty
     @include('components.admin.empty-state', [
         'icon' => 'bi-check2-circle',
-        'title' => 'Ainda sem cotações convertidas',
-        'message' => 'Quando um cliente das suas leads aceitar uma cotação, aparecerá aqui.',
+        'title' => 'Ainda sem processos',
+        'message' => 'Quando um cliente associado a si aceitar uma cotação, o processo aparecerá aqui.',
     ])
     @endforelse
 </div>

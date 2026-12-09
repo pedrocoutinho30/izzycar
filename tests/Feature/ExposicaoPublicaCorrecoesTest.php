@@ -72,36 +72,6 @@ class ExposicaoPublicaCorrecoesTest extends TestCase
         $this->assertSame(5, end($resultados));
     }
 
-    public function test_angariador_registration_does_not_reveal_existing_emails(): void
-    {
-        Storage::fake('local');
-        Role::findOrCreate('angariador', 'web');
-        $this->backofficeUser('admin', ['email' => 'existe@example.com']);
-
-        $dados = fn (array $extra = []) => $extra + [
-            'name' => 'Rita', 'last_name' => 'Costa', 'email' => 'nova@example.com', 'phone' => '912345678',
-            'documento_frente' => UploadedFile::fake()->image('f.jpg'),
-            'documento_verso' => UploadedFile::fake()->create('v.pdf', 100, 'application/pdf'),
-        ];
-
-        // Sem antispam nesta rota (decisão do Pedro): os campos _form_started e honeypot já não bloqueiam.
-
-        // Email já registado: mesma resposta de sucesso, sem erro de validação e sem novo utilizador.
-        $this->post(route('public.angariador.register.store'), $dados(['_form_started' => time() - 10, 'email' => 'existe@example.com']))
-            ->assertSessionHasNoErrors()->assertSessionHas('success');
-        $this->assertSame(1, User::where('email', 'existe@example.com')->count());
-
-        // Pedido legítimo.
-        $this->post(route('public.angariador.register.store'), $dados(['_form_started' => time() - 10]))->assertSessionHasNoErrors();
-        $this->assertSame(1, User::where('email', 'nova@example.com')->count());
-    }
-
-    public function test_angariador_register_form_includes_the_honeypot(): void
-    {
-        $this->get(route('public.angariador.register'))->assertOk()
-            ->assertSee('name="company_website"', false)->assertSee('name="_form_started"', false);
-    }
-
     // ---- Vazamentos públicos ----
 
     public function test_draft_news_is_404_for_the_public_and_published_opens(): void

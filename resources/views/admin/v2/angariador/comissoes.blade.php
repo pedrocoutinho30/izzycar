@@ -10,7 +10,7 @@
         ['icon' => '', 'label' => 'Comissões'],
     ],
     'title' => 'As Minhas Comissões',
-    'subtitle' => 'Comissões associadas às cotações convertidas em que é o angariador',
+    'subtitle' => 'Comissões associadas aos processos em que é o angariador',
 ])
 
 @include('components.admin.stats-cards', [
@@ -29,7 +29,7 @@
         <table class="table table-hover align-middle mb-0">
             <thead>
                 <tr>
-                    <th>Cliente</th>
+                    <th>Processo</th>
                     <th>Veículo</th>
                     <th>Valor Comissão</th>
                     <th>Estado</th>
@@ -39,7 +39,7 @@
                 @forelse($convertedProposals as $proposal)
                 @php $amount = $proposal->angariadorCommissionAmount(); @endphp
                 <tr>
-                    <td>{{ $proposal->client->name ?? '—' }}</td>
+                    <td>#{{ $proposal->id }}</td>
                     <td><x-admin.brand-logo :brand="$proposal->brand" :size="22" class="me-1" />{{ trim(($proposal->brand ?? '') . ' ' . ($proposal->modelCar ?? '')) }}</td>
                     <td>{{ $amount !== null ? number_format($amount, 2, ',', '.') . ' €' : '—' }}</td>
                     <td>

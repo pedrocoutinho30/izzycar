@@ -9,14 +9,14 @@
         ['icon' => 'bi bi-house-door', 'label' => 'Início'],
     ],
     'title' => 'O Meu Painel',
-    'subtitle' => 'Resumo das leads e comissões associadas ao seu código de angariador',
+    'subtitle' => 'Resumo dos processos e comissões associados ao seu código de angariador',
 ])
 
 @include('components.admin.stats-cards', [
     'stats' => [
-        ['title' => 'Leads Geradas', 'value' => $leadsCount, 'icon' => 'bi-funnel', 'color' => 'primary'],
-        ['title' => 'Leads Convertidas', 'value' => $convertedCount, 'icon' => 'bi-person-check', 'color' => 'success'],
-        ['title' => 'Taxa de Conversão', 'value' => $conversionRate . '%', 'icon' => 'bi-graph-up', 'color' => 'info'],
+        ['title' => 'Processos', 'value' => $processosTotal, 'icon' => 'bi-check2-circle', 'color' => 'primary'],
+        ['title' => 'Em curso', 'value' => $processosEmCurso, 'icon' => 'bi-arrow-repeat', 'color' => 'info'],
+        ['title' => 'Concluídos', 'value' => $processosConcluidos, 'icon' => 'bi-patch-check', 'color' => 'success'],
         ['title' => 'Comissão Pendente', 'value' => number_format($comissaoPendente, 2, ',', '.') . ' €', 'icon' => 'bi-hourglass-split', 'color' => 'warning'],
     ]
 ])
@@ -33,7 +33,7 @@
     </div>
     <div class="p-4">
         @if($meuLink)
-        <p class="text-muted small mb-2">Partilhe sempre este link com os seus contactos — é o que garante que a lead fica associada a si.</p>
+        <p class="text-muted small mb-2">Partilhe sempre este link com os seus contactos — é o que garante que o processo fica associado a si.</p>
         <div class="input-group">
             <input type="text" class="form-control" id="meuLinkInput" value="{{ $meuLink }}" readonly>
             <button type="button" class="btn btn-outline-secondary" onclick="copiarMeuLink()">
@@ -71,11 +71,11 @@
     <div class="col-lg-6">
         <div class="modern-card">
             <div class="modern-card-header">
-                <h5 class="modern-card-title"><i class="bi bi-funnel"></i> As Minhas Leads</h5>
+                <h5 class="modern-card-title"><i class="bi bi-check2-circle"></i> Os Meus Processos</h5>
             </div>
             <div class="p-4 text-center">
-                <a href="{{ route('admin.angariador.leads') }}" class="btn btn-primary-modern">
-                    <i class="bi bi-arrow-right me-1"></i> Ver todas as leads
+                <a href="{{ route('admin.angariador.convertidas') }}" class="btn btn-primary-modern">
+                    <i class="bi bi-arrow-right me-1"></i> Ver processos e estados
                 </a>
             </div>
         </div>

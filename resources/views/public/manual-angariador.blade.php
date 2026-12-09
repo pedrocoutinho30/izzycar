@@ -203,8 +203,8 @@
 
     <div class="iz-page-manual-cta">
         <h2 class="iz-h2">Quero Ser Angariador Izzycar</h2>
-        <p class="iz-lead">Se leste este manual e queres começar a angariar para a Izzycar, candidata-te — a administração analisa o teu registo e ativa a tua conta.</p>
-        <x-iz.button :href="route('public.angariador.register')" icon="arrow-right">Candidatar-me a Angariador</x-iz.button>
+        <p class="iz-lead">As contas de angariador são criadas pela administração. Se queres começar a angariar para a Izzycar, fala connosco.</p>
+        <x-iz.button href="mailto:geral@izzycar.pt" icon="arrow-right">Contactar a Izzycar</x-iz.button>
     </div>
 </x-iz.section>
 @endsection

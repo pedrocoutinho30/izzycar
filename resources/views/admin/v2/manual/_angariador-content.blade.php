@@ -372,10 +372,7 @@
                 <h4 class="manual-section__title"><i class="bi bi-person-plus"></i> Quero Ser Angariador Izzycar</h4>
             </div>
             <div class="manual-section__body text-center">
-                <p>Se leste este manual e queres começar a angariar para a Izzycar, candidata-te — a administração analisa o teu registo e ativa a tua conta.</p>
-                <a href="{{ route('public.angariador.register') }}" class="btn btn-primary-modern">
-                    <i class="bi bi-person-plus me-1"></i> Candidatar-me a Angariador
-                </a>
+                <p>As contas de angariador são criadas pela administração. Se conheces alguém que queira angariar para a Izzycar, pede-lhe que contacte geral@izzycar.pt.</p>
             </div>
         </div>
         @endif

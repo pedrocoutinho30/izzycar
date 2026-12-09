@@ -1430,39 +1430,15 @@
                 </a>
             </div>
             <div class="nav-item">
-                <a href="{{ route('admin.angariador.leads') }}" class="nav-link {{ request()->routeIs('admin.angariador.leads') || request()->routeIs('admin.angariador.leads.show') ? 'active' : '' }}">
-                    <i class="bi bi-funnel"></i>
-                    <span>As Minhas Leads</span>
-                </a>
-            </div>
-            <div class="nav-item">
-                <a href="{{ route('admin.angariador.cotacoes') }}" class="nav-link {{ request()->routeIs('admin.angariador.cotacoes') ? 'active' : '' }}">
-                    <i class="bi bi-file-earmark-text"></i>
-                    <span>Cotações</span>
-                </a>
-            </div>
-            <div class="nav-item">
                 <a href="{{ route('admin.angariador.convertidas') }}" class="nav-link {{ request()->routeIs('admin.angariador.convertidas*') ? 'active' : '' }}">
                     <i class="bi bi-check2-circle"></i>
-                    <span>Cotações convertidas</span>
+                    <span>Processos</span>
                 </a>
             </div>
             <div class="nav-item">
                 <a href="{{ route('admin.angariador.comissoes') }}" class="nav-link {{ request()->routeIs('admin.angariador.comissoes') ? 'active' : '' }}">
                     <i class="bi bi-cash-coin"></i>
                     <span>Comissões</span>
-                </a>
-            </div>
-            <div class="nav-item">
-                <a href="{{ route('admin.angariador.manual') }}" class="nav-link {{ request()->routeIs('admin.angariador.manual') ? 'active' : '' }}">
-                    <i class="bi bi-book"></i>
-                    <span>Manual do Angariador</span>
-                </a>
-            </div>
-            <div class="nav-item">
-                <a href="{{ route('admin.angariador.faq') }}" class="nav-link {{ request()->routeIs('admin.angariador.faq') ? 'active' : '' }}">
-                    <i class="bi bi-question-circle"></i>
-                    <span>Perguntas Frequentes</span>
                 </a>
             </div>
         @endif

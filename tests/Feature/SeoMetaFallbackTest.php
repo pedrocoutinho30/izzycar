@@ -69,7 +69,6 @@ class SeoMetaFallbackTest extends TestCase
             'frontend.privacy' => '/politica-privacidade',
             'frontend.terms' => '/termos-condicoes',
             'public.angariador.landing' => '/seja-angariador',
-            'public.angariador.register' => '/registo-angariador',
             'frontend.coming-soon' => '/brevemente',
         ];
     }

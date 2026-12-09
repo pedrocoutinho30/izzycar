@@ -13,7 +13,7 @@
         <h1 class="iz-h1 iz-service__title">{{ __('pages.angariador.title') }}</h1>
         <p class="iz-lead iz-service__lead">{{ __('pages.angariador.lead') }}</p>
         <div class="iz-actions iz-service__actions">
-            <x-iz.button :href="route('public.angariador.register')" icon="arrow-right">{{ __('pages.angariador.apply') }}</x-iz.button>
+            <x-iz.button href="mailto:geral@izzycar.pt" icon="arrow-right">{{ __('pages.angariador.apply') }}</x-iz.button>
             <x-iz.button href="#como-funciona" variant="secondary">{{ __('pages.angariador.see_how') }}</x-iz.button>
         </div>
     </header>
@@ -51,7 +51,7 @@
 </x-iz.section>
 
 <x-iz.cta-band :title="__('pages.angariador.cta.title')" :text="__('pages.angariador.cta.text')">
-    <x-iz.button :href="route('public.angariador.register')" icon="arrow-right">{{ __('pages.angariador.apply') }}</x-iz.button>
+    <x-iz.button href="mailto:geral@izzycar.pt" icon="arrow-right">{{ __('pages.angariador.apply') }}</x-iz.button>
     <x-iz.button :href="route('public.manual.angariador')" variant="secondary">{{ __('pages.angariador.cta.manual') }}</x-iz.button>
     <p class="iz-page-login">{{ __('pages.angariador.cta.has_account') }} <a href="{{ route('login') }}">{{ __('pages.angariador.cta.login') }}</a></p>
 </x-iz.cta-band>

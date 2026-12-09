@@ -81,6 +81,9 @@ class ProfileAccessTest extends TestCase
     public function test_angariador_sees_only_own_leads(): void
     {
         $joao = $this->backofficeUser('angariador');
+        // Com outro perfil além de angariador deixa de ser "angariador puro" (que só vê processos)
+        // e usa estas rotas, que continuam a filtrar pelo dono.
+        $joao->assignRole('cms');
         $pedro = $this->backofficeUser('angariador');
         $mine = $this->lead($joao, 'Lead do João');
         $other = $this->lead($pedro, 'Lead do Pedro');

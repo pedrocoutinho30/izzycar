@@ -15,17 +15,25 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 /**
- * Área do angariador — cada angariador só vê as leads de que é proprietário
- * (clients.owner_id), as propostas (V1) enviadas a essas leads e as
- * comissões das cotações convertidas em que é o angariador
- * (converted_proposals.owner_id). Nunca vê os detalhes internos
- * (margens/custos) do processo de conversão.
+ * Área do angariador (só visibilidade) — cada angariador vê os processos
+ * (cotações convertidas) dos clientes de que é proprietário e o respetivo estado,
+ * e as comissões em que é o angariador. Nunca vê dados do cliente (nome, contactos)
+ * nem os detalhes internos (margens/custos) do processo. Os métodos de leads
+ * abaixo só servem utilizadores com outros perfis: o angariador puro é barrado
+ * pelo middleware RestrictAngariadorArea.
  */
 class AngariadorController extends Controller
 {
     public function dashboard()
     {
         $metrics = (new AngariadorMetricsService())->forUser(Auth::id());
+
+        // Processos do angariador por estado (só contagens, sem dados do cliente).
+        $processos = ConvertedProposal::whereHas('client', fn ($q) => $q->where('owner_id', Auth::id()))->get();
+        $metrics['processosTotal'] = $processos->count();
+        $metrics['processosCancelados'] = $processos->filter->isCancelled()->count();
+        $metrics['processosConcluidos'] = $processos->reject->isCancelled()->where('status', 'Concluido')->count();
+        $metrics['processosEmCurso'] = $metrics['processosTotal'] - $metrics['processosCancelados'] - $metrics['processosConcluidos'];
 
         return view('admin.v2.angariador.dashboard', $metrics);
     }

@@ -103,6 +103,7 @@ class ComandosAgendadosTest extends TestCase
     public function test_angariador_recebe_o_seu_email_mesmo_se_o_do_admin_falhar(): void
     {
         $owner = $this->backofficeUser('angariador', ['email' => 'angariador@example.com']);
+        $owner->assignRole('cms'); // angariador puro já não recebe lembretes de leads
         $this->lead(Carbon::parse('2026-03-10 10:00:00'), ['owner_id' => $owner->id]);
 
         Mail::shouldReceive('to')->once()->andThrow(new \RuntimeException('smtp em baixo'));

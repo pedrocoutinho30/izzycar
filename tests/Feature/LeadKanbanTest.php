@@ -50,6 +50,9 @@ class LeadKanbanTest extends TestCase
         Cache::forever('site_logo', '');
 
         $angariador = $this->backofficeUser('angariador');
+        // Com outro perfil além de angariador deixa de ser "angariador puro" (que só vê processos)
+        // e usa estas rotas, que continuam a filtrar pelo dono.
+        $angariador->assignRole('cms');
         $lead = Client::create(['name' => 'Rui', 'is_lead' => true, 'lead_status' => 'nova', 'owner_id' => $angariador->id]);
 
         $this->actingAs($angariador)

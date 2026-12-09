@@ -98,7 +98,7 @@ class SeoCrawlTest extends TestCase
     public function test_robots_private_paths_match_real_routes(): void
     {
         $uris = collect(app('router')->getRoutes()->getRoutes())->map(fn ($r) => '/'.ltrim($r->uri(), '/'));
-        foreach (['/gestao', '/proposta/', '/legalizacao/estado/', '/simulador-custos/resultado/', '/newsletter/', '/definir-password', '/registo-angariador', '/viaturas-filtradas'] as $prefix) {
+        foreach (['/gestao', '/proposta/', '/legalizacao/estado/', '/simulador-custos/resultado/', '/newsletter/', '/definir-password', '/viaturas-filtradas'] as $prefix) {
             $this->assertTrue($uris->contains(fn ($u) => str_starts_with($u, $prefix)), "Sem rota para $prefix");
         }
     }

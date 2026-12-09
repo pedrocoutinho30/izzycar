@@ -61,7 +61,7 @@ Route::get('/proposta/{brand}/{model}/{version}/{code}/timeline', [ConvertedProp
     ->name('converted-proposals.timeline');
 
 // Sem registo público: as contas de backoffice são criadas pela administração
-// e os angariadores candidatam-se em /registo-angariador.
+// e os angariadores/parceiros também só são criados por um admin no backoffice.
 Auth::routes(['register' => false]);
 
 Route::get('/definir-password/{token}', [App\Http\Controllers\Auth\SetPasswordController::class, 'show'])
@@ -77,12 +77,6 @@ Route::get('/manual-angariador', [App\Http\Controllers\Frontend\AngariadorManual
 
 Route::get('/seja-angariador', [App\Http\Controllers\Frontend\AngariadorManualController::class, 'landing'])
     ->name('public.angariador.landing');
-
-Route::get('/registo-angariador', [App\Http\Controllers\Frontend\AngariadorRegistrationController::class, 'create'])
-    ->name('public.angariador.register');
-// Sem throttle nem antispam por decisão do Pedro (erros por excesso de pedidos); reavaliar depois.
-Route::post('/registo-angariador', [App\Http\Controllers\Frontend\AngariadorRegistrationController::class, 'store'])
-    ->name('public.angariador.register.store');
 
 Route::get('/newsletter/unsubscribe', [App\Http\Controllers\Admin\NewsletterController::class, 'unsubscribe'])
     ->middleware('throttle:10,1')
