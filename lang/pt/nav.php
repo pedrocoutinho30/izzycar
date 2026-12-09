@@ -10,7 +10,11 @@ return [
         ['label' => 'Importação', 'route' => 'frontend.import', 'active' => 'frontend.import'],
         ['label' => 'Legalização', 'route' => 'frontend.legalization', 'active' => 'frontend.legalization'],
         ['label' => 'Viaturas', 'route' => 'vehicles.list', 'active' => 'vehicles.*'],
-        ['label' => 'Simulador', 'route' => 'frontend.cost-simulator', 'active' => 'frontend.cost-simulator*'],
+        // Com "children": entrada com sub-menu (não tem link próprio).
+        ['label' => 'Simuladores', 'active' => 'frontend.*simulator*', 'children' => [
+            ['label' => 'Simulador de importação (ISV)', 'route' => 'frontend.cost-simulator', 'active' => 'frontend.cost-simulator*'],
+            ['label' => 'Simulador de mobilidade elétrica', 'route' => 'frontend.ev-simulator', 'active' => 'frontend.ev-simulator*'],
+        ]],
         ['label' => 'Notícias', 'route' => 'frontend.news', 'active' => 'frontend.news*'],
     ],
     'cta' => ['label' => 'Pedir proposta', 'route' => 'frontend.form-import'],

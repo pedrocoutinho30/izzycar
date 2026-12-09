@@ -116,6 +116,11 @@ return [
                     // "próprios": o controller exige "ver" registo a registo, com enforce ligado ou não.
                     'routes' => ['admin.v2.cost-simulators.*', 'admin.mobile.cost-simulators.index', 'admin.mobile.cost-simulators.show'],
                 ],
+                'ev-simulator' => [
+                    'label' => 'Simulador de mobilidade elétrica',
+                    'actions' => ['view' => [], 'update' => []],
+                    'routes' => ['admin.v2.ev-simulator.*'],
+                ],
             ],
         ],
 
@@ -287,6 +292,7 @@ return [
             'proposals' => '*',
             'converted-proposals' => '*',
             'cost-simulators' => '*',
+            'ev-simulator' => '*',
             'legalizations' => '*',
             'vehicles' => '*',
             'tasks' => '*',

@@ -10,7 +10,18 @@
         <nav class="iz-nav" aria-label="{{ __('nav.label') }}">
             <ul class="iz-nav__list">
                 @foreach($navItems as $item)
+                @if(! empty($item['children']))
+                <li class="iz-nav__item">
+                    <button type="button" class="iz-nav__link iz-nav__trigger" aria-haspopup="true" @if(request()->routeIs($item['active'])) aria-current="true" @endif>{{ $item['label'] }}<x-iz.icon name="chevron-down" size="16" /></button>
+                    <ul class="iz-nav__panel">
+                        @foreach($item['children'] as $child)
+                        <li><a href="{{ localized_route($child['route']) }}" class="iz-nav__sublink" @if(request()->routeIs($child['active'] ?? $child['route'])) aria-current="page" @endif>{{ $child['label'] }}</a></li>
+                        @endforeach
+                    </ul>
+                </li>
+                @else
                 <li><a href="{{ localized_route($item['route']) }}" class="iz-nav__link" @if(request()->routeIs($item['active'] ?? $item['route'])) aria-current="page" @endif>{{ $item['label'] }}</a></li>
+                @endif
                 @endforeach
             </ul>
         </nav>

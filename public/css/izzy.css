@@ -508,6 +508,17 @@ html { scroll-padding-top: var(--iz-scroll-offset); }
 .iz-nav__link:hover { color: inherit; text-decoration-color: currentColor; }
 .iz-nav__link[aria-current="page"] { text-decoration-color: currentColor; text-decoration-thickness: 2px; }
 
+/* Entrada com sub-menu (Simuladores): abre com hover ou foco, sem JS. */
+.iz-nav__item { position: relative; }
+.iz-nav__trigger { background: none; border: 0; padding: 0; cursor: pointer; gap: var(--iz-s-1); }
+.iz-nav__panel { display: none; position: absolute; top: 100%; left: 0; min-width: 280px; margin: 0; padding: var(--iz-s-2); list-style: none; background: #fff; border: 1px solid var(--iz-line); z-index: 60; }
+.iz-nav__item:hover > .iz-nav__panel, .iz-nav__item:focus-within > .iz-nav__panel { display: block; }
+.iz-nav__sublink { display: block; padding: var(--iz-s-3) var(--iz-s-4); color: var(--iz-text); font-size: var(--iz-fs-sm); font-weight: 600; text-decoration: none; }
+.iz-nav__sublink:hover, .iz-nav__sublink[aria-current="page"] { color: var(--iz-accent); background: var(--iz-bg-soft); }
+.iz-menu__group { cursor: default; }
+.iz-menu__sub { margin: 0; padding: 0 0 var(--iz-s-3) var(--iz-s-6); list-style: none; }
+.iz-menu__link--sub { font-size: var(--iz-fs-base); font-weight: 500; }
+
 .iz-header__actions { display: flex; align-items: center; gap: var(--iz-s-3); }
 .iz-header__cta { display: none; min-height: var(--iz-tap); }
 .iz-header__lang { display: none; }

@@ -37,6 +37,19 @@ Route::get('/formulario-importacao', [ContactController::class, 'importForm'])->
 Route::get('/formulario-legalizacao', [App\Http\Controllers\Frontend\LegalizationRequestController::class, 'create'])->name('frontend.legalization-form');
 Route::post('/formulario-legalizacao', [App\Http\Controllers\Frontend\LegalizationRequestController::class, 'store'])->middleware(['throttle:10,1', 'antispam'])->name('frontend.legalization-form.submit');
 Route::get('/simulador-custos', [CostSimulatorController::class, 'index'])->name('frontend.cost-simulator');
+
+// Simulador de mobilidade elétrica
+Route::controller(App\Http\Controllers\Frontend\EvSimulatorController::class)->group(function () {
+    Route::get('/simulador-mobilidade-eletrica', 'index')->name('frontend.ev-simulator');
+    Route::post('/simulador-mobilidade-eletrica', 'store')->middleware(['throttle:20,1', 'antispam'])->name('frontend.ev-simulator.store');
+    Route::prefix('/simulador-mobilidade-eletrica/resultado/{simulation}')->name('frontend.ev-simulator.')->group(function () {
+        Route::get('/', 'show')->name('show');
+        Route::post('/calcular', 'recalculate')->middleware('throttle:60,1')->name('recalculate');
+        Route::post('/partilhar', 'share')->middleware('throttle:20,1')->name('share');
+        Route::post('/pdf', 'pdf')->middleware('throttle:20,1')->name('pdf');
+        Route::get('/cotacao', 'cta')->middleware('throttle:30,1')->name('cta');
+    });
+});
 Route::post('/simulador-custos', [CostSimulatorController::class, 'calculate'])->middleware(['throttle:10,1', 'antispam'])->name('frontend.cost-simulator.calculate');
 Route::get('/simulador-custos/resultado/{token}', [CostSimulatorController::class, 'result'])->name('frontend.cost-simulator.result');
 

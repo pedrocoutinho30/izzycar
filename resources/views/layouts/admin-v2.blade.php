@@ -988,7 +988,7 @@
                     };
                 };
                 $navGroups = [
-                    'funil' => ['admin.v2.leads.*', 'admin.v2.pre-leads.*', 'admin.v2.form-proposals.*', 'admin.v2.proposals.*', 'admin.v2.converted-proposals.*', 'admin.v2.clients.*', 'admin.v2.cost-simulators.*', 'admin.v2.legalization-requests.*'],
+                    'funil' => ['admin.v2.leads.*', 'admin.v2.pre-leads.*', 'admin.v2.form-proposals.*', 'admin.v2.proposals.*', 'admin.v2.converted-proposals.*', 'admin.v2.clients.*', 'admin.v2.cost-simulators.*', 'admin.v2.ev-simulator.*', 'admin.v2.legalization-requests.*'],
                     'operacoes' => ['admin.v3.vehicles.*', 'admin.v3.inspections.*', 'admin.legalizations.*', 'admin.transport-quotes.*', 'admin.v2.sales.*', 'admin.v2.movements.*', 'admin.v2.expenses.*', 'admin.v2.quick-entry.*', 'admin.tasks.*'],
                     'rede' => ['admin.v2.angariadores.*', 'admin.v2.sellers.*', 'admin.v2.suppliers.*', 'admin.v2.partners.*'],
                     'analise' => ['admin.v2.reports.*', 'calculator.profit', 'admin.v2.comparator.*', 'car-analysis.*', 'admin.v2.radar.*'],
@@ -1066,6 +1066,14 @@
                         @if($newSimulationsCount > 0)
                         <span class="nav-badge">{{ $newSimulationsCount }}</span>
                         @endif
+                    </a>
+                </div>
+                @endcanroute
+                @canroute('admin.v2.ev-simulator.index')
+                <div class="nav-item">
+                    <a href="{{ route('admin.v2.ev-simulator.index') }}" class="nav-link {{ request()->routeIs('admin.v2.ev-simulator.*') ? 'active' : '' }}">
+                        <i class="bi bi-lightning-charge"></i>
+                        <span>Simulador Elétrico</span>
                     </a>
                 </div>
                 @endcanroute

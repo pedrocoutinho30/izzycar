@@ -464,6 +464,13 @@ Route::prefix('gestao')->middleware(['auth', 'restrictAngariador', 'authorizeRes
         Route::delete('/{newsletterId}/offers/{offerId}', [App\Http\Controllers\Admin\NewsletterManagementController::class, 'destroyOffer'])->name('offers.destroy');
     });
 
+    // Simulador de mobilidade elétrica (estatísticas e valores de referência)
+    Route::prefix('v2/ev-simulator')->name('admin.v2.ev-simulator.')->group(function () {
+        Route::get('/', [App\Http\Controllers\Admin\EvSimulatorController::class, 'index'])->name('index');
+        Route::get('/valores', [App\Http\Controllers\Admin\EvSimulatorController::class, 'editSettings'])->name('settings.edit');
+        Route::put('/valores', [App\Http\Controllers\Admin\EvSimulatorController::class, 'updateSettings'])->name('settings.update');
+    });
+
     Route::prefix('v2/cost-simulators')->name('admin.v2.cost-simulators.')->group(function () {
         Route::get('/', [App\Http\Controllers\Admin\CostSimulatorController::class, 'index'])->name('index');
         Route::get('/{id}', [App\Http\Controllers\Admin\CostSimulatorController::class, 'show'])->name('show');

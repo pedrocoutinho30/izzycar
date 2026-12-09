@@ -51,23 +51,36 @@ class IzLayoutTest extends TestCase
         $this->assertStringContainsString('<html lang="pt-PT">', $this->page());
     }
 
-    public function test_header_has_the_five_menu_items_and_the_cta(): void
+    /** Links do menu, com os sub-menus planos. */
+    private function navLinks(): array
+    {
+        $out = [];
+        foreach (trans('nav.items') as $item) {
+            foreach ($item['children'] ?? [$item] as $link) {
+                $out[] = $link;
+            }
+        }
+
+        return $out;
+    }
+
+    public function test_header_has_the_menu_items_with_a_simulators_dropdown_and_the_cta(): void
     {
         $html = $this->page();
 
         $items = trans('nav.items');
         $this->assertIsArray($items);
         $this->assertCount(5, $items);
+        $this->assertSame(['Importação', 'Legalização', 'Viaturas', 'Simuladores', 'Notícias'], array_column($items, 'label'));
         $this->assertSame(
-            ['frontend.import', 'frontend.legalization', 'vehicles.list', 'frontend.cost-simulator', 'frontend.news'],
-            array_column($items, 'route')
+            ['frontend.cost-simulator', 'frontend.ev-simulator'],
+            array_column($items[3]['children'], 'route')
         );
-        $this->assertSame(['Importação', 'Legalização', 'Viaturas', 'Simulador', 'Notícias'], array_column($items, 'label'));
 
         preg_match('#<header\b.*?</header>#s', $html, $m);
         $header = $m[0] ?? '';
         $this->assertNotSame('', $header, 'Falta o <header>.');
-        foreach ($items as $item) {
+        foreach ($this->navLinks() as $item) {
             $this->assertStringContainsString('href="'.localized_route($item['route']).'"', $header);
             $this->assertStringContainsString('>'.e($item['label']).'<', $header);
         }
@@ -89,7 +102,7 @@ class IzLayoutTest extends TestCase
         $this->assertStringContainsString('data-menu-close', $html);
 
         preg_match('#<div id="iz-menu".*?</nav>#s', $html, $m);
-        foreach (trans('nav.items') as $item) {
+        foreach ($this->navLinks() as $item) {
             $this->assertStringContainsString('href="'.localized_route($item['route']).'"', $m[0] ?? '');
         }
 

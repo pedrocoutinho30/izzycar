@@ -15,7 +15,18 @@
     <nav class="iz-menu__nav" aria-label="{{ __('nav.label') }}">
         <ul class="iz-menu__list">
             @foreach($navItems as $item)
+            @if(! empty($item['children']))
+            <li>
+                <span class="iz-menu__link iz-menu__group">{{ $item['label'] }}</span>
+                <ul class="iz-menu__sub">
+                    @foreach($item['children'] as $child)
+                    <li><a href="{{ localized_route($child['route']) }}" class="iz-menu__link iz-menu__link--sub" @if(request()->routeIs($child['active'] ?? $child['route'])) aria-current="page" @endif>{{ $child['label'] }}</a></li>
+                    @endforeach
+                </ul>
+            </li>
+            @else
             <li><a href="{{ localized_route($item['route']) }}" class="iz-menu__link" @if(request()->routeIs($item['active'] ?? $item['route'])) aria-current="page" @endif>{{ $item['label'] }}</a></li>
+            @endif
             @endforeach
         </ul>
     </nav>

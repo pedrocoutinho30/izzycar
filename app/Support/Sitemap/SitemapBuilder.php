@@ -18,7 +18,7 @@ class SitemapBuilder
     /** Rotas públicas estáticas incluídas no sitemap. */
     public const STATIC_ROUTES = [
         'frontend.home', 'vehicles.list', 'frontend.legalization', 'frontend.import',
-        'frontend.consignment', 'frontend.news', 'frontend.cost-simulator',
+        'frontend.consignment', 'frontend.news', 'frontend.cost-simulator', 'frontend.ev-simulator',
         'frontend.form-import', 'frontend.legalization-form', 'frontend.privacy', 'frontend.terms',
     ];
 
