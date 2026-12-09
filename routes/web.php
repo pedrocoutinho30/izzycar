@@ -937,6 +937,7 @@ Route::prefix('gestao')->middleware(['auth', 'restrictAngariador', 'authorizeRes
     Route::prefix('v2/angariadores')->name('admin.v2.angariadores.')->group(function () {
         Route::get('/', [App\Http\Controllers\Admin\AngariadorAdminController::class, 'index'])->name('index');
         Route::get('/comissoes', [App\Http\Controllers\Admin\AngariadorAdminController::class, 'comissoes'])->name('comissoes');
+        Route::get('/modelo-contrato', [App\Http\Controllers\Admin\AngariadorAdminController::class, 'contractTemplate'])->name('contract.template');
         Route::post('/comissoes/{proposal}/pagar', [App\Http\Controllers\Admin\AngariadorAdminController::class, 'togglePaid'])->name('toggle-paid');
         Route::post('/comissoes/{proposal}/comprovativo', [App\Http\Controllers\Admin\AngariadorAdminController::class, 'uploadReceipt'])->name('upload-receipt');
         Route::post('/{user}/aprovar', [App\Http\Controllers\Admin\AngariadorAdminController::class, 'approve'])->name('approve');
@@ -945,6 +946,7 @@ Route::prefix('gestao')->middleware(['auth', 'restrictAngariador', 'authorizeRes
         Route::get('/{user}', [App\Http\Controllers\Admin\AngariadorAdminController::class, 'show'])->name('show');
         Route::get('/{user}/documento/{lado}', [App\Http\Controllers\Admin\AngariadorAdminController::class, 'identityDocument'])->whereIn('lado', ['frente', 'verso'])->name('identity-document');
         Route::get('/{user}/contrato', [App\Http\Controllers\Admin\AngariadorAdminController::class, 'contract'])->name('contract');
+        Route::get('/{user}/contratos/{contrato}', [App\Http\Controllers\Admin\AngariadorAdminController::class, 'contractVersion'])->name('contract.version');
         Route::get('/{user}/contrato-assinado', [App\Http\Controllers\Admin\AngariadorAdminController::class, 'signedContract'])->name('contract.signed');
         Route::post('/{user}/contrato-assinado', [App\Http\Controllers\Admin\AngariadorAdminController::class, 'uploadSignedContract'])->name('contract.signed.store');
         Route::delete('/{user}/contrato-assinado', [App\Http\Controllers\Admin\AngariadorAdminController::class, 'destroySignedContract'])->name('contract.signed.destroy');

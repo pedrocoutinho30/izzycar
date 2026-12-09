@@ -9,6 +9,7 @@ use App\Models\Client;
 use App\Models\ConvertedProposal;
 use App\Models\LeadActivity;
 use App\Models\User;
+use App\Models\AngariadorContrato;
 use App\Services\AngariadorContractService;
 use App\Services\AngariadorIdentityDocuments;
 use App\Services\AngariadorMetricsService;
@@ -112,6 +113,7 @@ class AngariadorAdminController extends Controller
 
         return view('admin.v2.angariadores.show', array_merge($metrics, [
             'angariador' => $user,
+            'contratos' => AngariadorContrato::where('user_id', $user->id)->latest('id')->get(),
             'leads' => $leads,
             'activity' => $this->buildActivityTimeline($user),
         ]));
@@ -126,17 +128,35 @@ class AngariadorAdminController extends Controller
     }
 
     /**
-     * Descarrega o contrato de angariação deste angariador (PDF gerado na hora).
+     * Descarrega o contrato em vigor deste angariador/parceiro. Se as condições ou o
+     * template mudaram desde o último PDF, emite uma nova versão e guarda a anterior.
      */
     public function contract(User $user)
     {
         abort_unless($user->hasRole('angariador'), 404);
 
-        $pdf = AngariadorContractService::generatePdf($user);
+        $contrato = AngariadorContractService::contratoAtual($user, auth()->id());
 
-        return response($pdf, 200, [
+        return AngariadorContractService::respostaContrato($contrato, 'contrato_angariador_' . Str::slug($user->full_name) . '.pdf');
+    }
+
+    /** Descarrega uma versão anterior do contrato, tal como foi emitida. */
+    public function contractVersion(User $user, AngariadorContrato $contrato)
+    {
+        abort_unless($user->hasRole('angariador') && $contrato->user_id === $user->id, 404);
+
+        return AngariadorContractService::respostaContrato(
+            $contrato,
+            'contrato_angariador_' . Str::slug($user->full_name) . '_v' . $contrato->template_versao . '_' . $contrato->created_at->format('Ymd') . '.pdf'
+        );
+    }
+
+    /** Modelo de contrato para análise: não está associado a ninguém nem guarda nada. */
+    public function contractTemplate()
+    {
+        return response(AngariadorContractService::generateModelPdf(), 200, [
             'Content-Type' => 'application/pdf',
-            'Content-Disposition' => 'attachment; filename="contrato_angariador_' . Str::slug($user->full_name) . '.pdf"',
+            'Content-Disposition' => 'attachment; filename="modelo_contrato_angariacao_parceria_izzycar.pdf"',
         ]);
     }
 

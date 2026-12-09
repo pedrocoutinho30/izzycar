@@ -23,6 +23,8 @@ class User extends Authenticatable
         'name', 'last_name', 'email', 'password', 'referral_code', 'commission_fixed_value',
         'phone', 'location', 'nif', 'iban', 'status',
         'contrato_assinado_path', 'contrato_assinado_em',
+        'entity_type', 'collaboration_type', 'legal_name', 'trade_name', 'legal_representative', 'website',
+        'commission_vat_treatment', 'commission_payment_hours',
         'documento_frente_path', 'documento_verso_path',
     ];
 

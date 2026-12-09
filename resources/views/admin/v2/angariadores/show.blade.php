@@ -64,6 +64,39 @@
 
 <div class="modern-card mb-4">
     <div class="modern-card-header">
+        <h5 class="modern-card-title"><i class="bi bi-clock-history"></i> Contratos gerados</h5>
+        <span class="badge bg-secondary rounded-pill">{{ $contratos->count() }}</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead><tr><th>Gerado em</th><th>Versão do template</th><th>Comissão</th><th>Estado</th><th></th></tr></thead>
+            <tbody>
+                @forelse($contratos as $contrato)
+                <tr>
+                    <td>{{ $contrato->created_at->format('d/m/Y H:i') }}</td>
+                    <td>{{ $contrato->template_versao }}</td>
+                    <td>{{ isset($contrato->condicoes['comissao']) ? number_format($contrato->condicoes['comissao'], 2, ',', '.') . ' €' : '—' }}</td>
+                    <td>
+                        @if($contrato->assinado_em)
+                        <span class="badge bg-success rounded-pill">Assinado em {{ $contrato->assinado_em->format('d/m/Y') }}</span>
+                        @else
+                        <span class="badge bg-secondary rounded-pill">Gerado, não assinado</span>
+                        @endif
+                    </td>
+                    <td class="text-end">
+                        <a href="{{ route('admin.v2.angariadores.contract.version', [$angariador->id, $contrato->id]) }}" class="btn btn-icon btn-secondary-modern" title="Descarregar esta versão"><i class="bi bi-download"></i></a>
+                    </td>
+                </tr>
+                @empty
+                <tr><td colspan="5" class="text-center text-muted p-3">Ainda não foi gerado nenhum contrato. «Descarregar contrato» emite e guarda o primeiro.</td></tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="modern-card mb-4">
+    <div class="modern-card-header">
         <h5 class="modern-card-title"><i class="bi bi-file-earmark-check"></i> Contrato assinado</h5>
         @if($angariador->contrato_assinado_path)
         <span class="badge bg-success rounded-pill">Carregado em {{ $angariador->contrato_assinado_em?->format('d/m/Y') }}</span>

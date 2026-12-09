@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use Illuminate\Validation\Rules\Password as PasswordRule;
+use App\Enums\TratamentoIvaComissao;
 use App\Http\Controllers\Controller;
 use App\Mail\SetPasswordMail;
 use App\Models\AuditLog;
@@ -84,6 +85,7 @@ class UserV2Controller extends Controller
             'roles.*' => 'exists:roles,name',
             'referral_code' => 'nullable|string|max:100|alpha_dash|unique:users,referral_code',
             'commission_fixed_value' => 'nullable|numeric|min:0',
+            ...$this->contractRules(),
         ]);
 
         $this->ensureCanAssignRoles($validated['roles'], []);
@@ -101,7 +103,7 @@ class UserV2Controller extends Controller
             'password' => Str::random(40),
             'referral_code' => $this->resolveReferralCode($validated),
             'commission_fixed_value' => $this->resolveCommissionValue($validated),
-        ]);
+        ] + $this->contractAttributes($validated));
 
         $user->syncRoles($validated['roles']);
         AuditLog::record('user_roles_updated', "Perfis de {$user->name} {$user->last_name}: " . implode(', ', $validated['roles']), $user, ['roles' => []], ['roles' => array_values($validated['roles'])]);
@@ -123,6 +125,42 @@ class UserV2Controller extends Controller
         $url = route('password.setup', ['token' => $token, 'email' => $user->email]);
 
         Mail::to($user->email)->send(new SetPasswordMail($user, $url));
+    }
+
+    /** Campos do perfil que alimentam o contrato de angariação e parceria comercial. */
+    private function contractRules(): array
+    {
+        return [
+            'entity_type' => ['nullable', Rule::in(['singular', 'coletiva'])],
+            'collaboration_type' => ['nullable', Rule::in(['angariador', 'parceiro'])],
+            'legal_name' => 'nullable|string|max:255',
+            'trade_name' => 'nullable|string|max:255',
+            'legal_representative' => 'nullable|string|max:255',
+            'website' => 'nullable|string|max:255',
+            'commission_vat_treatment' => ['nullable', Rule::in(TratamentoIvaComissao::values())],
+            'commission_payment_hours' => 'nullable|integer|min:1|max:720',
+        ];
+    }
+
+    /** Só aplica o que veio no pedido; sem valor, ficam os padrões (pessoa singular, angariador, 48 horas). */
+    private function contractAttributes(array $validated): array
+    {
+        $attributes = [];
+        foreach (['legal_name', 'trade_name', 'legal_representative', 'website', 'commission_vat_treatment'] as $campo) {
+            if (array_key_exists($campo, $validated)) {
+                $attributes[$campo] = $validated[$campo] ?: null;
+            }
+        }
+        foreach (['entity_type' => 'singular', 'collaboration_type' => 'angariador'] as $campo => $padrao) {
+            if (array_key_exists($campo, $validated)) {
+                $attributes[$campo] = $validated[$campo] ?: $padrao;
+            }
+        }
+        if (array_key_exists('commission_payment_hours', $validated)) {
+            $attributes['commission_payment_hours'] = $validated['commission_payment_hours'] ?: config('angariadores.prazo_pagamento_horas');
+        }
+
+        return $attributes;
     }
 
     /**
@@ -153,7 +191,7 @@ class UserV2Controller extends Controller
             return $validated['commission_fixed_value'] ?? null;
         }
 
-        return $validated['commission_fixed_value'] ?? 100;
+        return $validated['commission_fixed_value'] ?? config('angariadores.comissao_padrao');
     }
 
     /**
@@ -245,6 +283,7 @@ class UserV2Controller extends Controller
             'roles.*' => 'exists:roles,name',
             'referral_code' => ['nullable', 'string', 'max:100', 'alpha_dash', Rule::unique('users', 'referral_code')->ignore($user->id)],
             'commission_fixed_value' => 'nullable|numeric|min:0',
+            ...$this->contractRules(),
         ]);
 
         $user->name = $validated['name'];
@@ -256,6 +295,7 @@ class UserV2Controller extends Controller
         $user->iban = $validated['iban'] ?? null;
         $user->referral_code = $validated['referral_code'] ?? null;
         $user->commission_fixed_value = $validated['commission_fixed_value'] ?? null;
+        $user->fill($this->contractAttributes($validated));
 
         if ($request->filled('password')) {
             $user->password = $validated['password'];

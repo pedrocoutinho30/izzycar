@@ -167,6 +167,56 @@ $existAction = isset($user) ? 'Editar' : 'Criar';
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
                             </div>
+                            <div class="col-md-6">
+                                <label for="entity_type" class="form-label">Tipo de entidade</label>
+                                <select name="entity_type" id="entity_type" class="form-select @error('entity_type') is-invalid @enderror">
+                                    @foreach(['singular' => 'Pessoa singular', 'coletiva' => 'Pessoa coletiva'] as $valor => $etiqueta)
+                                    <option value="{{ $valor }}" @selected(old('entity_type', $user->entity_type ?? 'singular') === $valor)>{{ $etiqueta }}</option>
+                                    @endforeach
+                                </select>
+                                <div class="form-text">Define os campos de identificação do contrato. Para pessoa coletiva, o NIF acima é o NIPC e a morada é a sede social.</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="collaboration_type" class="form-label">Tipo de colaboração</label>
+                                <select name="collaboration_type" id="collaboration_type" class="form-select">
+                                    @foreach(['angariador' => 'Angariador', 'parceiro' => 'Parceiro comercial'] as $valor => $etiqueta)
+                                    <option value="{{ $valor }}" @selected(old('collaboration_type', $user->collaboration_type ?? 'angariador') === $valor)>{{ $etiqueta }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="legal_name" class="form-label">Designação social (pessoa coletiva)</label>
+                                <input type="text" name="legal_name" id="legal_name" class="form-control @error('legal_name') is-invalid @enderror"
+                                       value="{{ old('legal_name', $user->legal_name ?? '') }}">
+                                @error('legal_name')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                            </div>
+                            <div class="col-md-6">
+                                <label for="trade_name" class="form-label">Nome comercial (se aplicável)</label>
+                                <input type="text" name="trade_name" id="trade_name" class="form-control" value="{{ old('trade_name', $user->trade_name ?? '') }}">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="legal_representative" class="form-label">Representante legal (pessoa coletiva)</label>
+                                <input type="text" name="legal_representative" id="legal_representative" class="form-control" value="{{ old('legal_representative', $user->legal_representative ?? '') }}">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="website" class="form-label">Website (se aplicável)</label>
+                                <input type="text" name="website" id="website" class="form-control" value="{{ old('website', $user->website ?? '') }}" placeholder="https://">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="commission_vat_treatment" class="form-label">IVA da comissão</label>
+                                <select name="commission_vat_treatment" id="commission_vat_treatment" class="form-select @error('commission_vat_treatment') is-invalid @enderror">
+                                    <option value="">— Por definir —</option>
+                                    @foreach(\App\Enums\TratamentoIvaComissao::options() as $valor => $etiqueta)
+                                    <option value="{{ $valor }}" @selected(old('commission_vat_treatment', $user->commission_vat_treatment ?? '') === $valor)>{{ $etiqueta }}</option>
+                                    @endforeach
+                                </select>
+                                <div class="form-text">Sem escolha, o contrato deixa o tratamento do IVA em branco: não é assumido nenhum.</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="commission_payment_hours" class="form-label">Prazo de pagamento da comissão (horas)</label>
+                                <input type="number" min="1" max="720" name="commission_payment_hours" id="commission_payment_hours" class="form-control"
+                                       value="{{ old('commission_payment_hours', $user->commission_payment_hours ?? config('angariadores.prazo_pagamento_horas')) }}">
+                            </div>
                         </div>
                     </div>
 
