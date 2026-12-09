@@ -114,7 +114,7 @@ $existAction = isset($user) ? 'Editar' : 'Criar';
 
                     <div class="col-12">
                         <label class="form-label">Perfis <span class="text-danger">*</span></label>
-                        @php $selectedRoles = old('roles', isset($user) ? $user->roles->pluck('name')->all() : []); @endphp
+                        @php $selectedRoles = old('roles', isset($user) ? $user->roles->pluck('name')->all() : array_filter([request('role')])); @endphp
                         <div class="d-flex flex-wrap gap-3 @error('roles') is-invalid @enderror">
                             @foreach($roles as $role)
                             <div class="form-check">

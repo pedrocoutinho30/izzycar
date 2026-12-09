@@ -14,6 +14,7 @@
     'actionHref' => route('admin.v2.angariadores.comissoes'),
     'actionLabel' => 'Ver Comissões',
     'extraActions' => [
+        ['href' => route('admin.v2.users.create', ['role' => 'angariador']), 'label' => 'Novo angariador/parceiro', 'icon' => 'bi-person-plus'],
         ['href' => route('admin.angariador.manual'), 'label' => 'Manual do Angariador', 'icon' => 'bi-book'],
         ['href' => route('admin.v2.angariadores.contract.template'), 'label' => 'Descarregar modelo de contrato', 'icon' => 'bi-file-earmark-pdf'],
     ],

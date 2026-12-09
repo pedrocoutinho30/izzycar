@@ -508,9 +508,20 @@ class AngariadorContractTest extends TestCase
         $admin = $this->backofficeUser('admin');
 
         $this->actingAs($admin)->get(route('admin.v2.angariadores.index'))
-            ->assertOk()->assertSee('Descarregar modelo de contrato')
+            ->assertOk()->assertSee('Descarregar modelo de contrato')->assertSee('Novo angariador/parceiro')
+            ->assertSee(route('admin.v2.users.create', ['role' => 'angariador']), false)
             ->assertSee(route('admin.v2.angariadores.contract.template'), false);
         $this->actingAs($admin)->get(route('admin.v2.angariadores.show', $angariador->id))
             ->assertOk()->assertSee('Contratos gerados');
+    }
+
+    public function test_new_angariador_form_preselects_the_angariador_role(): void
+    {
+        $this->backofficeUser('angariador');
+
+        $this->actingAs($this->backofficeUser('admin'))
+            ->get(route('admin.v2.users.create', ['role' => 'angariador']))
+            ->assertOk()
+            ->assertSeeInOrder(['value="angariador"', 'checked'], false);
     }
 }
