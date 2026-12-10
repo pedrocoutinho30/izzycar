@@ -59,6 +59,10 @@ class RouteServiceProvider extends ServiceProvider
             return Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());
         });
 
+        // API de parceiros: por chave (ou IP se ainda não autenticada).
+        RateLimiter::for('partner-api', fn (Request $request) => Limit::perMinute(60)->by($request->attributes->get('api_client')?->id ?: $request->ip()));
+        RateLimiter::for('partner-api-quotes', fn (Request $request) => Limit::perMinute(20)->by('quotes|' . ($request->attributes->get('api_client')?->id ?: $request->ip())));
+
         RateLimiter::for('whatsapp-webhook', function (Request $request) {
             return Limit::perMinute(60)->by($request->ip());
         });

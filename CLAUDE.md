@@ -11,6 +11,7 @@ Ler antes de mexer nestas áreas:
 - [docs/cotacoes.md](docs/cotacoes.md) — cotações, aceitação, contrato e cotações convertidas.
 - [docs/viaturas.md](docs/viaturas.md) — viaturas V3, legalização, venda e site público.
 - [docs/marketing-studio.md](docs/marketing-studio.md) — Marketing Studio: posts para redes sociais (viaturas, recomendações), templates, exportação.
+- [docs/api-parceiros.md](docs/api-parceiros.md) — API REST para parceiros (`/api/v1`): chaves, endpoints, erros, Swagger.
 
 Há ainda `BACKOFFICE-V2-README.md` (componentes e layout do BO V2) e `TASKS_MODULE_README.md` (tarefas).
 

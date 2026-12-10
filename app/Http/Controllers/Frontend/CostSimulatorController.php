@@ -4,7 +4,10 @@ namespace App\Http\Controllers\Frontend;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use App\Http\Controllers\Frontend\ImportSimulatorController as ImportSimulator;
+use App\Services\ImportCostSimulator;
+use App\Services\Isv\IsvInput;
+use App\Support\IsvTableRenderer;
+use Carbon\Carbon;
 use App\Mail\CostSimulatorResultMail;
 use App\Models\Client;
 use App\Services\ClientMatcher;
@@ -161,22 +164,31 @@ class CostSimulatorController extends Controller
         $valorCarro = round($valorCarro);
         $request->merge(['valor_carro' => $valorCarro]);
 
-        // Cálculo do ISV
-        $importSimulator = new ImportSimulator();
-        $dataIsv = $importSimulator->calcular($request)->getData();
+        // Cálculo do ISV e dos custos (services partilhados com a API de parceiros)
+        $isvInput = new IsvInput(
+            paisMatricula: (string) $request->pais_matricula,
+            estadoViatura: (string) $request->estado_viatura,
+            dataMatricula: Carbon::parse($request->data_matricula),
+            combustivel: (string) $request->combustivel,
+            cilindrada: $request->cilindrada,
+            co2: $request->co2,
+            tipoMedicao: $request->tipo_medicao,
+            emissaoParticulas: $request->combustivel === 'diesel' ? $request->emissao_particulas : '0',
+            tipoVeiculo: (string) $request->tipo_veiculo,
+            autonomia: $request->autonomia,
+        );
+        $custos = app(ImportCostSimulator::class)->simulate($isvInput, (float) $valorCarro);
 
-        $tableIsv = $dataIsv->html;
-        $isv = $dataIsv->isv;
-        $commission_cost = Setting::where('label', 'commission_cost')->first()->value;
-        $inspection_commission_cost = Setting::where('label', 'inspection_commission_cost')->first()->value;
-        $transporte = Setting::where('label', 'custo_transporte')->first()->value;
-        $custo_imt = Setting::where('label', 'custo_imt')->first()->value;
-        $custo_ipo = Setting::where('label', 'custo_ipo')->first()->value;
-        $custo_registo = Setting::where('label', 'custo_registo')->first()->value;
-        $custo_matriculas = Setting::where('label', 'custo_matriculas')->first()->value;
-        $servicos = $commission_cost + $inspection_commission_cost + $transporte + $custo_imt + $custo_ipo + $custo_registo + $custo_matriculas + 300;
-        // Cálculo do custo total
-        $custoTotal = $valorCarro + $isv + $servicos;
+        $tableIsv = IsvTableRenderer::render($isvInput, $custos->isv);
+        $isv = $custos->isv->isv;
+        $commission_cost = $custos->services['commission'];
+        $inspection_commission_cost = $custos->services['inspection'];
+        $transporte = $custos->services['transport'];
+        $custo_imt = $custos->services['imt'];
+        $custo_ipo = $custos->services['ipo'];
+        $custo_registo = $custos->services['registration'];
+        $custo_matriculas = $custos->services['plates'];
+        $custoTotal = $custos->totalCost;
 
         $token = Str::random(48);
 

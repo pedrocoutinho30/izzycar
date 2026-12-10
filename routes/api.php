@@ -44,3 +44,15 @@ Route::prefix('whatsapp')->middleware('throttle:whatsapp-webhook')->group(functi
 Route::post('/lead', [\App\Http\Controllers\Api\LeadApiController::class, 'store'])
     ->middleware('leadApiToken')
     ->name('api.lead.store');
+
+// API de parceiros (v1): autenticada por chave (api_clients), erros padronizados em inglês.
+Route::prefix('v1')
+    ->middleware(['api.locale', 'api.client', 'throttle:partner-api'])
+    ->name('api.v1.')
+    ->group(function () {
+        Route::post('/isv/calculate', [\App\Http\Controllers\Api\V1\IsvController::class, 'calculate'])->name('isv.calculate');
+        Route::post('/import-costs/simulate', [\App\Http\Controllers\Api\V1\ImportCostController::class, 'simulate'])->name('import-costs.simulate');
+        Route::post('/quotes', [\App\Http\Controllers\Api\V1\QuoteController::class, 'store'])
+            ->middleware('throttle:partner-api-quotes')
+            ->name('quotes.store');
+    });

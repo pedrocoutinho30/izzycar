@@ -50,6 +50,11 @@ class Handler extends ExceptionHandler
      */
     public function render($request, Throwable $exception)
     {
+        // API de parceiros: erros padronizados em JSON/inglês.
+        if ($request->is('api/v1/*')) {
+            return \App\Support\Api\ApiErrorRenderer::render($request, $exception);
+        }
+
         return parent::render($request, $exception);
     }
 }
