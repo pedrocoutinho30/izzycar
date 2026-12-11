@@ -13,6 +13,7 @@ class Client extends Model
     // Definindo os campos que podem ser preenchidos (Mass Assignment)
     protected $fillable = [
         'owner_id',
+        'owner_atribuido_em',
         'angariador_code',
         'name',
         'vat_number',
@@ -44,6 +45,7 @@ class Client extends Model
         'validate_identification_number' => 'date',
         'is_lead' => 'boolean',
         'converted_at' => 'datetime',
+        'owner_atribuido_em' => 'datetime',
         'next_followup_at' => 'datetime',
     ];
 
@@ -55,7 +57,38 @@ class Client extends Model
             $matcher = app(\App\Services\ClientMatcher::class);
             $client->email_normalized = $matcher->normalizeEmail($client->email);
             $client->phone_key = $matcher->phoneKey($client->phone);
+
+            // Mudar o parceiro/angariador (por qualquer via) reinicia a contagem dos 12 meses.
+            if ($client->isDirty('owner_id') && !$client->isDirty('owner_atribuido_em')) {
+                $client->owner_atribuido_em = $client->owner_id ? now() : null;
+            }
         });
+    }
+
+    /** Quando termina a atribuição ao parceiro (null sem parceiro ou em registos antigos sem data). */
+    public function atribuicaoExpiraEm(): ?\Illuminate\Support\Carbon
+    {
+        if (!$this->owner_id || !$this->owner_atribuido_em) {
+            return null;
+        }
+
+        return $this->owner_atribuido_em->copy()->addMonths((int) config('angariadores.atribuicao_meses', 12));
+    }
+
+    /** O cliente continua atribuído ao parceiro (dentro dos 12 meses; sem data, nunca expira). */
+    public function atribuicaoAtiva(): bool
+    {
+        if (!$this->owner_id) {
+            return false;
+        }
+
+        return $this->atribuicaoExpiraEm()?->isFuture() ?? true;
+    }
+
+    /** Parceiro com direito a comissão por novos processos: só enquanto a atribuição vale. */
+    public function donoAtivoId(): ?int
+    {
+        return $this->atribuicaoAtiva() ? (int) $this->owner_id : null;
     }
 
     /**

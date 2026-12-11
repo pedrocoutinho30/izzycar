@@ -43,6 +43,9 @@ class Kernel extends ConsoleKernel
         // Avisar a administração de comissões de angariadores em atraso — todos os dias às 09:00
         $this->protegido($schedule->command('commissions:overdue-alert')->dailyAt('09:00'), 60);
 
+        // Comissões de parceiros a pagar (processos concluídos no mês anterior) — dia 1 às 09:00
+        $this->protegido($schedule->command('commissions:monthly-payments')->monthlyOn(1, '09:00'), 60);
+
         // Relatório mensal — dia 1 de cada mês (reporta o mês anterior, ver
         // SendMonthlyReport::handle() - usa subDay() por causa disto)
         $this->protegido($schedule->command('reports:monthly')->monthlyOn(1, '01:00'), 60);

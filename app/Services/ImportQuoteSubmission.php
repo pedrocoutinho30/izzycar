@@ -4,11 +4,13 @@ namespace App\Services;
 
 use App\Mail\FinancingDocumentsMail;
 use App\Mail\ImportFormConfirmationMail;
+use App\Mail\PartnerAttributionConflictMail;
 use App\Models\Client;
 use App\Models\FormProposal;
 use App\Models\LeadActivity;
 use App\Notifications\NewFormProposalNotification;
 use App\Notifications\NewLeadNotification;
+use App\Notifications\PartnerAttributionConflictNotification;
 use App\Services\Quote\ImportQuoteContext;
 use App\Services\Quote\ImportQuoteResult;
 use App\Support\PushNotifier;
@@ -53,6 +55,7 @@ class ImportQuoteSubmission
         $clientMatch = $matcher->find($formPropposalData['email'], $formPropposalData['phone']);
         $clientExist = $clientMatch?->client;
         $isDuplicateClient = (bool) $clientExist;
+        $conflitoCom = null;
 
         if (!$clientExist) {
 
@@ -88,17 +91,31 @@ class ImportQuoteSubmission
                 $updateData['client_type'] = $formPropposalData['buyer_type'];
             }
 
-            // O primeiro angariador atribuído a esta lead tem sempre prioridade — só
-            // gravamos se ainda não houver nenhum código/proprietário associado.
-            if ($angariadorCode && !$clientExist->angariador_code) {
-                $updateData['angariador_code'] = $angariadorCode;
-            }
-            if ($angariadorOwner && !$clientExist->owner_id) {
+            // O cliente fica atribuído ao parceiro durante 12 meses (Client::atribuicaoAtiva).
+            // Dentro desse prazo o primeiro parceiro mantém-no; sem parceiro, com a
+            // atribuição expirada ou numa nova referência do mesmo parceiro, esta
+            // referência passa a valer (e reinicia a contagem).
+            $anteriorId = $clientExist->owner_id;
+            $anteriorAtivo = $clientExist->atribuicaoAtiva();
+            // Outro parceiro referenciou um cliente que ainda é de um parceiro (dentro dos 12 meses): fica com o primeiro e a administração é avisada.
+            $conflitoCom = ($angariadorOwner && $anteriorAtivo && (int) $anteriorId !== $angariadorOwner->id) ? $clientExist->owner : null;
+            if ($angariadorOwner && (!$anteriorAtivo || (int) $anteriorId === $angariadorOwner->id)) {
                 $updateData['owner_id'] = $angariadorOwner->id;
+                $updateData['angariador_code'] = $angariadorCode;
+                $updateData['owner_atribuido_em'] = now();
             }
 
             if ($updateData) {
                 $clientExist->update($updateData);
+            }
+            if ($angariadorOwner && $anteriorId && (int) $anteriorId !== $angariadorOwner->id && isset($updateData['owner_id'])) {
+                LeadActivity::log(
+                    $clientExist->id,
+                    'Cliente atribuído a novo parceiro',
+                    "A atribuição anterior ({$anteriorId}) tinha expirado ao fim de " . config('angariadores.atribuicao_meses', 12) . " meses; este pedido atribuiu o cliente a {$angariadorOwner->full_name}.",
+                    'bi-person-badge',
+                    'info'
+                );
             }
         }
         $formPropposalData['client_id'] = $clientExist->id;
@@ -140,6 +157,21 @@ class ImportQuoteSubmission
             'bi-envelope-fill',
             'primary'
         );
+
+        if ($conflitoCom) {
+            $expiraEm = $clientExist->atribuicaoExpiraEm();
+            LeadActivity::log(
+                $clientExist->id,
+                'Pedido de parceiro — cliente já atribuído a outro parceiro',
+                "{$angariadorOwner->full_name} referenciou este cliente, mas continua atribuído a {$conflitoCom->full_name}"
+                    . ($expiraEm ? ' até ' . $expiraEm->format('d/m/Y') : '') . '.',
+                'bi-people-fill',
+                'warning'
+            );
+            PushNotifier::notifyStaff(new PartnerAttributionConflictNotification($clientExist, $angariadorOwner, $conflitoCom));
+            $adminEmail = config('mail.admin_address', env('MAIL_FROM_ADDRESS', 'geral@izzycar.pt'));
+            $enviar(fn () => Mail::to($adminEmail)->send(new PartnerAttributionConflictMail($clientExist, $angariadorOwner, $conflitoCom, $expiraEm)), 'aviso de conflito de atribuição');
+        }
 
         // Se o email+telefone já correspondiam a um cliente existente, avisar a
         // administração para gerir manualmente este caso (pode já ter uma lead/

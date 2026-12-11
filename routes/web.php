@@ -938,6 +938,7 @@ Route::prefix('gestao')->middleware(['auth', 'restrictAngariador', 'authorizeRes
         Route::get('/', [App\Http\Controllers\Admin\AngariadorAdminController::class, 'index'])->name('index');
         Route::get('/comissoes', [App\Http\Controllers\Admin\AngariadorAdminController::class, 'comissoes'])->name('comissoes');
         Route::get('/modelo-contrato', [App\Http\Controllers\Admin\AngariadorAdminController::class, 'contractTemplate'])->name('contract.template');
+        Route::post('/comissoes/pagar-selecao', [App\Http\Controllers\Admin\AngariadorAdminController::class, 'payMany'])->name('pay-selected');
         Route::post('/comissoes/{proposal}/pagar', [App\Http\Controllers\Admin\AngariadorAdminController::class, 'togglePaid'])->name('toggle-paid');
         Route::post('/comissoes/{proposal}/comprovativo', [App\Http\Controllers\Admin\AngariadorAdminController::class, 'uploadReceipt'])->name('upload-receipt');
         Route::post('/{user}/aprovar', [App\Http\Controllers\Admin\AngariadorAdminController::class, 'approve'])->name('approve');

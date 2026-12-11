@@ -29,7 +29,7 @@ class AngariadorController extends Controller
         $metrics = (new AngariadorMetricsService())->forUser(Auth::id());
 
         // Processos do angariador por estado (só contagens, sem dados do cliente).
-        $processos = ConvertedProposal::whereHas('client', fn ($q) => $q->where('owner_id', Auth::id()))->get();
+        $processos = ConvertedProposal::doAngariador(Auth::id())->get();
         // Pedidos de cotação (formulário de importação) que chegaram pelo link/código deste angariador.
         $metrics['pedidosCotacao'] = FormProposal::whereHas('client', fn ($q) => $q->where('owner_id', Auth::id()))->count();
         $metrics['processosTotal'] = $processos->count();
@@ -223,7 +223,7 @@ class AngariadorController extends Controller
     /** Cotações convertidas dos clientes deste angariador (só valores finais e estados). */
     public function convertidas()
     {
-        $convertidas = ConvertedProposal::whereHas('client', fn ($q) => $q->where('owner_id', Auth::id()))
+        $convertidas = ConvertedProposal::doAngariador(Auth::id())
             ->with(['client', 'proposal'])
             ->latest()
             ->get();
@@ -236,7 +236,7 @@ class AngariadorController extends Controller
         $convertedProposal->load(['client', 'proposal', 'statusHistories']);
 
         // 404 (e não 403) para não revelar que o registo existe.
-        abort_unless($convertedProposal->client && $convertedProposal->client->owner_id === Auth::id(), 404);
+        abort_unless(ConvertedProposal::doAngariador(Auth::id())->whereKey($convertedProposal->id)->exists(), 404);
 
         // Data em que cada etapa foi atingida (a primeira vez que entrou nela).
         $datas = $convertedProposal->statusHistories

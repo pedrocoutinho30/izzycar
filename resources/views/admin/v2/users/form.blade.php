@@ -212,11 +212,6 @@ $existAction = isset($user) ? 'Editar' : 'Criar';
                                 </select>
                                 <div class="form-text">Sem escolha, o contrato deixa o tratamento do IVA em branco: não é assumido nenhum.</div>
                             </div>
-                            <div class="col-md-6">
-                                <label for="commission_payment_hours" class="form-label">Prazo de pagamento da comissão (horas)</label>
-                                <input type="number" min="1" max="720" name="commission_payment_hours" id="commission_payment_hours" class="form-control"
-                                       value="{{ old('commission_payment_hours', $user->commission_payment_hours ?? config('angariadores.prazo_pagamento_horas')) }}">
-                            </div>
                         </div>
                     </div>
 

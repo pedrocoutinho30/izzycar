@@ -38,10 +38,18 @@
         <h5 class="modern-card-title"><i class="bi bi-cash-coin"></i> Comissões</h5>
         <span class="badge bg-secondary rounded-pill">{{ $convertedProposals->count() }} total</span>
     </div>
+    <form id="bulk-pay-form" action="{{ route('admin.v2.angariadores.pay-selected') }}" method="POST" class="d-flex flex-wrap align-items-center gap-2 px-3 py-2 border-bottom">
+        @csrf
+        <span class="small text-muted"><span id="bulk-count">0</span> selecionada(s)</span>
+        <label class="small mb-0 ms-2" for="bulk-paid-at">Data de pagamento</label>
+        <input type="date" name="paid_at" id="bulk-paid-at" value="{{ now()->toDateString() }}" class="form-control form-control-sm w-auto">
+        <button type="submit" id="bulk-submit" class="btn btn-sm btn-success" disabled>Marcar selecionadas como pagas</button>
+    </form>
     <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
             <thead>
                 <tr>
+                    <th style="width:32px"><input type="checkbox" id="bulk-all" class="form-check-input" title="Selecionar todas as pendentes"></th>
                     <th>Angariador</th>
                     <th>Cliente</th>
                     <th>Veículo</th>
@@ -61,6 +69,7 @@
                     $statusColor = $statusColors[$proposal->status] ?? 'secondary';
                 @endphp
                 <tr class="{{ $overdue ? 'table-danger' : '' }}">
+                    <td>@unless($proposal->comissao_paga)<input type="checkbox" name="ids[]" value="{{ $proposal->id }}" form="bulk-pay-form" class="form-check-input bulk-item">@endunless</td>
                     <td>{{ $proposal->owner->name ?? '—' }}</td>
                     <td>{{ $proposal->client->name ?? '—' }}</td>
                     <td><x-admin.brand-logo :brand="$proposal->brand" :size="22" class="me-1" />{{ trim(($proposal->brand ?? '') . ' ' . ($proposal->modelCar ?? '')) }}</td>
@@ -107,11 +116,26 @@
                     </td>
                 </tr>
                 @empty
-                <tr><td colspan="8" class="text-center text-muted p-4">Sem comissões para os filtros selecionados.</td></tr>
+                <tr><td colspan="9" class="text-center text-muted p-4">Sem comissões para os filtros selecionados.</td></tr>
                 @endforelse
             </tbody>
         </table>
     </div>
 </div>
+
+@push('scripts')
+<script>
+(function () {
+    var items = Array.from(document.querySelectorAll('.bulk-item')), all = document.getElementById('bulk-all');
+    function refresh() {
+        var n = items.filter(function (i) { return i.checked; }).length;
+        document.getElementById('bulk-count').textContent = n;
+        document.getElementById('bulk-submit').disabled = n === 0;
+    }
+    items.forEach(function (i) { i.addEventListener('change', refresh); });
+    all.addEventListener('change', function () { items.forEach(function (i) { i.checked = all.checked; }); refresh(); });
+})();
+</script>
+@endpush
 
 @endsection

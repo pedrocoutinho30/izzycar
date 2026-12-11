@@ -24,7 +24,7 @@ class ClientMergeService
         'email', 'phone', 'vat_number', 'birth_date', 'gender', 'language',
         'identification_number', 'validate_identification_number',
         'address', 'postal_code', 'city', 'client_type', 'origin', 'lead_source',
-        'owner_id', 'angariador_code',
+        'owner_id', 'owner_atribuido_em', 'angariador_code',
     ];
 
     /** @return list<string> tabelas (exceto clients) com uma coluna client_id */

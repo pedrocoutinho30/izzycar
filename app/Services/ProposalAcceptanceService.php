@@ -196,8 +196,9 @@ class ProposalAcceptanceService
             'proposal_id' => $proposal->id,
             'client_id' => $proposal->client_id,
             // Angariador desta cotação convertida — copiado do cliente agora,
-            // mas independente dele daqui em diante.
-            'owner_id' => $client->owner_id,
+            // mas independente dele daqui em diante. Só conta se a atribuição ao
+            // parceiro (12 meses) ainda estiver ativa; senão não há comissão.
+            'owner_id' => $client->donoAtivoId(),
             'status' => 'Iniciada',
             'brand' => $proposal->brand,
             'modelCar' => $proposal->model,

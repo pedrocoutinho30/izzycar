@@ -304,10 +304,40 @@ class AngariadorContractTest extends TestCase
         $this->assertStringContainsString('isento ou não sujeito a IVA', $isento);
     }
 
-    public function test_payment_deadline_is_configurable_per_profile(): void
+    public function test_commission_is_paid_monthly_after_delivery_regardless_of_the_car_value(): void
     {
-        $this->assertStringContainsString('48 horas', $this->texto(AngariadorContractService::viewData($this->backofficeUser('angariador'))));
-        $this->assertStringContainsString('72 horas', $this->texto(AngariadorContractService::viewData($this->backofficeUser('angariador', ['commission_payment_hours' => 72]))));
+        $texto = $this->texto(AngariadorContractService::viewData($this->backofficeUser('angariador')));
+
+        $this->assertStringContainsString('processo de importação completa concluído', $texto);
+        $this->assertStringContainsString('independentemente do valor da viatura', $texto);
+        $this->assertStringContainsString('devida após a conclusão do processo de importação e a entrega da viatura', $texto);
+        $this->assertStringContainsString('efetuado mensalmente', $texto);
+        $this->assertStringContainsString('relativamente aos processos concluídos no mês anterior', $texto);
+        $this->assertStringNotContainsString('48 horas', $texto);
+    }
+
+    public function test_contract_states_the_12_month_attribution_and_existing_clients_rules(): void
+    {
+        $texto = $this->texto(AngariadorContractService::viewData($this->backofficeUser('angariador')));
+
+        $this->assertStringContainsString('Cada referência fica associada ao Angariador/Parceiro durante 12 meses', $texto);
+        $this->assertStringContainsString('Terminado o prazo sem nova referência', $texto);
+        $this->assertStringContainsString('já existir na base de dados da Izzycar não impede', $texto);
+        $this->assertStringContainsString('identificado pela plataforma como duplicado e ignorado', $texto);
+
+        config(['angariadores.atribuicao_meses' => 6]);
+        $this->assertStringContainsString('durante 6 meses', $this->texto(AngariadorContractService::viewData($this->backofficeUser('angariador'))));
+    }
+
+    public function test_contract_covers_no_minimum_volume_partner_area_and_api_consent(): void
+    {
+        $texto = $this->texto(AngariadorContractService::viewData($this->backofficeUser('angariador')));
+
+        $this->assertStringContainsString('nem estabelece um volume mínimo de referências', $texto);
+        $this->assertStringContainsString('o número de leads geradas', $texto);
+        $this->assertStringContainsString('leads convertidas em processos de importação', $texto);
+        $this->assertStringContainsString('integração por API', $texto);
+        $this->assertStringContainsString('mediante a sua autorização expressa', $texto);
     }
 
     public function test_there_is_no_legalization_commission(): void
@@ -485,13 +515,12 @@ class AngariadorContractTest extends TestCase
         $admin = $this->backofficeUser('admin');
         $angariador = $this->backofficeUser('angariador');
         $this->assertSame('singular', $angariador->fresh()->entity_type);
-        $this->assertSame(48, (int) $angariador->fresh()->commission_payment_hours);
 
         $this->actingAs($admin)->put(route('admin.v2.users.update', $angariador->id), [
             'name' => 'Parceiro', 'last_name' => 'Digital', 'email' => $angariador->email, 'roles' => ['angariador'],
             'entity_type' => 'coletiva', 'collaboration_type' => 'parceiro', 'legal_name' => 'Digital Lda',
             'legal_representative' => 'Rui', 'website' => 'https://digital.example', 'commission_vat_treatment' => 'acrescido',
-            'commission_payment_hours' => 72, 'commission_fixed_value' => 100, 'referral_code' => 'digital',
+            'commission_fixed_value' => 100, 'referral_code' => 'digital',
         ])->assertRedirect();
 
         $angariador->refresh();
@@ -499,7 +528,6 @@ class AngariadorContractTest extends TestCase
         $this->assertSame('parceiro', $angariador->collaboration_type);
         $this->assertSame('Digital Lda', $angariador->legal_name);
         $this->assertSame('acrescido', $angariador->commission_vat_treatment);
-        $this->assertSame(72, (int) $angariador->commission_payment_hours);
     }
 
     public function test_the_index_and_show_pages_offer_the_template_and_the_history(): void

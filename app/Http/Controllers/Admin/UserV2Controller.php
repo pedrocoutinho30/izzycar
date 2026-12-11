@@ -138,11 +138,10 @@ class UserV2Controller extends Controller
             'legal_representative' => 'nullable|string|max:255',
             'website' => 'nullable|string|max:255',
             'commission_vat_treatment' => ['nullable', Rule::in(TratamentoIvaComissao::values())],
-            'commission_payment_hours' => 'nullable|integer|min:1|max:720',
         ];
     }
 
-    /** Só aplica o que veio no pedido; sem valor, ficam os padrões (pessoa singular, angariador, 48 horas). */
+    /** Só aplica o que veio no pedido; sem valor, ficam os padrões (pessoa singular, angariador). */
     private function contractAttributes(array $validated): array
     {
         $attributes = [];
@@ -155,9 +154,6 @@ class UserV2Controller extends Controller
             if (array_key_exists($campo, $validated)) {
                 $attributes[$campo] = $validated[$campo] ?: $padrao;
             }
-        }
-        if (array_key_exists('commission_payment_hours', $validated)) {
-            $attributes['commission_payment_hours'] = $validated['commission_payment_hours'] ?: config('angariadores.prazo_pagamento_horas');
         }
 
         return $attributes;

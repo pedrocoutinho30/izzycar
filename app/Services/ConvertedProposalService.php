@@ -104,7 +104,7 @@ class ConvertedProposalService
     {
         return match ($this->viewScope($user)) {
             'all' => $query,
-            'own' => $query->whereHas('client', fn (Builder $q) => $q->where('owner_id', $user->getKey())),
+            'own' => $query->doAngariador((int) $user->getKey()),
             default => $query->whereRaw('1 = 0'),
         };
     }
@@ -113,7 +113,8 @@ class ConvertedProposalService
     {
         return match ($this->viewScope($user)) {
             'all' => true,
-            'own' => $convertedProposal->client !== null && (int) $convertedProposal->client->owner_id === (int) $user->getKey(),
+            'own' => (int) $convertedProposal->owner_id === (int) $user->getKey()
+                || (int) $convertedProposal->client?->owner_id === (int) $user->getKey(),
             default => false,
         };
     }

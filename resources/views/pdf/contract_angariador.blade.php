@@ -121,7 +121,7 @@
         <li>O Angariador/Parceiro, pessoa singular ou coletiva, atua de forma autónoma e independente.</li>
         <li>Não existe qualquer vínculo laboral, societário ou de representação.</li>
         <li>Não existe obrigação de cumprimento de horários nem de obtenção de resultados mínimos.</li>
-        <li>A parceria não implica exclusividade para nenhuma das partes, podendo ambas estabelecer relações comerciais com outras entidades.</li>
+        <li>A parceria não implica exclusividade para nenhuma das partes, podendo ambas estabelecer relações comerciais com outras entidades, nem estabelece um volume mínimo de referências.</li>
         <li>O Angariador/Parceiro não pode representar a Izzycar, celebrar contratos em seu nome, assumir compromissos, definir preços nem receber pagamentos de clientes.</li>
         <li>A relação comercial deve ser apresentada de forma transparente, identificando o Angariador/Parceiro como <b>entidade independente da Izzycar</b>, nunca como seu colaborador, funcionário ou representante.</li>
     </ul>
@@ -155,7 +155,7 @@
     <div class="pagamento">
         <b>Comissão por importação concretizada</b>
         <ul>
-            <li>Valor: <b>{!! $comissao ? e($comissao) : '____________' !!}</b> por cada importação automóvel concretizada atribuída ao Angariador/Parceiro.</li>
+            <li>Valor: <b>{!! $comissao ? e($comissao) : '____________' !!}</b> por cada processo de importação completa concluído e atribuído ao Angariador/Parceiro, independentemente do valor da viatura.</li>
             <li>Tratamento do IVA: {!! $ivaClausula ? e($ivaClausula) : '<b>____________________</b> (a definir por escrito entre as partes)' !!}</li>
         </ul>
     </div>
@@ -169,8 +169,9 @@
         <li>os valores devidos à Izzycar tenham sido integralmente liquidados.</li>
     </ul>
     <p>
-        A comissão é paga por transferência bancária para o IBAN indicado na cláusula {{ $n['partes'] }}, no prazo máximo de
-        <b>{{ $prazoPagamentoHoras }} horas</b> após a verificação das condições anteriores e a receção da documentação fiscal legalmente exigível.
+        A comissão é devida após a conclusão do processo de importação e a entrega da viatura ao cliente. O pagamento é
+        efetuado <b>mensalmente</b>, por transferência bancária para o IBAN indicado na cláusula {{ $n['partes'] }},
+        relativamente aos processos concluídos no mês anterior, e depende da receção da documentação fiscal legalmente exigível.
     </p>
     <p>Não conferem direito a comissão:</p>
     <ul>
@@ -183,7 +184,7 @@
         <li>outros serviços não expressamente abrangidos pelas condições comerciais acordadas;</li>
         <li>pedidos obtidos através de práticas que violem o presente contrato.</li>
     </ul>
-    <p>O valor da comissão fica fixado no momento da associação do Angariador/Parceiro à cotação. Qualquer alteração posterior das condições comerciais deve ser acordada por escrito e aplica-se exclusivamente aos novos pedidos, salvo acordo expresso entre as partes.</p>
+    <p>O valor da comissão fica fixado no momento da associação do Angariador/Parceiro à cotação. As condições comerciais podem ser revistas por acordo escrito, nomeadamente em função do volume de processos de importação gerados pela parceria. Qualquer alteração posterior das condições comerciais deve ser acordada por escrito e aplica-se exclusivamente aos novos pedidos, salvo acordo expresso entre as partes.</p>
     <p>Quando legalmente aplicável, o Angariador/Parceiro emite a respetiva fatura, recibo ou documento fiscal equivalente.</p>
 
     <h2>{{ $n['atribuicao'] }}. Atribuição e Acompanhamento dos Pedidos</h2>
@@ -192,8 +193,19 @@
         mecanismo previamente acordado entre as partes.
     </p>
     <p>
+        Cada referência fica associada ao Angariador/Parceiro durante <b>{{ $atribuicaoMeses }} meses</b>, contados da data em que é
+        registada no sistema da Izzycar. Uma nova referência do mesmo Angariador/Parceiro, dentro desse prazo, reinicia a contagem.
+    </p>
+    <p>
         Caso um potencial cliente já se encontre associado a outro Angariador/Parceiro, prevalece a primeira associação
-        válida registada no sistema da Izzycar.
+        válida registada no sistema da Izzycar, enquanto durar o prazo referido. Terminado o prazo sem nova referência, o cliente
+        deixa de estar associado e pode ser associado a quem o referenciar a seguir; só dá direito a comissão o processo que se
+        inicie enquanto a associação estiver em vigor.
+    </p>
+    <p>
+        O facto de o cliente já existir na base de dados da Izzycar não impede, por si só, a atribuição de comissão, desde que esteja em causa
+        um novo processo de importação; cada situação é analisada individualmente. Um pedido referente a um processo que já se encontre
+        em andamento é identificado pela plataforma como duplicado e ignorado.
     </p>
     <p>
         Em caso de falha técnica na identificação automática, a atribuição pode ser efetuada manualmente pela Izzycar,
@@ -201,7 +213,9 @@
     </p>
     <p>A Izzycar disponibiliza uma área reservada que permite ao Angariador/Parceiro acompanhar:</p>
     <ul>
-        <li>os pedidos que lhe foram atribuídos;</li>
+        <li>o número de leads geradas através da sua plataforma;</li>
+        <li>os pedidos que lhe foram atribuídos e as respetivas propostas;</li>
+        <li>o número de leads convertidas em processos de importação;</li>
         <li>o estado dos respetivos processos;</li>
         <li>as importações concretizadas;</li>
         <li>as comissões pendentes;</li>
@@ -221,6 +235,11 @@
         Sempre que a angariação seja realizada através de uma ligação para os formulários da Izzycar, a recolha dos
         dados pessoais necessários à prestação do serviço é efetuada diretamente pela Izzycar. Neste modelo, o
         Angariador/Parceiro não tem obrigação de recolher ou transmitir dados pessoais dos potenciais clientes.
+    </p>
+    <p>
+        Sempre que a angariação seja realizada através de integração por API, com formulário disponibilizado pelo
+        Angariador/Parceiro, os dados do interessado só podem ser encaminhados para a Izzycar mediante a sua autorização
+        expressa, que o Angariador/Parceiro deve recolher e poder comprovar.
     </p>
     <p>
         Cada parte é responsável pelo tratamento de dados pessoais que efetivamente realizar, de acordo com as suas

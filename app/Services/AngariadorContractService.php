@@ -113,7 +113,6 @@ class AngariadorContractService
             ],
             'comissao' => $angariador->commission_fixed_value !== null ? (float) $angariador->commission_fixed_value : null,
             'iva' => $angariador->commission_vat_treatment,
-            'prazo_pagamento_horas' => (int) ($angariador->commission_payment_hours ?: config('angariadores.prazo_pagamento_horas')),
             'pre_aviso_dias' => (int) config('angariadores.pre_aviso_dias'),
         ];
     }
@@ -127,7 +126,6 @@ class AngariadorContractService
             'parte' => array_fill_keys(['nome', 'nome_comercial', 'nif', 'morada', 'representante', 'telefone', 'email', 'website', 'iban'], null),
             'comissao' => (float) config('angariadores.comissao_padrao'),
             'iva' => null,
-            'prazo_pagamento_horas' => (int) config('angariadores.prazo_pagamento_horas'),
             'pre_aviso_dias' => (int) config('angariadores.pre_aviso_dias'),
         ];
     }
@@ -234,7 +232,7 @@ class AngariadorContractService
             ],
             'comissao' => $comissao !== null ? number_format((float) $comissao, 2, ',', '.') . ' €' : null,
             'ivaClausula' => $iva?->clausula(),
-            'prazoPagamentoHoras' => $condicoes['prazo_pagamento_horas'],
+            'atribuicaoMeses' => (int) config('angariadores.atribuicao_meses', 12),
             'preAvisoDias' => $condicoes['pre_aviso_dias'],
             'versao' => self::versaoTemplate(),
             'logo' => $logo,

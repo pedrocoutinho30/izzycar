@@ -234,6 +234,17 @@ class ConvertedProposal extends Model
     }
 
     /**
+     * Processos de um angariador: os que lhe ficaram atribuídos (owner_id, base da
+     * comissão) e os dos clientes que tem atribuídos hoje. Assim, se o cliente passar
+     * para outro parceiro ao fim dos 12 meses, o anterior continua a ver os seus.
+     */
+    public function scopeDoAngariador(\Illuminate\Database\Eloquent\Builder $query, int $userId): \Illuminate\Database\Eloquent\Builder
+    {
+        return $query->where(fn ($q) => $q->where('owner_id', $userId)
+            ->orWhereHas('client', fn ($c) => $c->where('owner_id', $userId)));
+    }
+
+    /**
      * Momento em que esta cotação convertida entrou no estado "Entrega",
      * lido do histórico de estados (não há campo manual separado para isto).
      */

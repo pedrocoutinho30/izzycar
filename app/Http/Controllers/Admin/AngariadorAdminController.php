@@ -315,6 +315,31 @@ class AngariadorAdminController extends Controller
         return back()->with('success', 'Comissão marcada como paga.');
     }
 
+    /** Marca várias comissões como pagas de uma vez (as já pagas ficam como estão). */
+    public function payMany(Request $request)
+    {
+        $data = $request->validate([
+            'ids' => 'required|array|min:1',
+            'ids.*' => 'integer',
+            'paid_at' => 'nullable|date',
+        ]);
+
+        $paidAt = $data['paid_at'] ?? now()->toDateString();
+        $count = 0;
+
+        // Um a um, para disparar os hooks do modelo (movimentos financeiros, datas).
+        ConvertedProposal::whereIn('id', $data['ids'])
+            ->whereNotNull('owner_id')
+            ->where('comissao_paga', false)
+            ->get()
+            ->each(function (ConvertedProposal $proposal) use ($paidAt, &$count) {
+                $proposal->update(['comissao_paga' => true, 'comissao_paga_em' => $paidAt]);
+                $count++;
+            });
+
+        return back()->with('success', $count === 1 ? '1 comissão marcada como paga.' : "{$count} comissões marcadas como pagas.");
+    }
+
     /**
      * Anexa (ou substitui) o comprovativo de transferência desta comissão —
      * independente do estado pago/pendente, para poder ser carregado em

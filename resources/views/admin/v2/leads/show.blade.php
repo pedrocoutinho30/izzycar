@@ -257,6 +257,13 @@
                     </select>
                     <button type="submit" class="btn btn-outline-primary btn-sm">Guardar</button>
                 </form>
+                @if($lead->owner_id && $lead->atribuicaoExpiraEm())
+                <div class="form-text mt-2 {{ $lead->atribuicaoAtiva() ? '' : 'text-warning' }}">
+                    <i class="bi bi-calendar-check me-1"></i>Atribuído em {{ $lead->owner_atribuido_em->format('d/m/Y') }} ·
+                    {{ $lead->atribuicaoAtiva() ? 'válido até' : 'expirou em' }} {{ $lead->atribuicaoExpiraEm()->format('d/m/Y') }}
+                    @unless($lead->atribuicaoAtiva()) — um novo pedido de outro parceiro pode ficar com este cliente; novos processos já não geram comissão @endunless
+                </div>
+                @endif
                 @if($lead->angariador_code && !$lead->owner_id)
                 <div class="form-text text-warning mt-2">
                     <i class="bi bi-exclamation-triangle me-1"></i>Foi capturado o código "{{ $lead->angariador_code }}" mas não corresponde a nenhum angariador registado.

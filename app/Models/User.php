@@ -24,7 +24,7 @@ class User extends Authenticatable
         'phone', 'location', 'nif', 'iban', 'status',
         'contrato_assinado_path', 'contrato_assinado_em',
         'entity_type', 'collaboration_type', 'legal_name', 'trade_name', 'legal_representative', 'website',
-        'commission_vat_treatment', 'commission_payment_hours',
+        'commission_vat_treatment',
         'documento_frente_path', 'documento_verso_path',
     ];
 

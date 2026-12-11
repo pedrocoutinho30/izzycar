@@ -61,3 +61,9 @@ No código chamam-se `Proposal` ("proposta"/"cotação"). Cotação aceite gera 
 5. Nomes de estado inconsistentes (`Enviado`/`Enviada`, `Cancelada`/`Cancelado`) e ENUMs antigos nas migrations: **(por confirmar o que a BD real tem)**. `ConvertedProposal::normalizeStatus()` unifica as grafias de cancelada só na leitura; os dados gravados não se alteram.
 6. Eliminar a convertida apaga os movimentos automáticos.
 7. **(por confirmar)** `ProposalAcceptedMail::build`: se o angariador recebe o contrato.
+
+## Pagamento mensal de comissões a parceiros
+
+- `commissions:monthly-payments` (dia 1, 09:00; `--mes=AAAA-MM` para reenviar) envia à administração, por parceiro, as comissões dos processos concluídos (estado "Entrega", ou "Concluido" se nunca passou por ela) no mês anterior, mais as de meses anteriores ainda por pagar (`MonthlyCommissionReport`). Sem nada a pagar, não envia.
+- No BO (`admin.v2.angariadores.comissoes`) pode marcar várias como pagas de uma vez (`pay-selected`, com data de pagamento); as já pagas não mudam.
+- O alerta diário `commissions:overdue-alert` continua a usar 48 h após a entrega (`isCommissionOverdue()`), que já não corresponde ao ciclo mensal do contrato.

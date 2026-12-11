@@ -158,7 +158,7 @@ return [
                     'label' => 'Comissões',
                     'actions' => ['view' => ['all', 'own'], 'update' => []],
                     'owner' => 'owner_id',
-                    'routes' => ['admin.v2.angariadores.comissoes', 'admin.v2.angariadores.toggle-paid', 'admin.v2.angariadores.upload-receipt'],
+                    'routes' => ['admin.v2.angariadores.comissoes', 'admin.v2.angariadores.toggle-paid', 'admin.v2.angariadores.pay-selected', 'admin.v2.angariadores.upload-receipt'],
                     'own_routes' => ['admin.angariador.comissoes', 'admin.angariador.comissoes.comprovativo'],
                 ],
                 'sellers' => ['label' => 'Vendedores', 'routes' => ['admin.v2.sellers.*']],
