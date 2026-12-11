@@ -71,6 +71,9 @@ class ContactController extends Controller
         $brands = Brand::with(['models' => function ($query) {
             $query->orderBy('name');
         }])->get();
-        return view('frontend.import-form-page', compact('brands'));
+        // Versão incorporada (iframe de parceiros): definida pelo middleware EmbedFrame.
+        $embed = request()->attributes->get('embed');
+
+        return view('frontend.import-form-page', compact('brands', 'embed'));
     }
 }

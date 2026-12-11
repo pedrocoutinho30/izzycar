@@ -1,0 +1,70 @@
+<!doctype html>
+{{-- Layout mínimo do formulário incorporado em sites de parceiros (iframe). Sem header, rodapé, cookies nem analytics.
+     Recebe $embed (App\Support\EmbedTheme). A cor primária passa a cor dos botões/destaques, a secundária o hover. --}}
+@php
+    $embed = $embed ?? [];
+    $p = $embed['primary'] ?? null;
+    $s = $embed['secondary'] ?? null;
+@endphp
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>{{ __('import.form.title') }}</title>
+    <link rel="preload" href="{{ asset('fonts/montserrat/montserrat-latin-700-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="{{ asset('css/izzy.css') }}?v={{ @filemtime(public_path('css/izzy.css')) }}">
+    <style>
+        :root {
+            @if($p) --iz-accent: {{ $p }}; --iz-dark: {{ $p }}; @endif
+            @if($s) --iz-accent-light: {{ $s }}; @endif
+        }
+        body { background: transparent; }
+        .iz-embed { padding: 16px; }
+        .iz-embed__partnership { text-align: center; margin-bottom: 20px; }
+        .iz-embed__partnership p { margin: 8px 0 0; font-size: var(--iz-fs-sm); color: var(--iz-muted); }
+        .iz-embed__logos { display: flex; align-items: center; justify-content: center; gap: 16px; }
+        .iz-embed__logos img { max-height: 56px; max-width: 180px; width: auto; height: auto; }
+        .iz-embed__logos span { font-size: 1.5rem; color: var(--iz-accent); }
+        .iz-embed .iz-section { padding-block: 0; }
+        @if($s) .iz-btn--primary:hover { background: {{ $s }}; color: #fff; } @endif
+    </style>
+    @stack('head')
+</head>
+<body data-layout="iz" data-chrome="bare" data-embed>
+    <main id="conteudo" class="iz-embed" tabindex="-1">
+        {{-- Referência da parceria: só aparece o que o parceiro preencheu (logo e/ou nome). --}}
+        @if(! empty($embed['logo']) || ! empty($embed['name']))
+        <header class="iz-embed__partnership">
+            @if(! empty($embed['logo']))
+            <div class="iz-embed__logos">
+                <img src="{{ $embed['logo'] }}" alt="{{ $embed['name'] ?? '' }}" referrerpolicy="no-referrer">
+                <span aria-hidden="true">×</span>
+                <img src="https://izzycar.pt/storage/settings/logo_redondo2.png" alt="Izzycar">
+            </div>
+            @endif
+            <p>{{ ! empty($embed['name']) ? __('embed.partnership', ['partner' => $embed['name']]) : __('embed.partnership_generic') }}</p>
+        </header>
+        @endif
+        @yield('content')
+    </main>
+
+    <script src="{{ asset('js/izzy.js') }}?v={{ @filemtime(public_path('js/izzy.js')) }}" defer></script>
+    <script src="{{ asset('js/izzy-select.js') }}?v={{ @filemtime(public_path('js/izzy-select.js')) }}" defer></script>
+    @stack('scripts')
+    {{-- Avisa a página do parceiro da altura do conteúdo (embed.js ajusta o iframe). --}}
+    <script>
+    (function (w, d) {
+        if (w.parent === w) return;
+        var last = 0;
+        function send() {
+            var h = Math.ceil(d.documentElement.getBoundingClientRect().height);
+            if (h !== last) { last = h; w.parent.postMessage({ izzycar: 'resize', height: h }, '*'); }
+        }
+        if (w.ResizeObserver) new ResizeObserver(send).observe(d.documentElement);
+        w.addEventListener('load', send);
+        setInterval(send, 500);
+    })(window, document);
+    </script>
+</body>
+</html>

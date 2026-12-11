@@ -69,7 +69,9 @@
 <IfModule mod_headers.c>
     # Cabeçalhos de segurança
     Header always set X-Content-Type-Options "nosniff"
-    Header always set X-Frame-Options "SAMEORIGIN"
+    # /embed/* pode ser mostrado em iframes de parceiros (o middleware EmbedFrame define o frame-ancestors)
+    SetEnvIf Request_URI "^/embed/" izzy_embed=1
+    Header always set X-Frame-Options "SAMEORIGIN" env=!izzy_embed
     Header always set Referrer-Policy "strict-origin-when-cross-origin"
     Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
     Header always set Strict-Transport-Security "max-age=31536000"
