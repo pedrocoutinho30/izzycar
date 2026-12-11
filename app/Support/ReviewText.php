@@ -33,6 +33,14 @@ final class ReviewText
         return $cut.'…';
     }
 
+    /** Nota para mostrar ("5", "4,5"): uma casa decimal só quando existe, vírgula decimal. */
+    public static function score(float|int|string|null $rating): string
+    {
+        $text = number_format((float) $rating, 1, ',', '');
+
+        return str_ends_with($text, ',0') ? substr($text, 0, -2) : $text;
+    }
+
     /** 1–2 iniciais (primeira e última palavra que começam por letra); '' se o nome não tiver nenhuma. */
     public static function initials(?string $name): string
     {

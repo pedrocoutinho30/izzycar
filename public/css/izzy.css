@@ -1243,9 +1243,9 @@ body.iz-quote-bar-on .iz-fab { bottom: calc(max(var(--iz-s-4), env(safe-area-ins
 .iz-quote-dialog .iz-quote-rows { margin-top: var(--iz-s-8); }
 .iz-quote-dialog .iz-quote-row { padding-block: var(--iz-s-3); }
 .iz-quote-dialog .iz-btn { width: 100%; margin-top: var(--iz-s-6); }
-html:not(.iz-quote-js) .iz-quote-dialog, .iz-quote-dialog[data-static] { display: block; position: static; width: min(var(--iz-container-narrow), calc(100% - 2 * var(--iz-gutter))); max-height: none; margin: 0 auto var(--iz-section-y); border: 1px solid var(--iz-line); box-shadow: none; overflow: visible; }
-html:not(.iz-quote-js) .iz-quote-dialog__head, .iz-quote-dialog[data-static] .iz-quote-dialog__head { position: static; }
-html:not(.iz-quote-js) .iz-quote-dialog__close, .iz-quote-dialog[data-static] .iz-quote-dialog__close { display: none; }
+html:not(.iz-quote-js) .iz-quote-dialog:not(.iz-review-dialog), .iz-quote-dialog[data-static] { display: block; position: static; width: min(var(--iz-container-narrow), calc(100% - 2 * var(--iz-gutter))); max-height: none; margin: 0 auto var(--iz-section-y); border: 1px solid var(--iz-line); box-shadow: none; overflow: visible; }
+html:not(.iz-quote-js) .iz-quote-dialog:not(.iz-review-dialog) .iz-quote-dialog__head, .iz-quote-dialog[data-static] .iz-quote-dialog__head { position: static; }
+html:not(.iz-quote-js) .iz-quote-dialog:not(.iz-review-dialog) .iz-quote-dialog__close, .iz-quote-dialog[data-static] .iz-quote-dialog__close { display: none; }
 
 /* ---------- Páginas legais (frontend.privacy, frontend.terms; classes iz-legal-; o texto é o jurídico, só o invólucro é novo) ---------- */
 .iz-legal-hero { padding-block: clamp(var(--iz-s-8), 4vw, var(--iz-s-16)); }
@@ -1336,6 +1336,16 @@ html:not(.iz-quote-js) .iz-quote-dialog__close, .iz-quote-dialog[data-static] .i
 .iz-quote__who { display: grid; gap: 2px; min-width: 0; }
 .iz-quote__name { font-family: var(--iz-font-title); font-size: var(--iz-fs-sm); font-weight: 600; color: var(--iz-text); overflow-wrap: anywhere; }
 .iz-quote__meta { font-size: var(--iz-fs-xs); color: var(--iz-muted); }
+.iz-quote__rating { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; padding-top: var(--iz-s-1); }
+.iz-quote__score { font-family: var(--iz-font-title); font-size: var(--iz-fs-xs); font-weight: 600; color: var(--iz-muted); font-variant-numeric: tabular-nums; }
+.iz-home-testimonials__avg { display: flex; flex-wrap: wrap; align-items: center; gap: var(--iz-s-2) var(--iz-s-3); margin: var(--iz-s-4) 0 0; }
+.iz-home-testimonials__avg strong { font-family: var(--iz-font-title); font-size: var(--iz-fs-h3); line-height: 1; font-variant-numeric: tabular-nums; }
+.iz-home-testimonials__avg-text { font-size: var(--iz-fs-sm); color: var(--iz-muted); }
+.iz-review-dialog__rating { display: flex; align-items: center; gap: var(--iz-s-2); margin-top: var(--iz-s-2); }
+.iz-quote__more { display: none; margin-top: var(--iz-s-3); padding: 0; border: 0; background: none; font: inherit; font-size: var(--iz-fs-sm); font-weight: 600; color: var(--iz-accent); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.iz-js .iz-quote__more { display: inline-block; }
+.iz-review-dialog__text { margin: 0; font-size: 1.0625rem; line-height: 1.7; white-space: pre-line; overflow-wrap: break-word; }
+.iz-review-dialog__by { margin: var(--iz-s-6) 0 0; padding-top: var(--iz-s-4); border-top: 1px solid var(--iz-line); font-size: var(--iz-fs-sm); color: var(--iz-muted); }
 .iz-quote__source + time::before { content: '·'; margin-inline-end: 0.4em; }
 .iz-stars { display: flex; gap: 2px; color: var(--iz-line-strong); }
 .iz-stars__star { fill: none; }

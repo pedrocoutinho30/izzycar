@@ -173,6 +173,30 @@ class IzHomeTestimonialsTest extends TestCase
         $this->assertStringContainsString('<p>Ótimo &amp; rápido &lt;script&gt;alert(2)&lt;/script&gt;</p>', $html);
     }
 
+    public function test_long_comment_offers_see_more_with_the_full_text_and_short_one_does_not(): void
+    {
+        $longo = str_repeat('Excelente serviço, tudo muito bem explicado. ', 20) . 'FIM-DO-COMENTARIO';
+        $this->review(['name' => 'Rui Longo', 'comment' => $longo]);
+        $this->review(['name' => 'Ana Curta', 'comment' => 'Correu tudo bem.']);
+
+        $html = $this->section();
+
+        $this->assertSame(1, substr_count($html, 'data-review-more'));
+        $this->assertSame(1, substr_count($html, 'data-review-full'));
+        $this->assertStringContainsString('Ver mais', $html);
+        // O texto completo vai escondido no cartão; o visível continua encurtado.
+        $this->assertMatchesRegularExpression('#<div hidden data-review-full>[^<]*FIM-DO-COMENTARIO#', $html);
+        $this->assertDoesNotMatchRegularExpression('#<p>[^<]*FIM-DO-COMENTARIO#', $html);
+        $this->assertStringContainsString('js/izzy-reviews.js', $this->home());
+    }
+
+    public function test_page_without_long_comments_does_not_load_the_see_more_script(): void
+    {
+        $this->review();
+
+        $this->assertStringNotContainsString('izzy-reviews.js', $this->home());
+    }
+
     public function test_google_review_link_only_when_configured_with_a_valid_url(): void
     {
         $this->review();
@@ -190,24 +214,52 @@ class IzHomeTestimonialsTest extends TestCase
         $this->assertSame('Deixar a sua opinião no Google', __('home.testimonials.leave_review'));
     }
 
-    public function test_no_review_structured_data_or_statistics(): void
+    public function test_no_review_structured_data_even_with_the_visible_average(): void
     {
         $this->review(['rating' => 5]);
         $this->review(['name' => 'Rui Costa', 'rating' => 4]);
 
-        $html = $this->home();
-        preg_match_all('#<script type="application/ld\+json">(.*?)</script>#s', $html, $m);
+        preg_match_all('#<script type="application/ld\+json">(.*?)</script>#s', $this->home(), $m);
 
         foreach ($m[1] as $json) {
             $this->assertStringNotContainsStringIgnoringCase('aggregateRating', $json);
             $this->assertStringNotContainsStringIgnoringCase('"review"', $json);
             $this->assertStringNotContainsString('"Review"', $json);
         }
+    }
+
+    public function test_each_card_shows_its_score_out_of_5(): void
+    {
+        $this->review(['name' => 'Ana', 'rating' => 5]);
+        $this->review(['name' => 'Rui', 'rating' => 4.5]);
+        $this->review(['name' => 'Sem Nota', 'rating' => 0]);
+
         $section = $this->section();
-        $this->assertStringNotContainsStringIgnoringCase('média', $section);
-        $this->assertStringNotContainsString('4,5', $section);
-        $this->assertStringNotContainsString('4.5', $section);
-        $this->assertDoesNotMatchRegularExpression('#\b2\s+(opiniões|avaliações|testemunhos)#u', $section);
+
+        $this->assertStringContainsString('>5/5</span>', $section);
+        $this->assertStringContainsString('>4,5/5</span>', $section);
+        $this->assertSame(2, substr_count($section, 'data-review-rating'));
+    }
+
+    public function test_section_shows_the_average_of_rated_reviews_only(): void
+    {
+        $this->review(['rating' => 5]);
+        $this->review(['name' => 'Rui Costa', 'rating' => 4]);
+        $this->review(['name' => 'Sem Nota', 'rating' => 0]);
+        $this->review(['name' => 'Oculta', 'rating' => 1, 'published' => false]);
+
+        $section = $this->section();
+
+        $this->assertStringContainsString('<strong aria-hidden="true">4,5/5</strong>', $section);
+        $this->assertStringContainsString('avaliação média', $section);
+        $this->assertStringContainsString('Avaliação média de 4,5 em 5 estrelas', $section);
+    }
+
+    public function test_average_is_hidden_when_no_review_has_a_rating(): void
+    {
+        $this->review(['rating' => 0]);
+
+        $this->assertStringNotContainsString('avaliação média', $this->section());
     }
 
     public function test_section_absent_without_reviews_with_comments(): void
