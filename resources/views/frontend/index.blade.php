@@ -89,8 +89,10 @@
     </div>
 </x-iz.section>
 
-{{-- 4b. Testemunhos (só publicados; texto original, apenas encurtado). Sem média, contagem nem JSON-LD de avaliações (auto-promoção). --}}
+{{-- 4b. Testemunhos (só publicados; texto original, apenas encurtado). Média visível (só avaliações com nota); sem JSON-LD de avaliações (auto-promoção). --}}
 @php
+    $ratedReviews = ($reviews ?? collect())->filter(fn ($r) => (float) $r->rating > 0);
+    $avgRating = $ratedReviews->isNotEmpty() ? (float) $ratedReviews->avg('rating') : null;
     $homeReviews = ($reviews ?? collect())->filter(fn ($r) => filled(trim((string) $r->comment)))->take(9);
     $reviewUrl = config('services.google.review_url');
     $reviewUrl = App\Support\SafeUrl::isHttp($reviewUrl) ? trim($reviewUrl) : null;
@@ -98,7 +100,19 @@
 @if($homeReviews->isNotEmpty())
 <x-iz.section tone="soft" class="iz-home-testimonials">
     <div class="iz-home-testimonials__head iz-reveal">
-        <x-iz.heading :eyebrow="__('home.testimonials.eyebrow')" :title="__('home.testimonials.title')" />
+        <div class="iz-home-testimonials__title">
+            <x-iz.heading :eyebrow="__('home.testimonials.eyebrow')" :title="__('home.testimonials.title')" />
+            @if($avgRating !== null)
+            @php $avgStars = max(0, min(5, (int) round($avgRating))); @endphp
+            <p class="iz-home-testimonials__avg">
+                <span class="iz-stars" role="img" aria-label="{{ __('home.testimonials.average_label', ['rating' => App\Support\ReviewText::score($avgRating)]) }}">
+                    @for($i = 1; $i <= 5; $i++)<x-iz.icon name="star" size="18" @class(['iz-stars__star', 'is-on' => $i <= $avgStars]) />@endfor
+                </span>
+                <strong aria-hidden="true">{{ App\Support\ReviewText::score(round($avgRating, 1)) }}/5</strong>
+                <span class="iz-home-testimonials__avg-text">{{ __('home.testimonials.average') }}</span>
+            </p>
+            @endif
+        </div>
         @if($reviewUrl)
         <x-iz.link-arrow :href="$reviewUrl" target="_blank" rel="noopener noreferrer">{{ __('home.testimonials.leave_review') }}<span class="iz-visually-hidden">{{ __('home.testimonials.new_tab') }}</span></x-iz.link-arrow>
         @endif

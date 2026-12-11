@@ -83,6 +83,10 @@ return [
         'anonymous' => 'Cliente',
         'leave_review' => 'Deixar a sua opinião no Google',
         'new_tab' => '(abre num novo separador)',
+        'average' => 'avaliação média',
+        'average_label' => 'Avaliação média de :rating em 5 estrelas',
+        'read_more' => 'Ver mais',
+        'close' => 'Fechar',
     ],
 
     'vehicles' => [

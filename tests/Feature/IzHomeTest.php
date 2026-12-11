@@ -130,7 +130,8 @@ class IzHomeTest extends TestCase
         $this->assertStringContainsString('Cliente Exemplo', $content);
         $this->assertStringContainsString('Comentário de teste', $content);
         $this->assertStringContainsString('aria-label="'.e(__('home.testimonials.rating', ['rating' => 5])).'"', $content);
-        $this->assertSame(5, substr_count($content, 'iz-stars__star is-on'));
+        // 5 estrelas no cartão + 5 na média da secção.
+        $this->assertSame(10, substr_count($content, 'iz-stars__star is-on'));
         $this->assertStringNotContainsString('Cliente Oculto', $content);
         $this->assertStringNotContainsString('Google Reviews', $content);
         $this->assertStringNotContainsString('aggregateRating', $html);
