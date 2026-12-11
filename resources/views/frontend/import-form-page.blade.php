@@ -1,4 +1,4 @@
-@extends('layouts.iz')
+@extends(($embed ?? null) ? 'layouts.embed' : 'layouts.iz')
 
 {{-- Formulário de pedido de importação em 4 etapas (spec §7). Dados do ContactController@importForm: $brands (com models).
      Nomes dos campos, honeypot, angariador e envio para frontend.import-submit iguais ao formulário anterior.
@@ -63,6 +63,7 @@
     ];
 @endphp
 
+@if(! ($embed ?? null))
 @section('seo')
 <x-iz.seo :title="__('import.form.seo_title')" :description="__('import.form.seo_description')" :canonical="route('frontend.form-import')" />
 @endsection
@@ -70,12 +71,15 @@
 @push('head')
 <x-iz.jsonld :data="$jsonLd" />
 @endpush
+@endif
 
 @section('content')
+@unless($embed ?? null)
 <x-iz.section tone="soft" class="iz-service__hero iz-import-form__hero">
     <x-iz.breadcrumb :items="$crumbs" class="iz-service__crumbs" />
     <x-iz.heading as="h1" :eyebrow="__('import.form.eyebrow')" :title="__('import.form.title')" :subtitle="__('import.form.subtitle')" class="iz-service__head" />
 </x-iz.section>
+@endunless
 
 <x-iz.section width="narrow" class="iz-import-form">
     <div id="import-success" class="iz-import-form__success" role="status" tabindex="-1" hidden>
@@ -90,11 +94,11 @@
     @enderror
     <p class="iz-import-form__alert" role="alert" data-import-alert hidden></p>
 
-    <form action="{{ route('frontend.import-submit') }}" method="post" enctype="multipart/form-data" id="importForm"
+    <form action="{{ ($embed ?? null) ? route('frontend.embed.import-submit') : route('frontend.import-submit') }}" method="post" enctype="multipart/form-data" id="importForm"
           aria-label="{{ __('import.form.label') }}" data-import-form data-i18n="{{ json_encode($i18n, JSON_UNESCAPED_UNICODE) }}">
         @csrf
         @include('frontend.partials._honeypot')
-        <input type="hidden" name="angariador" id="angariadorInput" value="{{ old('angariador') }}">
+        <input type="hidden" name="angariador" id="angariadorInput" value="{{ old('angariador', $embed['partner'] ?? '') }}">
 
         <p class="iz-import-form__note">{{ __('forms.required_note') }}</p>
 

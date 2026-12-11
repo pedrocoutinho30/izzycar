@@ -33,6 +33,15 @@ use App\Http\Controllers\Api\BrandsModelsController;
 // Sem throttle nem antispam por decisão do Pedro (um cliente não conseguia submeter); reavaliar depois.
 Route::post('/formulario-importacao', [ImportController::class, 'submitFormImport'])->name('frontend.import-submit');
 Route::get('/formulario-importacao', [ContactController::class, 'importForm'])->name('frontend.form-import');
+// Formulário incorporado em sites de parceiros (iframe + public/embed.js). O POST não usa CSRF porque os browsers
+// bloqueiam cookies de terceiros dentro do iframe; protege-o o honeypot e o throttle.
+Route::middleware(\App\Http\Middleware\EmbedFrame::class)->prefix('embed')->group(function () {
+    Route::get('/formulario-importacao', [ContactController::class, 'importForm'])->name('frontend.embed.import-form');
+    Route::post('/formulario-importacao', [ImportController::class, 'submitFormImport'])
+        ->middleware('throttle:20,1')
+        ->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class])
+        ->name('frontend.embed.import-submit');
+});
 // Pedido de legalização (formulário próprio, ligado a partir da página de legalização)
 Route::get('/formulario-legalizacao', [App\Http\Controllers\Frontend\LegalizationRequestController::class, 'create'])->name('frontend.legalization-form');
 Route::post('/formulario-legalizacao', [App\Http\Controllers\Frontend\LegalizationRequestController::class, 'store'])->middleware(['throttle:10,1', 'antispam'])->name('frontend.legalization-form.submit');

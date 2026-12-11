@@ -19,6 +19,10 @@
 */
 
 return [
+
+    // Sites que podem incorporar /embed/* num iframe (frame-ancestors). '*' = qualquer; ou lista separada por espaços.
+    'embed_frame_ancestors' => env('EMBED_FRAME_ANCESTORS', '*'),
+
     'csp' => [
         'enabled' => env('CSP_ENABLED', true),
         'report_only' => env('CSP_REPORT_ONLY', true),
