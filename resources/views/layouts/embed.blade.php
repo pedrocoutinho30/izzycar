@@ -32,7 +32,7 @@
     @stack('head')
 </head>
 <body data-layout="iz" data-chrome="bare" data-embed>
-    <main id="conteudo" class="iz-embed" tabindex="-1">
+    <main id="conteudo" class="iz-embed" tabindex="-1" data-izzycar-logo="https://izzycar.pt/storage/settings/logo_redondo2.png" data-generic-text="{{ __('embed.partnership_generic') }}">
         {{-- Referência da parceria: só aparece o que o parceiro preencheu (logo e/ou nome). --}}
         @if(! empty($embed['logo']) || ! empty($embed['name']))
         <header class="iz-embed__partnership">
@@ -52,6 +52,31 @@
     <script src="{{ asset('js/izzy.js') }}?v={{ @filemtime(public_path('js/izzy.js')) }}" defer></script>
     <script src="{{ asset('js/izzy-select.js') }}?v={{ @filemtime(public_path('js/izzy-select.js')) }}" defer></script>
     @stack('scripts')
+    {{-- Logo enviado pelo embed.js por postMessage (SVG inline ou imagem embutida, sem endereço público).
+         Só aceita data: URIs de imagem (em <img> o SVG não executa scripts) ou https, com limite de tamanho. --}}
+    <script>
+    (function (w, d) {
+        var OK = /^data:image\/(png|jpe?g|webp|gif|svg\+xml);base64,[A-Za-z0-9+\/=]+$/i, MAX = 400000;
+        w.addEventListener('message', function (e) {
+            var m = e.data;
+            if (e.source !== w.parent || !m || m.izzycar !== 'logo' || typeof m.src !== 'string') return;
+            if (m.src.length > MAX || !(OK.test(m.src) || /^https:\/\/[^\s"'<>]+$/i.test(m.src))) return;
+            var main = d.getElementById('conteudo'), head = main.querySelector('.iz-embed__partnership'), box = main.querySelector('.iz-embed__logos');
+            if (!head) {
+                head = d.createElement('header'); head.className = 'iz-embed__partnership';
+                var p = d.createElement('p'); p.textContent = main.getAttribute('data-generic-text') || ''; head.appendChild(p);
+                main.insertBefore(head, main.firstChild);
+            }
+            if (!box) {
+                box = d.createElement('div'); box.className = 'iz-embed__logos';
+                box.innerHTML = '<img alt=""><span aria-hidden="true">×</span><img alt="Izzycar">';
+                box.lastChild.src = main.getAttribute('data-izzycar-logo');
+                head.insertBefore(box, head.firstChild);
+            }
+            box.firstChild.src = m.src;
+        });
+    })(window, document);
+    </script>
     {{-- Avisa a página do parceiro da altura do conteúdo (embed.js ajusta o iframe). --}}
     <script>
     (function (w, d) {

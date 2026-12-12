@@ -46,4 +46,12 @@ class EmbedImportFormTest extends TestCase
         $this->assertTrue($inExcept->invoke($mw, \Illuminate\Http\Request::create('/embed/formulario-importacao', 'POST')), $lista);
         $this->assertFalse($inExcept->invoke($mw, \Illuminate\Http\Request::create('/formulario-importacao', 'POST')), $lista);
     }
+
+    public function test_layout_aceita_logo_inline_apenas_por_postmessage_validado(): void
+    {
+        // O logo inline não vai no endereço: o layout traz o recetor com a validação (data: de imagem ou https).
+        $this->get('/embed/formulario-importacao')->assertOk()
+            ->assertSee("m.izzycar !== 'logo'", false)
+            ->assertSee('data-generic-text="Em parceria com a Izzycar"', false);
+    }
 }
