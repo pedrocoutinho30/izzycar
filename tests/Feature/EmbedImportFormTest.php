@@ -35,4 +35,15 @@ class EmbedImportFormTest extends TestCase
         $this->assertNull(EmbedTheme::logo('http://x.pt/l.png'));
         $this->assertNull(EmbedTheme::logo('javascript:alert(1)'));
     }
+
+    /** O CSRF é desligado nos testes, por isso verifica-se diretamente a lista de exceções do middleware. */
+    public function test_post_do_embed_esta_fora_da_verificacao_csrf(): void
+    {
+        $mw = new \App\Http\Middleware\VerifyCsrfToken(app(), app('encrypter'));
+        $inExcept = new \ReflectionMethod($mw, 'inExceptArray');
+        $lista = json_encode($mw->getExcludedPaths());
+
+        $this->assertTrue($inExcept->invoke($mw, \Illuminate\Http\Request::create('/embed/formulario-importacao', 'POST')), $lista);
+        $this->assertFalse($inExcept->invoke($mw, \Illuminate\Http\Request::create('/formulario-importacao', 'POST')), $lista);
+    }
 }
