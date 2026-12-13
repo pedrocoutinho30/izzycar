@@ -39,7 +39,7 @@
   function build(el) {
     if (el.getAttribute('data-izzycar-ready')) return;
     el.setAttribute('data-izzycar-ready', '1');
-    var q = [], map = { partner: 'angariador', color: 'cor', color2: 'cor2', name: 'nome' };
+    var q = ['auto=1'], map = { partner: 'angariador', color: 'cor', color2: 'cor2', name: 'nome' };
     Object.keys(map).forEach(function (k) {
       var v = el.getAttribute('data-' + k);
       if (v) q.push(map[k] + '=' + encodeURIComponent(k.indexOf('color') === 0 ? v.replace(/^#/, '') : v));
@@ -56,8 +56,14 @@
       f.contentWindow.postMessage({ izzycar: 'logo', src: logo.inline }, base);
     });
     el.appendChild(f);
+    // Traz o topo do formulário à vista se já foi deixado para cima (útil em telemóvel, onde o formulário é comprido).
+    function toTop() {
+      if (f.getBoundingClientRect().top < 0) f.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
     w.addEventListener('message', function (e) {
-      if (e.source !== f.contentWindow || !e.data || e.data.izzycar !== 'resize') return;
+      if (e.source !== f.contentWindow || !e.data) return;
+      if (e.data.izzycar === 'step') { setTimeout(toTop, 60); return; }
+      if (e.data.izzycar !== 'resize') return;
       f.style.height = (parseInt(e.data.height, 10) || 480) + 'px';
     });
   }

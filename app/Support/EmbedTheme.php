@@ -30,7 +30,7 @@ class EmbedTheme
         return filter_var($value, FILTER_VALIDATE_URL) ? $value : null;
     }
 
-    /** @return array{primary: ?string, secondary: ?string, logo: ?string, name: ?string, partner: ?string} */
+    /** @return array{primary: ?string, secondary: ?string, logo: ?string, name: ?string, auto: bool, partner: ?string} */
     public static function fromRequest(Request $request): array
     {
         $partner = trim((string) $request->query('angariador'));
@@ -41,6 +41,8 @@ class EmbedTheme
             'primary' => self::color($request->query('cor')),
             'secondary' => self::color($request->query('cor2')),
             'logo' => self::logo($request->query('logo')),
+            // Pedido pelo embed.js: a altura do iframe acompanha o conteúdo, por isso não há scroll interno.
+            'auto' => $request->query('auto') === '1',
             'name' => $name !== '' ? mb_substr($name, 0, 80) : null,
             'partner' => preg_match('/^[A-Za-z0-9_-]{1,100}$/', $partner) ? $partner : null,
         ];

@@ -20,7 +20,14 @@
             @if($s) --iz-accent-light: {{ $s }}; @endif
         }
         body { background: transparent; }
-        .iz-embed { padding: 16px; }
+        /* A margem lateral vem do próprio formulário (--iz-gutter); aqui só um respiro em cima e em baixo. */
+        .iz-embed { padding: 12px 0; }
+        @if(! empty($embed['auto'])) html, body { overflow: hidden; } @endif
+        @media (max-width: 480px) {
+            .iz-embed__partnership { margin-bottom: 12px; }
+            .iz-embed__logos { gap: 10px; }
+            .iz-embed__logos img { max-height: 44px; max-width: 42vw; }
+        }
         .iz-embed__partnership { text-align: center; margin-bottom: 20px; }
         .iz-embed__partnership p { margin: 8px 0 0; font-size: var(--iz-fs-sm); color: var(--iz-muted); }
         .iz-embed__logos { display: flex; align-items: center; justify-content: center; gap: 16px; }
@@ -52,6 +59,23 @@
     <script src="{{ asset('js/izzy.js') }}?v={{ @filemtime(public_path('js/izzy.js')) }}" defer></script>
     <script src="{{ asset('js/izzy-select.js') }}?v={{ @filemtime(public_path('js/izzy-select.js')) }}" defer></script>
     @stack('scripts')
+    {{-- Dentro do iframe, focus() faz scroll da página do parceiro (ex.: ao passar de etapa); mantém o scroll onde está. --}}
+    <script>
+    (function (w) {
+        if (w.parent === w) return;
+        var f = HTMLElement.prototype.focus;
+        HTMLElement.prototype.focus = function (o) { return f.call(this, Object.assign({ preventScroll: true }, o)); };
+        // Ao mudar de etapa, o embed.js traz o topo do formulário de volta à vista.
+        document.addEventListener('click', function (e) {
+            if (e.target.closest && e.target.closest('[data-steps-next], [data-steps-prev]')) w.parent.postMessage({ izzycar: 'step' }, '*');
+        });
+        // Mensagem de sucesso: o formulário encolhe, por isso mostra-a (o visitante podia ficar a olhar para o vazio).
+        var ok = document.getElementById('import-success');
+        if (ok && w.MutationObserver) new MutationObserver(function () {
+            if (!ok.hidden) w.parent.postMessage({ izzycar: 'step' }, '*');
+        }).observe(ok, { attributes: true, attributeFilter: ['hidden'] });
+    })(window);
+    </script>
     {{-- Logo enviado pelo embed.js por postMessage (SVG inline ou imagem embutida, sem endereço público).
          Só aceita data: URIs de imagem (em <img> o SVG não executa scripts) ou https, com limite de tamanho. --}}
     <script>
