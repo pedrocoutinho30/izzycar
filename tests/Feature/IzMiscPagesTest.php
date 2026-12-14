@@ -110,7 +110,7 @@ class IzMiscPagesTest extends TestCase
             'Os prazos são aproximados e podem variar por motivos logísticos ou administrativos.',
             'Formalização Contratual', 'Contrato de Prestação de Serviços', 'Contrato de Compra e Venda',
             'Modelo de Pagamento', 'Na assinatura do contrato', 'Na entrega do veículo',
-            'Pagamento directo ao stand e ao Estado por transferência bancária',
+            'Pagamento direto ao stand e ao Estado por transferência bancária',
             'Pronto para Avançar?', 'tel:+351 928 459 346', 'mailto:geral@izzycar.pt',
             'Aceitar Esta Cotação', 'Aceitar Cotação',
         ]);

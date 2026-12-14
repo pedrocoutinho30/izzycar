@@ -309,7 +309,7 @@
         </div>
         <div class="iz-quote-pay__block">
           <p class="iz-quote-pay__label">Veículo + ISV</p>
-          <p class="iz-quote-pay__note">Pagamento directo ao stand e ao Estado por transferência bancária</p>
+          <p class="iz-quote-pay__note">Pagamento direto ao stand e ao Estado por transferência bancária</p>
         </div>
       </div>
     </section>
