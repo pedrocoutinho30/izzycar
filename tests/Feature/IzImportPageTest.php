@@ -70,7 +70,7 @@ class IzImportPageTest extends TestCase
         $steps = [$this->child(['title' => 'Escolha da viatura', 'content' => '<p>Ajudamos a escolher.</p>']), $this->child(['title' => 'Transporte seguro', 'content' => '<p>Trazemos até si.</p>'])];
         $why = [$this->child(['title' => 'Poupança real', 'content' => '<p>Mais escolha.</p>'])];
         $faq = [$this->child(['question' => 'Quanto tempo demora?', 'answer' => '<p>Depende do <strong>país</strong>.</p>', 'order' => '2']), $this->child(['question' => 'Posso financiar?', 'answer' => '<p>Sim.</p>', 'order' => '1'])];
-        $costs = [$this->child(['title' => 'Valor do Transporte', 'content' => '<p>Transporte até Portugal.</p>']), $this->child(['title' => 'Imposto Sobre Veículos (ISV)', 'content' => '<p>Calculado pela AT.</p>'])];
+        $costs = [$this->child(['title' => 'Valor do Transporte', 'content' => '<p>Transporte até Portugal.</p>']), $this->child(['title' => 'Imposto Único de Circulação (IUC)', 'content' => '<p>Pago anualmente.</p>']), $this->child(['title' => 'Imposto Sobre Veículos (ISV)', 'content' => '<p>Calculado pela AT.</p>'])];
 
         foreach ([
             'title' => 'Importe o seu carro da Europa',
@@ -160,6 +160,16 @@ class IzImportPageTest extends TestCase
         $this->assertStringContainsString('href="'.route('frontend.cost-simulator').'"', $html);
         $this->assertStringNotContainsString('formPropostaModal', $html);
         $this->assertStringNotContainsString('swiper', $html);
+    }
+
+    public function test_import_page_does_not_list_the_iuc_cost(): void
+    {
+        $this->fillCms();
+        $html = $this->get(route('frontend.import'))->assertOk()->getContent();
+
+        $this->assertStringContainsString('Valor do Transporte', $html);
+        $this->assertStringContainsString('Imposto Sobre Veículos (ISV)', $html);
+        $this->assertStringNotContainsString('Imposto Único de Circulação', $html);
     }
 
     public function test_import_page_keeps_seo_and_structured_data(): void

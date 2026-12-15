@@ -19,7 +19,10 @@
     $pageDescription = $cms->get('description');
     $cmsSteps = is_array($cms->get('process_import')) ? array_values($cms->get('process_import')) : [];
     $whyItems = collect($why_import)->get('enum_why_import') ?: [];
-    $costItems = collect($data_custos)->get('enum') ?: [];
+    // O IUC não se mostra na lista de custos desta página (o item continua no CMS).
+    $costItems = collect(collect($data_custos)->get('enum') ?: [])
+        ->reject(fn ($c) => trim((string) ($c['title'] ?? '')) === 'Imposto Único de Circulação (IUC)')
+        ->values()->all();
 
     // FAQ do CMS (já ordenada no controller); sem FAQ no CMS, a de lang/pt/faq.php.
     $faqItems = collect($faq['enum'] ?? [])
@@ -34,13 +37,14 @@
     $costLabel = function (?string $title) {
         return match (true) {
             in_array($title, ['Inspeção, Matrícula e Legalização', 'Valor do Transporte', 'Honorários do Serviço'], true) => __('import.page.costs.labels.included'),
-            in_array($title, ['Imposto Único de Circulação (IUC)', 'Imposto Sobre Veículos (ISV)'], true) => __('import.page.costs.labels.authorities'),
+            $title === 'Imposto Sobre Veículos (ISV)' => __('import.page.costs.labels.authorities'),
             $title === 'Preço da Viatura' => __('import.page.costs.labels.seller'),
             default => null,
         };
     };
 
     $settings = App\Models\Setting::cached();
+
     $importPhone = preg_replace('/\D+/', '', (string) ($settings->where('label', 'phone')->first()?->value ?? ''));
     $importUrl = route('frontend.import');
 
