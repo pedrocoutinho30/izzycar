@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\LegalizationSettingsRequest;
+use App\Http\Requests\FeeSettingsRequest;
 use App\Models\Setting;
+use App\Services\ImportFeeCalculator;
 use App\Services\ThumbnailService;
 use App\Support\LegalizationPricing;
 use Illuminate\Http\Request;
@@ -91,6 +93,28 @@ class SettingV2Controller extends Controller
 
         return redirect()->route('admin.v2.settings.legalizations')
             ->with('success', 'Preços de legalização atualizados.');
+    }
+
+    /** Secção "Honorários": mínimo, percentagem e IVA usados pelo simulador e pelas cotações novas. */
+    public function fees(ImportFeeCalculator $fees)
+    {
+        return view('admin.v2.settings.fees', ['params' => $fees->params()]);
+    }
+
+    public function updateFees(FeeSettingsRequest $request)
+    {
+        $v = $request->validated();
+
+        // Escrever via modelo invalida a cache das definições; simulações e cotações já guardadas não mudam.
+        $linhas = ['fee_minimum' => $v['minimum_fee'], 'fee_percentage' => $v['fee_percentage'], 'fee_vat_rate' => $v['vat_rate']];
+        foreach ($linhas as $label => $value) {
+            Setting::updateOrCreate(
+                ['label' => $label],
+                ['title' => ImportFeeCalculator::TITLES[$label], 'type' => 'number', 'value' => (string) $value]
+            );
+        }
+
+        return redirect()->route('admin.v2.settings.fees')->with('success', 'Honorários atualizados.');
     }
 
     public function create()

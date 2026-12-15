@@ -38,7 +38,7 @@ class IzSimulatorTest extends TestCase
         foreach (['phone' => '+351 928 459 346', 'email' => 'geral@exemplo.pt', 'address' => 'Porto', 'facebook' => 'x', 'insta' => 'x', 'vat_number' => 'x', 'logo' => 'x'] as $label => $value) {
             Setting::create(['title' => $label, 'label' => $label, 'type' => 'text', 'value' => $value]);
         }
-        foreach (['commission_cost' => 1000, 'inspection_commission_cost' => 100, 'custo_transporte' => 800, 'custo_imt' => 60, 'custo_ipo' => 50, 'custo_registo' => 70, 'custo_matriculas' => 40] as $label => $value) {
+        foreach (['inspection_commission_cost' => 100, 'custo_transporte' => 800, 'custo_imt' => 60, 'custo_ipo' => 50, 'custo_registo' => 70, 'custo_matriculas' => 40] as $label => $value) {
             Setting::create(['title' => $label, 'label' => $label, 'type' => 'text', 'value' => $value]);
         }
 
@@ -79,6 +79,17 @@ class IzSimulatorTest extends TestCase
             'isv_table' => "<table class='table table-bordered'><tr><th colspan='3'>Tabela ISV aplicável: A</th></tr><tr><td>01. Componente cilindrada</td><td>1998 cc</td><td>1.234,56 €</td></tr><tr><th colspan='2'>06. Total ISV</th><th>1.234,56 €</th></tr></table><script>alert(1)</script>",
             'token' => 'tok-'.str_repeat('a', 44),
         ], $over));
+    }
+
+    public function test_site_stores_the_same_fee_the_calculator_returns(): void
+    {
+        $this->post(route('frontend.cost-simulator.calculate'), $this->payload(['valor_carro' => '30000']))->assertRedirect();
+        $this->assertEquals(750, CostSimulator::first()->commission_cost);
+        $this->assertEquals(app(\App\Services\ImportFeeCalculator::class)->fee(30000), CostSimulator::first()->commission_cost);
+
+        CostSimulator::query()->delete();
+        $this->post(route('frontend.cost-simulator.calculate'), $this->payload(['valor_carro' => '18000']))->assertRedirect();
+        $this->assertEquals(615, CostSimulator::first()->commission_cost);
     }
 
     // ---------- Caracterização (passa com a view anterior e com a nova) ----------
@@ -340,7 +351,7 @@ class IzSimulatorTest extends TestCase
         $html = $this->get(route('frontend.cost-simulator.result', $sim->token))->getContent();
         $nbsp = "\u{00A0}";
 
-        foreach (['33'.$nbsp.'654,56', '30'.$nbsp.'000,00', '1'.$nbsp.'234,56', '2'.$nbsp.'320,00'] as $v) {
+        foreach (['33'.$nbsp.'654,56', '30'.$nbsp.'000,00', '1'.$nbsp.'234,56', '2'.$nbsp.'420,00'] as $v) {
             $this->assertStringContainsString($v.$nbsp.'€', str_replace('&nbsp;', $nbsp, $html), "Falta $v €");
         }
         $this->assertStringNotContainsString('NaN', $html);

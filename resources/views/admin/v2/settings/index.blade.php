@@ -16,7 +16,8 @@
     'actionLabel' => 'Nova Configuração',
     'action2Href' => route('admin.v2.settings.legalizations'),
     'action2Label' => 'Legalizações',
-    'action2Icon' => 'bi-file-earmark-check'
+    'action2Icon' => 'bi-file-earmark-check',
+    'extraActions' => [['href' => route('admin.v2.settings.fees'), 'label' => 'Honorários', 'icon' => 'bi-percent']]
 ])
 
 <!-- Stats Cards -->

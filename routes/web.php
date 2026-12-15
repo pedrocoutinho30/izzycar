@@ -885,6 +885,9 @@ Route::prefix('gestao')->middleware(['auth', 'restrictAngariador', 'authorizeRes
         // Secção "Legalizações" (antes de /{id}, para o PUT não ser apanhado por update)
         Route::get('/legalizacoes', [App\Http\Controllers\Admin\SettingV2Controller::class, 'legalizations'])->name('legalizations');
         Route::put('/legalizacoes', [App\Http\Controllers\Admin\SettingV2Controller::class, 'updateLegalizations'])->name('legalizations.update');
+        // Secção "Honorários"
+        Route::get('/honorarios', [App\Http\Controllers\Admin\SettingV2Controller::class, 'fees'])->name('fees');
+        Route::put('/honorarios', [App\Http\Controllers\Admin\SettingV2Controller::class, 'updateFees'])->name('fees.update');
         Route::get('/create', [App\Http\Controllers\Admin\SettingV2Controller::class, 'create'])->name('create');
         Route::post('/', [App\Http\Controllers\Admin\SettingV2Controller::class, 'store'])->name('store');
         Route::get('/{id}/edit', [App\Http\Controllers\Admin\SettingV2Controller::class, 'edit'])->name('edit');

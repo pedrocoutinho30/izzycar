@@ -18,7 +18,7 @@ class ImportCostEndpointTest extends ApiV1TestCase
 
     private function settings(): void
     {
-        foreach (['commission_cost' => 1000, 'inspection_commission_cost' => 100, 'custo_transporte' => 500, 'custo_imt' => 50, 'custo_ipo' => 40, 'custo_registo' => 60, 'custo_matriculas' => 20] as $l => $v) {
+        foreach (['inspection_commission_cost' => 100, 'custo_transporte' => 500, 'custo_imt' => 50, 'custo_ipo' => 40, 'custo_registo' => 60, 'custo_matriculas' => 20] as $l => $v) {
             Setting::create(['title' => $l, 'label' => $l, 'type' => 'text', 'value' => $v]);
         }
     }
@@ -35,8 +35,22 @@ class ImportCostEndpointTest extends ApiV1TestCase
         $d = $this->postJson('/api/v1/import-costs/simulate', $this->payload(), $this->headers())->assertOk()->json('data');
 
         $this->assertArrayNotHasKey('services', $d);
-        $this->assertEquals(2070, $d['services_total']);
-        $this->assertEquals(20000 + $d['isv'] + 2070, $d['total_cost']);
+        $this->assertEquals(1685, $d['services_total']);
+        $this->assertEquals(20000 + $d['isv'] + 1685, $d['total_cost']);
+    }
+
+    public function test_commission_follows_fee_rule_and_config(): void
+    {
+        $this->settings();
+        // 30.000 € → 2,5% = 750 (em vez de 615): serviços = 750 + 100 + 500 + 50 + 40 + 60 + 20 + 300
+        $d = $this->postJson('/api/v1/import-costs/simulate', $this->payload(['car_value' => 30000]), $this->headers())->assertOk()->json('data');
+        $this->assertEquals(1820, $d['services_total']);
+
+        foreach (['fee_minimum' => 650, 'fee_percentage' => 2.75] as $l => $v) {
+            Setting::create(['title' => $l, 'label' => $l, 'type' => 'number', 'value' => $v]);
+        }
+        $d = $this->postJson('/api/v1/import-costs/simulate', $this->payload(['car_value' => 30000]), $this->headers())->assertOk()->json('data');
+        $this->assertEquals(825 + 1070, $d['services_total']);
     }
 
     public function test_car_value_bounds_422(): void
@@ -78,7 +92,7 @@ class ImportCostEndpointTest extends ApiV1TestCase
 
         $this->assertEquals(0, $d['isv']);
         $this->assertNull($d['isv_breakdown']);
-        $this->assertEquals(30000 + 2070, $d['total_cost']);
+        $this->assertEquals(30000 + 1820, $d['total_cost']); // honorários 750 (2,5% de 30.000 €)
 
         // dados inválidos/futuros são ignorados num elétrico
         $this->postJson('/api/v1/import-costs/simulate', ['combustivel' => 'eletrico', 'car_value' => 30000, 'cilindrada' => 'abc', 'data_matricula' => '2999-01-01', 'tipo_veiculo' => 'xpto'], $this->headers())->assertOk();

@@ -211,6 +211,23 @@
 
 @push('scripts')
 <script>
+    // Honorários: numa cotação nova, a comissão = MAX(mínimo, % × valor do carro), IVA incluído (ImportFeeCalculator).
+    @if(! $editar)
+    (function () {
+        const fee = @json(app(\App\Services\ImportFeeCalculator::class)->params());
+        const car = document.getElementById('mp-value');
+        const comm = document.getElementById('mp-commission_cost');
+        if (!car || !comm) return;
+        let manual = false;
+        comm.addEventListener('input', () => { manual = true; });
+        car.addEventListener('input', () => {
+            if (manual) return;
+            const v = parseFloat(String(car.value).replace(/\s/g, '').replace(',', '.')) || 0;
+            const pct = Math.round((v * fee.percentage / 100 + Number.EPSILON) * 100) / 100;
+            comm.value = String(Math.max(fee.minimum, pct)).replace('.', ',');
+        });
+    })();
+    @endif
     // Um campo inválido numa secção fechada abre-a, para o browser o poder mostrar.
     document.querySelectorAll('#proposalForm input, #proposalForm select, #proposalForm textarea').forEach((campo) => {
         campo.addEventListener('invalid', () => {

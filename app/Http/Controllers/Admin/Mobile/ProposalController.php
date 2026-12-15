@@ -122,7 +122,7 @@ class ProposalController extends Controller
         }
 
         return view('admin.mobile.proposals.form', [
-            'proposal' => (object) ($this->proposals->prefillFor($client, $formProposal, $opportunity) + ProposalService::DEFAULT_COSTS + ['status' => 'Pendente']),
+            'proposal' => (object) ($this->proposals->prefillFor($client, $formProposal, $opportunity) + ProposalService::defaultCosts() + ['status' => 'Pendente']),
             'client' => $client,
             'formProposal' => $formProposal,
             'importOpportunity' => $opportunity,

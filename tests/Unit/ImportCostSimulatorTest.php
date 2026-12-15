@@ -20,7 +20,7 @@ class ImportCostSimulatorTest extends TestCase
 
     private function settings(): void
     {
-        foreach (['commission_cost' => 1000, 'inspection_commission_cost' => 100, 'custo_transporte' => 500, 'custo_imt' => 50, 'custo_ipo' => 40, 'custo_registo' => 60, 'custo_matriculas' => 20] as $l => $v) {
+        foreach (['inspection_commission_cost' => 100, 'custo_transporte' => 500, 'custo_imt' => 50, 'custo_ipo' => 40, 'custo_registo' => 60, 'custo_matriculas' => 20] as $l => $v) {
             Setting::create(['title' => $l, 'label' => $l, 'type' => 'text', 'value' => $v]);
         }
     }
@@ -32,7 +32,7 @@ class ImportCostSimulatorTest extends TestCase
         $r = app(ImportCostSimulator::class)->simulate($this->input(), 20000.0);
 
         $this->assertSame(300.0, $r->services['fixed']);
-        $this->assertEquals(1000 + 100 + 500 + 50 + 40 + 60 + 20 + 300, $r->servicesTotal);
+        $this->assertEquals(615 + 100 + 500 + 50 + 40 + 60 + 20 + 300, $r->servicesTotal);
         $this->assertEquals(20000 + $r->isv->isv + $r->servicesTotal, $r->totalCost);
     }
 

@@ -254,7 +254,7 @@ class CostSimulatorController extends Controller
             + $costSimulator->imt_cost
             + $costSimulator->registration_cost
             + $costSimulator->plates_cost
-            + 200; // valor fixo para outros serviços
+            + ImportCostSimulator::FIXED_SERVICES; // valor fixo para outros serviços (o mesmo do cálculo)
 
         return view('frontend.cost-simulator.result', [
             'valorCarro' => $costSimulator->car_value,

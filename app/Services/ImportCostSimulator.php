@@ -12,8 +12,8 @@ class ImportCostSimulator
     /** Valor fixo somado aos serviços (histórico do simulador do site). */
     public const FIXED_SERVICES = 300.0;
 
+    /** O honorário (commission) não vem das definições: ver ImportFeeCalculator / config/fees.php. */
     private const SETTINGS = [
-        'commission' => 'commission_cost',
         'inspection' => 'inspection_commission_cost',
         'transport' => 'custo_transporte',
         'imt' => 'custo_imt',
@@ -22,7 +22,7 @@ class ImportCostSimulator
         'plates' => 'custo_matriculas',
     ];
 
-    public function __construct(private IsvCalculator $isv)
+    public function __construct(private IsvCalculator $isv, private ImportFeeCalculator $fees)
     {
     }
 
@@ -30,7 +30,7 @@ class ImportCostSimulator
     {
         $isv = $this->isv->calculate($input);
 
-        $services = [];
+        $services = ['commission' => $this->fees->fee($carValue)];
         foreach (self::SETTINGS as $key => $label) {
             $value = Setting::cachedValue($label);
             if ($value === null) {

@@ -25,6 +25,8 @@
 <!-- Page Header -->
 @php
 $existAction = isset($proposal->id) ? 'Editar' : 'Criar';
+// Mesmos parâmetros do backend (Configurações → Honorários): mínimo e % sobre o valor do carro.
+$feeParams = app(\App\Services\ImportFeeCalculator::class)->params();
 @endphp
 <!-- Page Header -->
 @include('components.admin.page-header', [
@@ -485,7 +487,7 @@ $existAction = isset($proposal->id) ? 'Editar' : 'Criar';
                             name="commission_cost"
                             id="commission_cost"
                             class="form-control cost-input @error('commission_cost') is-invalid @enderror"
-                            value="{{ old('commission_cost', $proposal->commission_cost ?? $defaults['commission_cost'] ?? 861) }}"
+                            value="{{ old('commission_cost', $proposal->commission_cost ?? $defaults['commission_cost'] ?? $feeParams['minimum']) }}"
                             min="0"
                             step="0.01">
                     </div>
@@ -1203,7 +1205,7 @@ $existAction = isset($proposal->id) ? 'Editar' : 'Criar';
                     if (v.year) document.getElementById('proposed_car_year_month').value = v.year;
                     if (v.mileage !== null && v.mileage !== undefined) document.getElementById('proposed_car_mileage').value = v.mileage;
                     if (v.fuel) document.getElementById('fuel').value = v.fuel;
-                    if (v.price !== null && v.price !== undefined) document.getElementById('proposed_car_value').value = v.price;
+                    if (v.price !== null && v.price !== undefined) { document.getElementById('proposed_car_value').value = v.price; window.refreshCommissionFee && window.refreshCommissionFee(); }
                     if (v.engine_capacity !== null && v.engine_capacity !== undefined) document.getElementById('engine_capacity').value = v.engine_capacity;
                     if (v.co2 !== null && v.co2 !== undefined) document.getElementById('co2').value = v.co2;
 
@@ -1282,6 +1284,28 @@ $existAction = isset($proposal->id) ? 'Editar' : 'Criar';
         if (carValueInput) {
             carValueInput.addEventListener('input', calculateTotal);
         }
+
+        /**
+         * HONORÁRIOS: numa cotação nova, a comissão passa a ser MAX(mínimo, % × valor do carro), IVA incluído
+         * (mesma regra de App\Services\ImportFeeCalculator). Se o utilizador a editar à mão, deixa de ser recalculada.
+         * Em cotações já guardadas nada é recalculado.
+         */
+        (function () {
+            const fee = @json($feeParams);
+            const comm = document.getElementById('commission_cost');
+            const car = document.getElementById('proposed_car_value');
+            if (!comm || !car || @json(isset($proposal->id))) return;
+            let manual = false;
+            comm.addEventListener('input', () => { manual = true; });
+            const refresh = () => {
+                if (manual) return;
+                const pct = Math.round(((parseFloat(car.value) || 0) * fee.percentage / 100 + Number.EPSILON) * 100) / 100;
+                comm.value = Math.max(fee.minimum, pct);
+                calculateTotal();
+            };
+            car.addEventListener('input', refresh);
+            window.refreshCommissionFee = refresh;
+        })();
 
         /**
          * CALCULADORA DE ISV (reutiliza o cálculo do Simulador de Custos)

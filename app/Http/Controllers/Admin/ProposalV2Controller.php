@@ -186,7 +186,7 @@ class ProposalV2Controller extends Controller
             });
 
         // Valores default dos custos (podem vir de settings)
-        $defaults = ProposalService::DEFAULT_COSTS;
+        $defaults = ProposalService::defaultCosts();
 
         return view('admin.v2.proposals.form', compact('clients', 'leads', 'brands', 'attributes', 'defaults'));
     }
@@ -241,7 +241,7 @@ class ProposalV2Controller extends Controller
             'attributes' => VehicleAttribute::orderBy('order')->get()
                 ->groupBy('attribute_group')
                 ->sortBy(fn ($group, $key) => array_search($key, $groupOrder)),
-            'defaults' => ProposalService::DEFAULT_COSTS,
+            'defaults' => ProposalService::defaultCosts(),
         ];
     }
 
@@ -381,7 +381,7 @@ class ProposalV2Controller extends Controller
             'isv_cost' => 0,
             'license_plate_cost' => 20,
             'inspection_commission_cost' => 350,
-            'commission_cost' => 615,
+            'commission_cost' => app(\App\Services\ImportFeeCalculator::class)->minimumFee(),
         ];
 
         return view('admin.v2.proposals.form', compact('proposal', 'clients', 'leads', 'brands', 'attributes', 'attributeValues', 'images', 'defaults'));

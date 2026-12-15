@@ -31,18 +31,21 @@ class ProposalService
     /** Combustíveis da cotação (ver docs/cotacoes.md e VehicleFuel::proposalLabel). */
     public const FUELS = ['Gasolina', 'Diesel', 'Gasolina (HEV)', 'Diesel (HEV)', 'Híbrido Plug-in/Gasolina', 'Híbrido Plug-in/Diesel', 'Elétrico'];
 
-    /** Custos por omissão de uma cotação nova. */
-    public const DEFAULT_COSTS = [
-        'transport_cost'             => 1350,
-        'ipo_cost'                   => 100,
-        'imt_cost'                   => 45,
-        'registration_cost'          => 65,
-        'isv_cost'                   => 0,
-        'license_plate_cost'         => 20,
-        'inspection_commission_cost' => 350,
-        'commission_cost'            => 615,
-        'iuc_cost'                   => 0,
-    ];
+    /** Custos por omissão de uma cotação nova; o honorário é o mínimo de config/fees.php. */
+    public static function defaultCosts(): array
+    {
+        return [
+            'transport_cost'             => 1350,
+            'ipo_cost'                   => 100,
+            'imt_cost'                   => 45,
+            'registration_cost'          => 65,
+            'isv_cost'                   => 0,
+            'license_plate_cost'         => 20,
+            'inspection_commission_cost' => 350,
+            'commission_cost'            => app(ImportFeeCalculator::class)->minimumFee(),
+            'iuc_cost'                   => 0,
+        ];
+    }
 
     /** Cores da timeline para cada estado. */
     private const STATUS_COLORS = [
