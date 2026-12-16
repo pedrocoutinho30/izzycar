@@ -25,8 +25,15 @@
 'type' => 'text',
 'name' => 'search',
 'label' => 'Pesquisar',
-'placeholder' => 'Pesquisar por nome, email, telefone...',
+'placeholder' => 'Pesquisar por nome, email, telefone, viatura...',
 'value' => request('search')
+],
+[
+'type' => 'select',
+'name' => 'estado',
+'label' => 'Estado',
+'options' => $estados,
+'value' => request('estado')
 ],
 [
 'type' => 'select',
@@ -54,10 +61,11 @@
     $client = $costSimulator->client;//App\Models\Client::find($costSimulator->client_id);
     @endphp
     @include('components.admin.item-card', [
-    'title' => $client ? $client->name : 'Cliente Removido',
-    'subtitle' => $costSimulator->brand . ' ' . $costSimulator->model,
+    'title' => trim($costSimulator->brand . ' ' . $costSimulator->model) ?: 'Simulação de custos',
+    'subtitle' => $client ? $client->name : ($costSimulator->shared_email ?: 'Visitante não identificado'),
     'image' => null,
     'badges' => array_values(array_filter([
+    ['text' => \App\Models\CostSimulator::estadoLabels()[$costSimulator->identificationState()], 'color' => ['lead' => 'success', 'email' => 'info', 'anonima' => 'secondary', 'legado' => 'dark'][$costSimulator->identificationState()], 'icon' => 'bi-person-badge'],
     $costSimulator->originLabel() ? ['text' => 'Origem: ' . $costSimulator->originLabel(), 'color' => 'secondary', 'icon' => 'bi-bullseye'] : null,
     [
     'text' => 'Custo do carro: ' . number_format($costSimulator->car_value, 2, ',', '.') . '€',
@@ -74,36 +82,28 @@
     'color' => 'success',
     'icon' => 'bi-calculator'
     ],
-    [
-    'text' => 'Telemóvel: ' . ($client ? $client->phone : 'N/A'),
-    'color' => 'info',
-    'icon' => 'bi-telephone'
-    ],
-    [
-    'text' => 'Email: ' . ($client ? $client->email : 'N/A'),
-    'color' => 'danger',
-    'icon' => 'bi-envelope'
-    ]
+    $client ? ['text' => 'Telemóvel: ' . $client->phone, 'color' => 'info', 'icon' => 'bi-telephone'] : null,
+    $client || $costSimulator->shared_email ? ['text' => 'Email: ' . ($client->email ?? $costSimulator->shared_email), 'color' => 'danger', 'icon' => 'bi-envelope'] : null,
     ])),
     'meta' => [
     [
     'icon' => 'bi-phone',
-    'text' => 'Criada em ' . $costSimulator->created_at->format('d/m/Y H:i')
+    'text' => 'Criada em ' . $costSimulator->created_at->format('d/m/Y H:i') . ($costSimulator->referencia() ? ' · Ref. ' . $costSimulator->referencia() : '')
     ]
     ],
-    'actions' => [
+    'actions' => array_values(array_filter([
     [
     'href' => route('admin.v2.cost-simulators.show', $costSimulator->id),
     'icon' => 'bi-eye',
     'label' => 'Ver Detalhes',
     'color' => 'primary',
     ],
-    [
-    'href' => route('admin.v2.clients.edit', $costSimulator->client_id),
+    $client ? [
+    'href' => route($client->is_lead ? 'admin.v2.leads.show' : 'admin.v2.clients.show', $client->id),
     'icon' => 'bi-person',
-    'label' => 'Ver Cliente',
+    'label' => $client->is_lead ? 'Ver Lead' : 'Ver Cliente',
     'color' => 'info',
-    ],
+    ] : null,
     [
     'href' => route('admin.v2.cost-simulators.destroy', $costSimulator->id),
     'icon' => 'bi-trash',
@@ -112,8 +112,7 @@
     'method' => 'delete',
     'confirm' => 'Tem a certeza que pretende eliminar esta simulação?'
     ]
-
-    ]
+    ]))
     ])
 
 

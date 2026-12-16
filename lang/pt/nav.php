@@ -12,7 +12,7 @@ return [
         ['label' => 'Viaturas', 'route' => 'vehicles.list', 'active' => 'vehicles.*'],
         // Com "children": entrada com sub-menu (não tem link próprio).
         ['label' => 'Simuladores', 'active' => 'frontend.*simulator*', 'children' => [
-            ['label' => 'Simulador de importação (ISV)', 'route' => 'frontend.cost-simulator', 'active' => 'frontend.cost-simulator*'],
+            ['label' => 'Simulador de importação', 'route' => 'frontend.cost-simulator', 'active' => 'frontend.cost-simulator*'],
             ['label' => 'Simulador de mobilidade elétrica', 'route' => 'frontend.ev-simulator', 'active' => 'frontend.ev-simulator*'],
         ]],
         ['label' => 'Notícias', 'route' => 'frontend.news', 'active' => 'frontend.news*'],

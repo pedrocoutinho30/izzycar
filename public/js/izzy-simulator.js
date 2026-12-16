@@ -44,7 +44,7 @@
     toggle('co2', !electric);
     toggle('emissao_particulas', c === 'diesel');
     toggle('tipo_veiculo', !electric);
-    toggle('autonomia', kind.value === 'hibrido_plug_in');
+    toggle('autonomia', !electric && (kind.value === 'hibrido' || kind.value === 'hibrido_plug_in'));
   }
   if (fuel && kind) {
     fuel.addEventListener('change', update);

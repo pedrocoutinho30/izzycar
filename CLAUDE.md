@@ -10,6 +10,7 @@ Ler antes de mexer nestas áreas:
 - [docs/leads-e-clientes.md](docs/leads-e-clientes.md) — leads, clientes, duplicados, pedidos de formulário e oportunidades.
 - [docs/cotacoes.md](docs/cotacoes.md) — cotações, aceitação, contrato e cotações convertidas.
 - [docs/viaturas.md](docs/viaturas.md) — viaturas V3, legalização, venda e site público.
+- [docs/simulador-custos.md](docs/simulador-custos.md) — simulador de custos sem identificação obrigatória: resultado por token, PDF, email, pedido de acompanhamento, estados e comparação antes/depois.
 - [docs/marketing-studio.md](docs/marketing-studio.md) — Marketing Studio: posts para redes sociais (viaturas, recomendações), templates, exportação.
 - [docs/api-parceiros.md](docs/api-parceiros.md) — API REST para parceiros (`/api/v1`): chaves, endpoints, erros, Swagger.
 

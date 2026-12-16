@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Notification;
 use Tests\RefreshesDatabaseWithoutMysqlOnlyMigrations;
 use Tests\TestCase;
 
-/** Simulador de custos e página de resultado (layouts.iz). Controller, rotas e validação inalterados. */
+/** Simulador de custos e página de resultado (layouts.iz). Fluxo sem identificação: ver também CostSimulatorAnonymousFlowTest. */
 class IzSimulatorTest extends TestCase
 {
     use RefreshesDatabaseWithoutMysqlOnlyMigrations;
@@ -24,7 +24,6 @@ class IzSimulatorTest extends TestCase
     private const FIELDS = [
         'pais_matricula', 'estado_viatura', 'brand', 'model', 'data_matricula', 'combustivel', 'cilindrada',
         'tipo_medicao', 'co2', 'emissao_particulas', 'tipo_veiculo', 'autonomia', 'valor_carro',
-        'name', 'email', 'phone', 'data_processing_consent', 'newsletter_consent',
         'company_website', '_form_started', '_token',
     ];
 
@@ -61,8 +60,6 @@ class IzSimulatorTest extends TestCase
             'pais_matricula' => 'uniao-europeia', 'estado_viatura' => 'usado', 'brand' => 'BMW', 'model' => 'Série 3',
             'data_matricula' => '2020-05-10', 'combustivel' => 'gasolina', 'cilindrada' => '1998', 'tipo_medicao' => 'WLTP',
             'co2' => '120', 'tipo_veiculo' => 'passageiros', 'valor_carro' => '30000',
-            'name' => 'Maria Silva', 'email' => 'maria@exemplo.pt', 'phone' => '936215487',
-            'data_processing_consent' => '1', 'newsletter_consent' => '1',
             'company_website' => '', '_form_started' => (string) (time() - 30),
         ], $over);
     }
@@ -105,7 +102,8 @@ class IzSimulatorTest extends TestCase
         $this->post(route('frontend.cost-simulator.calculate'), $this->payload(['tracking' => $tracking]))->assertRedirect();
 
         $sim = CostSimulator::first();
-        $this->assertSame(Client::where('email', 'maria@exemplo.pt')->value('id'), $sim->client_id);
+        $this->assertNull($sim->client_id);
+        $this->assertSame('v2', $sim->flow_version);
         $this->assertSame('facebook', $sim->utm_source);
         $this->assertSame('social', $sim->utm_medium);
         $this->assertSame('simulador_importacao', $sim->utm_campaign);
@@ -196,43 +194,45 @@ class IzSimulatorTest extends TestCase
         }
     }
 
-    public function test_validated_keys_list_matches_the_controller(): void
+    public function test_validated_keys_cover_only_vehicle_fields_and_no_personal_data(): void
     {
-        $src = file_get_contents(app_path('Http/Controllers/Frontend/CostSimulatorController.php'));
-        $start = strpos($src, '$request->validate([');
-        $end = strpos($src, '], [', $start);
-        preg_match_all("/^ {12}'(\w+)' =>/m", substr($src, $start, $end - $start), $m);
+        $keys = array_keys((new \App\Http\Requests\CostSimulationRequest)->rules());
 
-        $this->assertSame(['name', 'email', 'phone', 'data_processing_consent'], $m[1]);
+        foreach (['name', 'email', 'phone', 'data_processing_consent'] as $pessoal) {
+            $this->assertNotContains($pessoal, $keys);
+        }
+        foreach ($keys as $k) {
+            $this->assertContains($k, self::FIELDS, "O formulário não tem o campo validado $k");
+        }
     }
 
-    public function test_valid_post_stores_the_result_sends_the_email_and_redirects_back_to_the_form(): void
+    public function test_valid_post_stores_an_anonymous_result_and_redirects_to_it(): void
     {
-        $this->post(route('frontend.cost-simulator.calculate'), $this->payload())
-            ->assertRedirect(route('frontend.cost-simulator'))
-            ->assertSessionHas('pending_email', 'maria@exemplo.pt');
+        $this->post(route('frontend.cost-simulator.calculate'), $this->payload())->assertSessionHasNoErrors();
 
         $sim = CostSimulator::first();
         $this->assertNotNull($sim);
         $this->assertSame(48, strlen($sim->token));
         $this->assertEquals(30000, $sim->car_value);
         $this->assertSame('BMW', $sim->brand);
-        Mail::assertSent(CostSimulatorResultMail::class, fn ($m) => $m->hasTo('maria@exemplo.pt') && str_contains($m->resultUrl, $sim->token));
+        $this->assertNull($sim->client_id);
+        Mail::assertNothingSent();
+        $this->assertSame(0, Client::count());
     }
 
-    public function test_email_sent_notice_shows_after_a_valid_post(): void
+    public function test_valid_post_lands_on_the_result_page(): void
     {
         $this->followingRedirects()->post(route('frontend.cost-simulator.calculate'), $this->payload())
-            ->assertOk()->assertSee('maria@exemplo.pt');
+            ->assertOk()->assertSee('Discriminação de custos')->assertSee('BMW Série 3');
     }
 
     public function test_invalid_post_returns_errors_and_old_input_and_stores_nothing(): void
     {
         $this->from(route('frontend.cost-simulator'))
-            ->post(route('frontend.cost-simulator.calculate'), $this->payload(['name' => '', 'phone' => '123']))
+            ->post(route('frontend.cost-simulator.calculate'), $this->payload(['combustivel' => 'vapor', 'data_matricula' => '']))
             ->assertRedirect(route('frontend.cost-simulator'))
-            ->assertSessionHasErrors(['name', 'phone'])
-            ->assertSessionHasInput('email', 'maria@exemplo.pt');
+            ->assertSessionHasErrors(['combustivel', 'data_matricula'])
+            ->assertSessionHasInput('brand', 'BMW');
         $this->assertSame(0, CostSimulator::count());
     }
 
@@ -251,16 +251,16 @@ class IzSimulatorTest extends TestCase
         $this->assertSame(0, CostSimulator::count());
     }
 
-    public function test_sixth_request_with_the_same_email_gets_the_limite_error(): void
+    public function test_ip_limit_gets_the_limite_error_and_stores_nothing(): void
     {
-        for ($i = 0; $i < 5; $i++) {
-            $this->post(route('frontend.cost-simulator.calculate'), $this->payload())->assertSessionMissing('errors');
+        for ($i = 0; $i < 60; $i++) {
+            \Illuminate\Support\Facades\RateLimiter::hit('antispam:ip:127.0.0.1', 3600);
         }
         $this->from(route('frontend.cost-simulator'))
             ->post(route('frontend.cost-simulator.calculate'), $this->payload())
             ->assertRedirect(route('frontend.cost-simulator'))
             ->assertSessionHasErrors('limite');
-        $this->assertSame(5, CostSimulator::count());
+        $this->assertSame(0, CostSimulator::count());
     }
 
     public function test_result_for_a_stored_token_renders_and_unknown_token_is_404(): void
@@ -271,12 +271,12 @@ class IzSimulatorTest extends TestCase
         $this->get(route('frontend.cost-simulator.result', 'nao-existe'))->assertNotFound();
     }
 
-    public function test_result_cta_goes_to_the_import_form_and_new_simulation(): void
+    public function test_result_links_to_pdf_and_new_simulation(): void
     {
         $sim = $this->storedResult();
         $html = $this->get(route('frontend.cost-simulator.result', $sim->token))->getContent();
 
-        $this->assertStringContainsString('href="'.route('frontend.form-import').'"', $html);
+        $this->assertStringContainsString('href="'.route('frontend.cost-simulator.pdf', $sim->token).'"', $html);
         $this->assertStringContainsString('href="'.route('frontend.cost-simulator').'"', $html);
     }
 
@@ -324,27 +324,22 @@ class IzSimulatorTest extends TestCase
         $this->assertStringNotContainsString('sr-hero', $result);
     }
 
-    public function test_neither_page_emits_a_robots_meta_like_the_previous_pages(): void
+    public function test_form_is_indexable_but_the_private_result_is_noindex(): void
     {
         $sim = $this->storedResult();
 
-        foreach ([route('frontend.cost-simulator'), route('frontend.cost-simulator.result', $sim->token)] as $url) {
-            $html = $this->get($url)->getContent();
-            $this->assertStringNotContainsString('noindex', $html);
-            $this->assertStringNotContainsString('name="robots"', $html);
-        }
+        $this->assertStringNotContainsString('noindex', $this->get(route('frontend.cost-simulator'))->getContent());
+        $this->assertStringContainsString('noindex', $this->get(route('frontend.cost-simulator.result', $sim->token))->getContent());
     }
 
     public function test_server_errors_are_shown_next_to_each_field_with_aria_describedby(): void
     {
-        $html = $this->postInvalid(['name' => '', 'email' => 'nao-e-email', 'phone' => '123', 'data_processing_consent' => ''])->getContent();
+        $html = $this->postInvalid(['data_matricula' => '', 'combustivel' => 'vapor'])->getContent();
 
-        foreach (['name', 'email', 'phone', 'data_processing_consent'] as $f) {
+        foreach (['data_matricula', 'combustivel'] as $f) {
             $this->assertMatchesRegularExpression('/<(input|select)[^>]+id="'.$f.'"[^>]*aria-invalid="true"[^>]*aria-describedby="[^"]*'.$f.'-error|<(input|select)[^>]+id="'.$f.'"[^>]*aria-describedby="[^"]*'.$f.'-error[^>]*aria-invalid="true"/', $html, "Sem aria no campo $f");
             $this->assertStringContainsString('id="'.$f.'-error"', $html);
         }
-        $this->assertStringContainsString('O nome é obrigatório.', $html);
-        $this->assertStringContainsString('Por favor, insira um número de telemóvel português válido.', $html);
     }
 
     public function test_value_error_is_shown_on_the_value_field(): void
@@ -358,27 +353,29 @@ class IzSimulatorTest extends TestCase
 
     public function test_old_input_is_kept_including_the_model_and_selects(): void
     {
-        $html = $this->postInvalid(['name' => '', 'brand' => 'BMW', 'model' => 'Série 3', 'combustivel' => 'diesel', 'co2' => '99', 'valor_carro' => '25000'])->getContent();
+        $html = $this->postInvalid(['brand' => 'BMW', 'model' => 'Série 3', 'combustivel' => 'diesel', 'co2' => '99', 'valor_carro' => '100'])->getContent();
 
-        $this->assertStringContainsString('value="maria@exemplo.pt"', $html);
         $this->assertStringContainsString('value="99"', $html);
-        $this->assertStringContainsString('value="25000"', $html);
+        $this->assertStringContainsString('value="100"', $html);
         $this->assertMatchesRegularExpression('/<option value="Série 3"\s+selected/', $html);
         $this->assertMatchesRegularExpression('/<option value="diesel"\s+selected/', $html);
     }
 
-    public function test_unticked_newsletter_stays_unticked_after_an_error(): void
+    public function test_form_asks_for_no_personal_data(): void
     {
-        $html = $this->postInvalid(['name' => '', 'newsletter_consent' => null])->getContent();
+        $html = $this->get(route('frontend.cost-simulator'))->getContent();
+        $start = strpos($html, 'id="scForm"');
+        $html = substr($html, $start, strpos($html, '</form>', $start) - $start);
 
-        $this->assertMatchesRegularExpression('/<input[^>]+name="newsletter_consent"/', $html);
-        $this->assertDoesNotMatchRegularExpression('/<input[^>]+name="newsletter_consent"[^>]*\schecked/', $html);
+        foreach (['name', 'email', 'phone', 'data_processing_consent', 'newsletter_consent'] as $f) {
+            $this->assertStringNotContainsString('name="'.$f.'"', $html, "O formulário não devia pedir $f");
+        }
     }
 
     public function test_limite_error_is_shown_as_an_alert_for_people_without_js(): void
     {
-        for ($i = 0; $i < 5; $i++) {
-            $this->post(route('frontend.cost-simulator.calculate'), $this->payload());
+        for ($i = 0; $i < 60; $i++) {
+            \Illuminate\Support\Facades\RateLimiter::hit('antispam:ip:127.0.0.1', 3600);
         }
         $html = $this->postInvalid()->getContent();
 
@@ -408,16 +405,13 @@ class IzSimulatorTest extends TestCase
         $this->assertStringNotContainsString('data-bs-toggle', $html);
     }
 
-    public function test_labels_privacy_link_and_newsletter_default(): void
+    public function test_every_field_has_a_label(): void
     {
         $html = $this->get(route('frontend.cost-simulator'))->getContent();
 
-        foreach (['pais_matricula', 'estado_viatura', 'brand', 'model', 'data_matricula', 'combustivel', 'cilindrada', 'tipo_medicao', 'co2', 'emissao_particulas', 'tipo_veiculo', 'autonomia', 'valor_carro', 'name', 'email', 'phone', 'data_processing_consent', 'newsletter_consent'] as $id) {
+        foreach (['pais_matricula', 'estado_viatura', 'brand', 'model', 'data_matricula', 'combustivel', 'cilindrada', 'tipo_medicao', 'co2', 'emissao_particulas', 'tipo_veiculo', 'autonomia', 'valor_carro'] as $id) {
             $this->assertStringContainsString('for="'.$id.'"', $html, "Sem label para $id");
         }
-        $this->assertStringContainsString('href="'.route('frontend.privacy').'"', $html);
-        $this->assertMatchesRegularExpression('/<input[^>]+name="newsletter_consent"[^>]+checked/', $html);
-        $this->assertDoesNotMatchRegularExpression('/<input[^>]+name="data_processing_consent"[^>]+checked/', $html);
     }
 
     public function test_result_values_use_pt_format_with_two_decimals_and_no_nan(): void
@@ -441,10 +435,10 @@ class IzSimulatorTest extends TestCase
         $sim = $this->storedResult();
         $html = $this->get(route('frontend.cost-simulator.result', $sim->token))->getContent();
 
-        foreach (['Olá, Maria Silva!', 'Aqui está a estimativa de custos para importar o seu veículo para Portugal.', 'Total Chave na Mão (estimativa)',
-            'Decomposição de Custos', 'Valor do Carro', 'Preço de aquisição no país de origem', 'Imposto sobre veículos — calculado automaticamente',
-            'Serviços Izzycar', 'Transporte · IPO · IMT · Matrícula · Gestão do processo', 'Total Chave na Mão',
-            'Valores estimados. Para uma cotação vinculativa e personalizada, contacte-nos.', 'Nova Simulação', 'Quero Importar',
+        foreach (['Olá, Maria Silva!', 'Aqui está a estimativa de custos para importar o seu veículo para Portugal.', 'Custo total estimado (chave na mão)',
+            'Discriminação de custos', 'Valor de aquisição', 'Preço de compra da viatura no país de origem', 'Imposto sobre veículos — calculado automaticamente',
+            'Serviços e encargos', 'Custo total estimado', 'são estimativas e podem variar em função das características e da documentação efetiva da viatura',
+            'Nova simulação', 'Quer avançar com esta importação?', 'Quero ajuda com esta importação', 'Descarregar PDF', 'Enviar simulação',
             'Detalhe do Cálculo ISV'] as $t) {
             $this->assertStringContainsString($t, $html, "Falta: $t");
         }

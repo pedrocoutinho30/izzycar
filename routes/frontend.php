@@ -60,6 +60,10 @@ Route::controller(App\Http\Controllers\Frontend\EvSimulatorController::class)->g
 });
 Route::post('/simulador-custos', [CostSimulatorController::class, 'calculate'])->middleware(['throttle:10,1', 'antispam'])->name('frontend.cost-simulator.calculate');
 Route::get('/simulador-custos/resultado/{token}', [CostSimulatorController::class, 'result'])->name('frontend.cost-simulator.result');
+Route::get('/simulador-custos/resultado/{token}/pdf', [CostSimulatorController::class, 'pdf'])->middleware('throttle:20,1')->name('frontend.cost-simulator.pdf');
+Route::post('/simulador-custos/resultado/{token}/email', [CostSimulatorController::class, 'sendEmail'])->middleware(['throttle:5,1', 'antispam'])->name('frontend.cost-simulator.email');
+Route::post('/simulador-custos/resultado/{token}/contacto-clique', [CostSimulatorController::class, 'contactClick'])->middleware('throttle:30,1')->name('frontend.cost-simulator.contact-click');
+Route::post('/simulador-custos/resultado/{token}/pedido-contacto', [CostSimulatorController::class, 'requestContact'])->middleware(['throttle:5,1', 'antispam'])->name('frontend.cost-simulator.contact');
 
 Route::get('/legalizacao/estado/{token}', [LegalizationStatusController::class, 'show'])->name('frontend.legalization.status');
 Route::get('/legalizacao/estado/{token}/fatura', [LegalizationStatusController::class, 'downloadInvoice'])->name('frontend.legalization.status.invoice');

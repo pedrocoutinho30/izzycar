@@ -3,264 +3,211 @@
 namespace App\Http\Controllers\Frontend;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use App\Services\ImportCostSimulator;
-use App\Services\Isv\IsvInput;
-use App\Support\AttributionData;
-use App\Support\IsvTableRenderer;
-use Carbon\Carbon;
-use App\Mail\CostSimulatorResultMail;
-use App\Models\Client;
-use App\Services\ClientMatcher;
-use App\Models\CostSimulator;
-use App\Models\LeadActivity;
-use App\Models\Setting;
+use App\Http\Requests\CostSimulationRequest;
+use App\Mail\CostSimulatorShareMail;
 use App\Models\Brand;
-use App\Notifications\NewCostSimulatorNotification;
-use App\Notifications\NewLeadNotification;
-use App\Support\PushNotifier;
+use App\Models\CostSimulator;
+use App\Services\CostSimulationService;
+use App\Support\AttributionData;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Str;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Validation\Rule;
 
+/**
+ * Simulador de custos: o visitante simula e vê o resultado sem se identificar. O email (PDF) e o
+ * pedido de acompanhamento são opcionais, na página de resultado. Só o pedido de acompanhamento cria lead.
+ * O acesso ao resultado e ao PDF é pelo token (48 caracteres aleatórios), nunca pelo id.
+ */
 class CostSimulatorController extends Controller
 {
+    /** Máximos de envios por email: por simulação e, por destinatário, à hora. */
+    private const MAX_EMAILS_POR_SIMULACAO = 5;
+    private const MAX_EMAILS_POR_DESTINATARIO = 3;
+
+    public function __construct(private CostSimulationService $service)
+    {
+    }
+
     public function index()
     {
         $brands = Brand::with('models')->get();
+
         return view('frontend.cost-simulator.simulator', compact('brands'));
     }
 
-    public function calculate(Request $request)
+    public function calculate(CostSimulationRequest $request)
     {
-        // Validação rigorosa dos dados do cliente
-        $validated = $request->validate([
-            'name' => 'required|string|min:3|max:255',
-            'email' => [
-                'required',
-                'email:rfc', // Valida formato RFC (removido DNS que pode falhar)
-                'max:255',
-                function ($attribute, $value, $fail) {
-                    // Bloquear emails temporários/descartáveis comuns
-                    $blockedDomains = ['tempmail.com', 'guerrillamail.com', 'mailinator.com', '10minutemail.com', 'throwaway.email', 'trashmail.com'];
-                    $domain = substr(strrchr($value, "@"), 1);
-                    if (in_array(strtolower($domain), $blockedDomains)) {
-                        $fail('Por favor, utilize um email válido.');
-                    }
-                },
-            ],
-            'phone' => [
-                'required',
-                'string',
-                function ($attribute, $value, $fail) {
-                    // Normalizar para validação (remover prefixos e espaços)
-                    $phone = preg_replace('/[^0-9]/', '', $value);
-                    if (strlen($phone) > 9) {
-                        $phone = substr($phone, -9);
-                    }
-
-                    // Validar formato português
-                    if (!preg_match('/^9[1236][0-9]{7}$/', $phone)) {
-                        $fail('Por favor, insira um número de telemóvel português válido.');
-                        return;
-                    }
-
-                    // Bloquear números com todos os dígitos iguais (911111111, 922222222, etc)
-                    if (preg_match('/^(\d)\1{8}$/', $phone)) {
-                        $fail('Por favor, insira um número de telemóvel válido (o número inserido não é real).');
-                        return;
-                    }
-
-                    // Bloquear sequências óbvias (912345678, 987654321)
-                    if (in_array($phone, ['911111111', '922222222', '912345678', '987654321', '123456789', '111111111', '222222222', '333333333'])) {
-                        $fail('Por favor, insira um número de telemóvel válido.');
-                        return;
-                    }
-                },
-            ],
-            'data_processing_consent' => ['required', 'accepted'],
-        ], [
-            'name.required' => 'O nome é obrigatório.',
-            'name.min' => 'O nome deve ter pelo menos 3 caracteres.',
-            'email.required' => 'O email é obrigatório.',
-            'email.email' => 'Por favor, insira um email válido.',
-            'phone.required' => 'O telefone é obrigatório.',
-            'data_processing_consent.required' => 'É necessário aceitar o tratamento de dados para continuar.',
-            'data_processing_consent.accepted' => 'É necessário aceitar o tratamento de dados para continuar.',
-        ]);
-
-        // Se a validação falhou, Laravel automaticamente redireciona de volta com os erros e old() input
-
-        // Normalizar telefone (remover espaços e prefixos internacionais)
-        $phone = preg_replace('/[^0-9]/', '', $request->input('phone'));
-        if (strlen($phone) > 9) {
-            $phone = substr($phone, -9); // Pegar apenas os últimos 9 dígitos
-        }
-        $normalizedPhone = $phone;
-
-        // Regra única de duplicados (email OU telefone) — ver ClientMatcher.
-        $matcher = app(ClientMatcher::class);
-        $match = $matcher->find($request->input('email'), $normalizedPhone);
-
-        $newsletterConsent      = $request->boolean('newsletter_consent');
-        $dataProcessingConsent  = true;
-
-        if ($match) {
-            // Antes reescrevia nome, email e telefone de quem já existia (um
-            // telefone igual trocava o email de outra pessoa). Agora só preenche
-            // o que falta e junta consentimentos.
-            $client = $match->client;
-            $matcher->complete($client, [
-                'name' => $request->input('name'),
-                'email' => $request->input('email'),
-                'phone' => $normalizedPhone,
-                'data_processing_consent' => $dataProcessingConsent,
-                'newsletter_consent' => $newsletterConsent,
-            ]);
-            $matcher->logMatch($match, $request->input('name'), 'Simulação de custos');
-        } else {
-            $client = Client::create([
-                'name'                    => $request->input('name'),
-                'email'                   => $request->input('email'),
-                'phone'                   => $normalizedPhone,
-                'origin'                  => 'Simulador de Custos',
-                'is_lead'                 => true,
-                'lead_source'             => 'simulador',
-                'data_processing_consent' => $dataProcessingConsent,
-                'newsletter_consent'      => $newsletterConsent,
-            ]);
-            PushNotifier::notifyStaff(new NewLeadNotification($client));
-        }
-        // Normalizar e validar valor do carro
-        $valorCarroRaw = $request->input('valor_carro', '');
-        $valorCarroRaw = trim($valorCarroRaw);
-        $valorCarroRaw = preg_replace('/\s/', '', $valorCarroRaw);
-
-        if (str_contains($valorCarroRaw, '.') && str_contains($valorCarroRaw, ',')) {
-            // 30.000,50 → decimal=vírgula, milhares=ponto
-            $valorCarroRaw = str_replace('.', '', $valorCarroRaw);
-            $valorCarroRaw = str_replace(',', '.', $valorCarroRaw);
-        } elseif (str_contains($valorCarroRaw, '.') && !str_contains($valorCarroRaw, ',')) {
-            $parts = explode('.', $valorCarroRaw);
-            if (count($parts) > 1 && strlen(end($parts)) === 3) {
-                $valorCarroRaw = str_replace('.', '', $valorCarroRaw); // 30.000 → milhares
-            }
-        } elseif (str_contains($valorCarroRaw, ',') && !str_contains($valorCarroRaw, '.')) {
-            $parts = explode(',', $valorCarroRaw);
-            if (count($parts) === 2 && strlen($parts[1]) === 3) {
-                $valorCarroRaw = str_replace(',', '', $valorCarroRaw); // 30,000 → milhares EN
-            } else {
-                $valorCarroRaw = str_replace(',', '.', $valorCarroRaw); // 30,5 → decimal PT
-            }
+        // Duplo clique / reenvio do mesmo formulário: reaproveita a simulação em vez de criar outra.
+        $impressao = sha1(json_encode($request->validated()));
+        $ultima = $request->session()->get('cost_simulator_last');
+        if (is_array($ultima) && ($ultima['hash'] ?? null) === $impressao && now()->timestamp - ($ultima['at'] ?? 0) < 60
+            && CostSimulator::where('token', $ultima['token'])->exists()) {
+            return redirect()->route('frontend.cost-simulator.result', $ultima['token']);
         }
 
-        $valorCarroRaw = preg_replace('/[^\d.]/', '', $valorCarroRaw);
-        $valorCarro = (float) $valorCarroRaw;
+        $simulation = $this->service->create($request->validated(), AttributionData::fromRequest($request));
+        $request->session()->put('cost_simulator_last', ['hash' => $impressao, 'token' => $simulation->token, 'at' => now()->timestamp]);
 
-        if ($valorCarro < 500 || $valorCarro > 999999) {
-            return back()->withInput()->withErrors([
-                'valor_carro' => 'O valor do carro deve estar entre 500€ e 999.999€.',
-            ]);
-        }
-
-        $valorCarro = round($valorCarro);
-        $request->merge(['valor_carro' => $valorCarro]);
-
-        // Cálculo do ISV e dos custos (services partilhados com a API de parceiros)
-        $isvInput = new IsvInput(
-            paisMatricula: (string) $request->pais_matricula,
-            estadoViatura: (string) $request->estado_viatura,
-            dataMatricula: Carbon::parse($request->data_matricula),
-            combustivel: (string) $request->combustivel,
-            cilindrada: $request->cilindrada,
-            co2: $request->co2,
-            tipoMedicao: $request->tipo_medicao,
-            emissaoParticulas: $request->combustivel === 'diesel' ? $request->emissao_particulas : '0',
-            tipoVeiculo: (string) $request->tipo_veiculo,
-            autonomia: $request->autonomia,
-        );
-        $custos = app(ImportCostSimulator::class)->simulate($isvInput, (float) $valorCarro);
-
-        $tableIsv = IsvTableRenderer::render($isvInput, $custos->isv);
-        $isv = $custos->isv->isv;
-        $commission_cost = $custos->services['commission'];
-        $inspection_commission_cost = $custos->services['inspection'];
-        $transporte = $custos->services['transport'];
-        $custo_imt = $custos->services['imt'];
-        $custo_ipo = $custos->services['ipo'];
-        $custo_registo = $custos->services['registration'];
-        $custo_matriculas = $custos->services['plates'];
-        $custoTotal = $custos->totalCost;
-
-        $token = Str::random(48);
-
-        $costSimulator = CostSimulator::create(AttributionData::fromRequest($request) + [
-            'client_id' => $client->id,
-            'brand' => $request->input('brand'),
-            'model' => $request->input('model'),
-            'car_value' => $valorCarro,
-            'commission_cost' => $commission_cost,
-            'inspection_commission_cost' => $inspection_commission_cost,
-            'transport' => $transporte,
-            'ipo_cost' => $custo_ipo,
-            'imt_cost' => $custo_imt,
-            'registration_cost' => $custo_registo,
-            'plates_cost' => $custo_matriculas,
-            'total_cost' => $custoTotal,
-            'isv_cost' => $isv,
-            'isv_table' => $tableIsv,
-            'fuel' => $request->input('combustivel'),
-            'year' => $request->input('data_matricula'),
-            'cc' => $request->input('cilindrada'),
-            'co2' => $request->input('co2'),
-            'emissao_particulas' => $request->input('emissao_particulas'),
-            'tipo_veiculo' => $request->input('tipo_veiculo'),
-            'autonomia' => $request->input('autonomia'),
-            'pais_matricula' => $request->input('pais_matricula'),
-            'token' => $token,
-        ]);
-        PushNotifier::notifyStaff(new NewCostSimulatorNotification($costSimulator));
-
-        // Notificação interna
-        Mail::raw("Novo Simulador de Custos submetido por {$client->name}, Email: {$client->email}, Telefone: {$client->phone}. Valor do Carro: {$valorCarro}€, ISV: {$isv}€, Custo Total: {$custoTotal}€.", function ($message) {
-            $message->to('geral@izzycar.pt')
-                ->subject('Novo Simulador de Custos');
-        });
-
-        // Email ao cliente com link para os resultados
-        $resultUrl = route('frontend.cost-simulator.result', $token);
-        Mail::to($client->email)->send(new CostSimulatorResultMail($costSimulator, $client->name, $resultUrl));
-
-        // Registar na timeline
-        LeadActivity::log(
-            $client->id,
-            'Simulação de custos submetida',
-            ($costSimulator->brand ? "{$costSimulator->brand} {$costSimulator->model} — " : '') . "Total estimado: {$custoTotal}€.",
-            'bi-calculator-fill',
-            'info'
-        );
-
-        return redirect()->route('frontend.cost-simulator')
-            ->with('pending_email', $client->email);
+        return redirect()->route('frontend.cost-simulator.result', $simulation->token)->with('sim_completed', true);
     }
 
     public function result(string $token)
     {
-        $costSimulator = CostSimulator::where('token', $token)->firstOrFail();
-        $client = $costSimulator->client;
-
-        // Serviços = total gravado − carro − ISV: reflete sempre o que foi calculado na altura
-        // (o fixo de serviços já mudou de valor), sem recalcular simulações antigas.
-        $servicos = round((float) $costSimulator->total_cost - (float) $costSimulator->car_value - (float) $costSimulator->isv_cost, 2);
+        $simulation = $this->find($token);
+        $client = $simulation->isLegacy() ? $simulation->client : null;
 
         return view('frontend.cost-simulator.result', [
-            'valorCarro' => $costSimulator->car_value,
-            'tableIsv'   => $costSimulator->isv_table,
-            'isv'        => $costSimulator->isv_cost,
-            'servicos'   => $servicos,
-            'custoTotal' => $costSimulator->total_cost,
-            'name'       => $client->name ?? 'Cliente',
-            'email'      => $client->email ?? '',
-            'phone'      => $client->phone ?? '',
+            'simulation' => $simulation,
+            'breakdown' => $this->service->breakdown($simulation),
+            'vehicleRows' => $this->service->vehicleRows($simulation),
+            'vehicle' => $simulation->vehicleLabel(),
+            'tableIsv' => $simulation->isv_table,
+            'isv' => $simulation->isv_cost,
+            'name' => $client?->name,
+            'leadRequested' => $simulation->lead_requested_at !== null,
+            'situacoes' => (array) __('simulator.contact.situacoes'),
+            'prazos' => (array) __('simulator.contact.prazos'),
         ]);
+    }
+
+    public function pdf(string $token)
+    {
+        $simulation = $this->find($token);
+        $simulation->increment('pdf_downloads');
+
+        return $this->renderPdf($simulation)->download($this->pdfName($simulation));
+    }
+
+    /** Conta o clique no pedido de acompanhamento (a abertura do formulário). Não cria nada além do contador. */
+    public function contactClick(string $token)
+    {
+        $this->find($token)->increment('contact_clicks');
+
+        return response()->noContent();
+    }
+
+    public function sendEmail(Request $request, string $token)
+    {
+        $simulation = $this->find($token);
+        $data = $request->validate([
+            'share_email' => ['required', 'email:rfc', 'max:255'],
+        ], [
+            'share_email.required' => 'Indique o email para onde quer receber a simulação.',
+            'share_email.email' => 'Por favor, insira um email válido.',
+        ]);
+        $destino = mb_strtolower(trim($data['share_email']));
+
+        // Evita usar o site para encher a caixa de alguém: limite por simulação e por destinatário (hash, o email não fica na cache).
+        $chave = 'cost-sim-email:'.sha1($destino);
+        if ($simulation->email_requests >= self::MAX_EMAILS_POR_SIMULACAO || RateLimiter::tooManyAttempts($chave, self::MAX_EMAILS_POR_DESTINATARIO)) {
+            return $this->backToResult($token)->withErrors(['share_email' => 'Já enviámos esta simulação várias vezes. Aguarde um pouco ou descarregue o PDF.']);
+        }
+        RateLimiter::hit($chave, 3600);
+
+        try {
+            Mail::to($destino)->send(new CostSimulatorShareMail(
+                $simulation,
+                $this->service->breakdown($simulation),
+                route('frontend.cost-simulator.result', $simulation->token),
+                $this->renderPdf($simulation)->output(),
+                $simulation->vehicleLabel(),
+            ));
+        } catch (\Throwable $e) {
+            Log::error('Falha ao enviar a simulação de custos por email', ['simulation' => $simulation->id, 'error' => $e->getMessage()]);
+
+            return $this->backToResult($token)->withErrors(['share_email' => 'Não foi possível enviar o email agora. Pode descarregar o PDF ou tentar mais tarde.']);
+        }
+
+        // Guarda só o email indicado: não cria cliente nem lead (enviar não é pedir contacto).
+        $simulation->forceFill(['shared_email' => $destino, 'email_sent_at' => now()])->save();
+        $simulation->increment('email_requests');
+
+        return $this->backToResult($token)->with('sim_email_sent', $destino)->with('sim_email_requested', true);
+    }
+
+    public function requestContact(Request $request, string $token)
+    {
+        $simulation = $this->find($token);
+
+        $data = $request->validate([
+            'contact_name' => ['required', 'string', 'min:3', 'max:255'],
+            'contact_email' => ['required', 'email:rfc', 'max:255'],
+            'contact_phone' => ['required', 'string', function ($attribute, $value, $fail) {
+                $phone = preg_replace('/[^0-9]/', '', $value);
+                if (strlen($phone) > 9) {
+                    $phone = substr($phone, -9);
+                }
+                if (! preg_match('/^9[1236][0-9]{7}$/', $phone) || preg_match('/^(\d)\1{8}$/', $phone)
+                    || in_array($phone, ['912345678', '987654321'], true)) {
+                    $fail('Por favor, insira um número de telemóvel português válido.');
+                }
+            }],
+            'situacao' => ['required', Rule::in(CostSimulationService::SITUACOES)],
+            'prazo' => ['required', Rule::in(CostSimulationService::PRAZOS)],
+            'observacoes' => ['nullable', 'string', 'max:2000'],
+            'contact_consent' => ['accepted'],
+            'newsletter_consent' => ['nullable', 'boolean'],
+        ], [
+            'contact_name.required' => 'O nome é obrigatório.',
+            'contact_name.min' => 'O nome deve ter pelo menos 3 caracteres.',
+            'contact_email.required' => 'O email é obrigatório.',
+            'contact_email.email' => 'Por favor, insira um email válido.',
+            'contact_phone.required' => 'O telefone é obrigatório.',
+            'situacao.required' => 'Indique a sua situação atual.',
+            'prazo.required' => 'Indique o prazo previsto.',
+            'contact_consent.accepted' => 'É necessário autorizar o contacto para podermos responder ao seu pedido.',
+        ]);
+
+        $result = $this->service->requestFollowUp($simulation, [
+            'name' => $data['contact_name'],
+            'email' => $data['contact_email'],
+            'phone' => $data['contact_phone'],
+            'situacao' => $data['situacao'],
+            'prazo' => $data['prazo'],
+            'observacoes' => $data['observacoes'] ?? null,
+            'newsletter_consent' => $request->boolean('newsletter_consent'),
+        ]);
+
+        if (! $result['already']) {
+            $this->service->notifyTeam($simulation->refresh(), $result['client']);
+        }
+
+        // Só uma lead nova (ou o primeiro pedido desta simulação) conta como "lead criada" no analytics.
+        return $this->backToResult($token)->with('sim_contact_sent', true)->with('sim_lead_created', ! $result['already']);
+    }
+
+    private function find(string $token): CostSimulator
+    {
+        // Tokens têm 48 caracteres; qualquer outra coisa é 404 sem ir à BD.
+        abort_unless(preg_match('/^[A-Za-z0-9_-]{20,128}$/', $token) === 1, 404);
+
+        return CostSimulator::where('token', $token)->firstOrFail();
+    }
+
+    private function backToResult(string $token)
+    {
+        return redirect()->route('frontend.cost-simulator.result', $token);
+    }
+
+    private function renderPdf(CostSimulator $simulation)
+    {
+        $logoPath = public_path('img/logo-contrato.png');
+
+        return Pdf::loadView('pdf.cost-simulator', [
+            'simulation' => $simulation,
+            'breakdown' => $this->service->breakdown($simulation),
+            'vehicleRows' => $this->service->vehicleRows($simulation),
+            'vehicle' => $simulation->vehicleLabel(),
+            'isvTable' => (float) $simulation->isv_cost > 0 ? $simulation->isv_table : null,
+            'logo' => file_exists($logoPath) ? 'data:image/png;base64,'.base64_encode(file_get_contents($logoPath)) : null,
+        ]);
+    }
+
+    private function pdfName(CostSimulator $simulation): string
+    {
+        return 'simulacao-custos-importacao-'.$simulation->created_at->format('Ymd').'.pdf';
     }
 }

@@ -23,7 +23,7 @@
 ['icon' => '', 'label' => 'Detalhes #' . $costSimulator->id]
 ],
 'title' => 'Simulação de Custos #' . $costSimulator->id,
-'subtitle' => 'Detalhes completos da simulação realizada em ' . $costSimulator->created_at->format('d/m/Y'),
+'subtitle' => 'Detalhes completos da simulação realizada em ' . $costSimulator->created_at->format('d/m/Y') . ($costSimulator->referencia() ? ' · Ref. ' . $costSimulator->referencia() : ''),
 'actionHref' => '',
 'actionLabel' => ''
 ])
@@ -38,6 +38,7 @@
                 <h5 class="modern-card-title">
                     <i class="bi bi-person"></i>
                     Informações do Cliente
+                    <span class="badge bg-{{ ['lead' => 'success', 'email' => 'info', 'anonima' => 'secondary', 'legado' => 'dark'][$costSimulator->identificationState()] }} ms-2">{{ \App\Models\CostSimulator::estadoLabels()[$costSimulator->identificationState()] }}</span>
                 </h5>
             </div>
 
@@ -74,6 +75,22 @@
                         </span>
                     </p>
                 </div>
+                @if($costSimulator->lead_requested_at)
+                <div class="col-md-6">
+                    <label class="form-label text-muted small">Pedido de acompanhamento</label>
+                    <p class="mb-0"><strong>{{ $costSimulator->lead_requested_at->format('d/m/Y H:i') }}</strong></p>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label text-muted small">Situação / Prazo</label>
+                    <p class="mb-0"><strong>{{ __('simulator.contact.situacoes.'.$costSimulator->lead_situacao) }} · {{ __('simulator.contact.prazos.'.$costSimulator->lead_prazo) }}</strong></p>
+                </div>
+                @if($costSimulator->lead_observacoes)
+                <div class="col-12">
+                    <label class="form-label text-muted small">Observações</label>
+                    <p class="mb-0">{{ $costSimulator->lead_observacoes }}</p>
+                </div>
+                @endif
+                @endif
                 <div class="col-12 mt-3">
                     <a href="{{ route('admin.v2.clients.edit', $costSimulator->client_id) }}" 
                        class="btn btn-outline-primary">
@@ -83,10 +100,21 @@
                 </div>
                 @else
                 <div class="col-12">
-                    <div class="alert alert-warning">
+                    @if($costSimulator->isLegacy())
+                    <div class="alert alert-warning mb-0">
                         <i class="bi bi-exclamation-triangle"></i>
                         Cliente não encontrado ou foi removido.
                     </div>
+                    @else
+                    <div class="alert alert-secondary mb-0">
+                        <i class="bi bi-person-dash"></i>
+                        Visitante não identificado: a simulação foi feita sem dar nome, email ou telefone.
+                        @if($costSimulator->shared_email)
+                        <br>Pediu o envio por email para <strong>{{ $costSimulator->shared_email }}</strong>
+                        ({{ optional($costSimulator->email_sent_at)->format('d/m/Y H:i') }}). Não é um pedido de contacto.
+                        @endif
+                    </div>
+                    @endif
                 </div>
                 @endif
             </div>

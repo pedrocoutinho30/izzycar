@@ -1,10 +1,10 @@
 @extends('layouts.iz')
 
-{{-- Simulador de custos de importação (spec §7), em layouts.iz. CostSimulatorController@index / @calculate
-     (inalterados): mesmos nomes de campos, action, honeypot e CSRF; o POST redireciona para esta página com
-     'pending_email' e o resultado vai por email (ligação /simulador-custos/resultado/{token}).
-     Sem JS: todos os campos visíveis, validação nativa do browser e erros do servidor por campo. Com JS
-     (public/js/izzy-simulator.js): modelos por marca, campos conforme o combustível e o tipo de veículo,
+{{-- Simulador de custos de importação (spec §7), em layouts.iz. CostSimulatorController@index / @calculate:
+     o POST grava a simulação (sem pedir nome, email ou telefone) e redireciona para a página de resultado
+     (/simulador-custos/resultado/{token}), onde ficam o PDF, o envio por email e o pedido de acompanhamento (opcionais).
+     Mantém honeypot e CSRF. Sem JS: todos os campos visíveis, validação nativa do browser e erros do servidor por campo.
+     Com JS (public/js/izzy-simulator.js): modelos por marca, campos conforme o combustível e o tipo de veículo,
      formatação do valor do carro. --}}
 @php
     $f = 'simulator.form.fields.';
@@ -16,11 +16,9 @@
     // Mesmo intervalo que o controller aceita (500 € a 999 999 €), só para a dica do campo.
     $valorHint = __($h.'valor_carro', ['min' => iz_number(500), 'max' => iz_number(999999)]);
 
-    $formErrors = $errors->hasAny(['name', 'email', 'phone', 'data_processing_consent', 'valor_carro']);
+    $formErrors = $errors->hasAny(['valor_carro', 'pais_matricula', 'estado_viatura', 'brand', 'model', 'data_matricula', 'combustivel', 'cilindrada', 'tipo_medicao', 'co2', 'emissao_particulas', 'tipo_veiculo', 'autonomia']);
     $oldBrand = (string) old('brand');
     $oldModel = (string) old('model');
-    // O envio vem de uma tentativa falhada: respeita o que a pessoa deixou por assinalar.
-    $freshForm = ! request()->hasSession() || ! session()->hasOldInput();
 
     // Trilho visível e o mesmo trilho em JSON-LD, para não divergirem.
     $crumbs = [['label' => __('site.breadcrumb_home'), 'url' => route('frontend.home')], ['label' => __('simulator.breadcrumb')]];
@@ -69,15 +67,6 @@
 </x-iz.section>
 
 <x-iz.section width="narrow" class="iz-import-form iz-sim">
-    @if(session('pending_email'))
-    <div class="iz-import-form__success" role="status" tabindex="-1" autofocus>
-        <x-iz.icon name="mail" size="28" class="iz-import-form__success-icon" />
-        <div>
-            <h2 class="iz-h3">{{ __('simulator.form.sent_title') }}</h2>
-            <p>{!! __('simulator.form.sent_text', ['email' => '<strong>'.e(session('pending_email')).'</strong>']) !!}</p>
-        </div>
-    </div>
-    @endif
     @error('limite')
     <p class="iz-import-form__alert" role="alert" tabindex="-1" autofocus>{{ $message }}</p>
     @enderror
@@ -86,7 +75,7 @@
     @endif
 
     <form action="{{ route('frontend.cost-simulator.calculate') }}" method="post" id="scForm" data-utm-form
-          aria-label="{{ __('simulator.form.label') }}" data-sim-form data-i18n="{{ json_encode($i18n, JSON_UNESCAPED_UNICODE) }}">
+          aria-label="{{ __('simulator.form.label') }}" data-sim-form data-sim-start data-i18n="{{ json_encode($i18n, JSON_UNESCAPED_UNICODE) }}">
         @csrf
         @include('frontend.partials._honeypot')
         @include('frontend.partials._tracking-fields')
@@ -157,26 +146,8 @@
             </div>
         </fieldset>
 
-        {{-- 2. Dados pessoais --}}
-        <fieldset class="iz-sim__group">
-            <legend class="iz-h3">{{ __('simulator.form.personal.title') }}</legend>
-            <p class="iz-sim__group-text">{{ __('simulator.form.personal.text') }}</p>
-            <div class="iz-import-form__grid">
-                <x-iz.field name="name" :label="__($f.'name')" :placeholder="__($ph.'name')" required autocomplete="name" maxlength="255" />
-                <x-iz.field name="email" type="email" :label="__($f.'email')" :placeholder="__($ph.'email')" required autocomplete="email" maxlength="255" />
-                <x-iz.field name="phone" type="tel" :label="__($f.'phone')" :placeholder="__($ph.'phone')" required autocomplete="tel" inputmode="tel" />
-            </div>
-        </fieldset>
 
-        <div class="iz-import-form__consents">
-            <x-iz.checkbox name="data_processing_consent" required>
-                {{ __('simulator.form.consent_privacy') }}
-                <a href="{{ route('frontend.privacy') }}" target="_blank" rel="noopener">{{ __('simulator.form.privacy_link') }}<span class="iz-visually-hidden"> {{ __('simulator.form.new_tab') }}</span></a>
-            </x-iz.checkbox>
-            <x-iz.checkbox name="newsletter_consent" :checked="$freshForm">{{ __('simulator.form.consent_newsletter') }}</x-iz.checkbox>
-        </div>
-
-        <p class="iz-import-form__privacy">{{ __('forms.privacy') }}</p>
+        <p class="iz-import-form__privacy">{{ __('simulator.form.no_data_note') }}</p>
 
         <div class="iz-sim__submit">
             <x-iz.button type="submit" icon="arrow-right" data-sim-submit><span data-sim-label>{{ __('simulator.form.submit') }}</span></x-iz.button>
@@ -189,4 +160,5 @@
 
 @push('scripts')
 <script src="{{ asset('js/izzy-simulator.js') }}?v={{ @filemtime(public_path('js/izzy-simulator.js')) }}" defer></script>
+<script src="{{ asset('js/izzy-sim-events.js') }}?v={{ @filemtime(public_path('js/izzy-sim-events.js')) }}" defer></script>
 @endpush

@@ -8,7 +8,7 @@ return [
         'title' => 'Simulador de Custos de Importação Automóvel',
         'description' => 'Simule os custos de importar o seu carro para Portugal. Estimativa detalhada e transparente, incluindo ISV, transporte e todos os encargos. Sem surpresas.',
         'og_title' => 'Simulador de Custos de Importação | Izzycar',
-        'og_description' => 'Calcule gratuitamente o ISV, transporte, IPO e todos os encargos de importar o seu carro. Resultado enviado por email, sem compromisso.',
+        'og_description' => 'Calcule gratuitamente o ISV, transporte, IPO e todos os encargos de importar o seu carro. Resultado imediato, sem registo e sem compromisso.',
         'app_description' => 'Calcule gratuitamente os custos de importar o seu carro para Portugal: ISV, transporte, IPO, IMT, matrícula e todos os encargos.',
         'offer_description' => 'Simulação gratuita e sem registo',
         'result_title' => 'Resultado da simulação de custos',
@@ -20,16 +20,13 @@ return [
     'form' => [
         'eyebrow' => 'Simulador de Custos',
         'title' => 'Quanto custa importar o seu carro?',
-        'subtitle' => 'Preencha os dados do veículo e receba uma estimativa completa no seu email — ISV, transporte e todos os custos incluídos.',
-        'pills' => ['Cálculo ISV automático', 'Enviado por email', 'Sem compromisso'],
+        'subtitle' => 'Preencha os dados do veículo e veja de imediato uma estimativa completa — ISV, transporte e todos os custos incluídos. Sem dar o seu email.',
+        'pills' => ['Cálculo ISV automático', 'Resultado imediato', 'Sem registo nem compromisso'],
         'pills_label' => 'Vantagens do simulador',
         'label' => 'Simulador de custos de importação',
 
-        'sent_title' => 'Email enviado!',
-        'sent_text' => 'Enviámos o resultado para :email. Verifique também a pasta de spam se não receber em breve.',
 
         'vehicle' => ['title' => 'Detalhes do Veículo', 'text' => 'Informação técnica necessária para o cálculo do ISV'],
-        'personal' => ['title' => 'Os seus dados', 'text' => 'Enviamos o resultado detalhado para o seu email'],
 
         'fields' => [
             'pais_matricula' => 'País da matrícula',
@@ -45,9 +42,6 @@ return [
             'tipo_veiculo' => 'Tipo de veículo',
             'autonomia' => 'Autonomia da bateria',
             'valor_carro' => 'Valor do carro (€)',
-            'name' => 'Nome completo',
-            'email' => 'Email',
-            'phone' => 'Telefone',
         ],
 
         'placeholders' => [
@@ -56,9 +50,6 @@ return [
             'cilindrada' => 'ex: 1998',
             'co2' => 'ex: 120',
             'valor_carro' => '30 000',
-            'name' => 'O seu nome',
-            'email' => 'email@exemplo.pt',
-            'phone' => '+351 9XX XXX XXX',
         ],
 
         // Textos dos antigos balões de ajuda, agora visíveis por baixo do campo.
@@ -81,12 +72,9 @@ return [
             'autonomia' => ['igual_superior' => '≥ 50 km', 'inferior' => '< 50 km'],
         ],
 
-        'consent_privacy' => 'Li e aceito o tratamento dos meus dados pessoais conforme a',
-        'privacy_link' => 'Política de Privacidade',
-        'new_tab' => '(abre num novo separador)',
-        'consent_newsletter' => 'Quero receber novidades e oportunidades por email',
 
-        'submit' => 'Simular Custos',
+        'no_data_note' => 'Não precisa de indicar nome, email nem telefone para ver o resultado.',
+        'submit' => 'Ver resultado',
         'calculating' => 'A calcular…',
 
         // Mensagens do JS (valor do carro), em PT-PT.
@@ -100,20 +88,70 @@ return [
 
     'result' => [
         'eyebrow' => 'Simulação concluída',
-        'title' => 'Olá, :name!',
+        'title' => 'O resultado da sua simulação',
+        'title_named' => 'Olá, :name!',
         'subtitle' => 'Aqui está a estimativa de custos para importar o seu veículo para Portugal.',
-        'total_hero' => 'Total Chave na Mão (estimativa)',
+        'total_hero' => 'Custo total estimado (chave na mão)',
 
-        'breakdown' => ['title' => 'Decomposição de Custos', 'text' => 'Valores estimados com base nos dados fornecidos'],
-        'car' => ['name' => 'Valor do Carro', 'hint' => 'Preço de aquisição no país de origem'],
-        'isv' => ['name' => 'ISV', 'hint' => 'Imposto sobre veículos — calculado automaticamente'],
-        'services' => ['name' => 'Serviços Izzycar', 'hint' => 'Transporte · IPO · IMT · Matrícula · Gestão do processo'],
-        'total' => 'Total Chave na Mão',
-        'disclaimer' => 'Valores estimados. Para uma cotação vinculativa e personalizada, contacte-nos.',
+        'vehicle' => ['title' => 'Viatura simulada', 'text' => 'Dados usados no cálculo'],
+        'breakdown' => ['title' => 'Discriminação de custos', 'text' => 'Valores estimados com base nos dados fornecidos'],
+        'car' => ['name' => 'Valor de aquisição', 'hint' => 'Preço de compra da viatura no país de origem'],
+        'isv' => ['name' => 'ISV estimado', 'hint' => 'Imposto sobre veículos — calculado automaticamente'],
+        'services' => ['name' => 'Serviços e encargos', 'hint' => 'Importação, transporte, legalização e restantes encargos'],
+        'total' => 'Custo total estimado',
+        'disclaimer' => 'Os valores são estimativas e podem variar em função das características e da documentação efetiva da viatura. Para uma cotação vinculativa e personalizada, contacte-nos.',
 
-        'new' => 'Nova Simulação',
-        'import' => 'Quero Importar',
+        'new' => 'Nova simulação',
+
+        'pdf' => ['title' => 'Guardar esta simulação', 'text' => 'Sem registo e sem dar o seu email.', 'button' => 'Descarregar PDF'],
+        'email' => [
+            'title' => 'Receber por email',
+            'text' => 'Opcional: enviamos o resumo e o PDF para o endereço que indicar. Não o usamos para mais nada.',
+            'label' => 'O seu email',
+            'button' => 'Enviar simulação',
+            'sent' => 'Simulação enviada para :email. Verifique também a pasta de spam.',
+        ],
+
+        'cta' => [
+            'title' => 'Quer avançar com esta importação?',
+            'text' => 'A IzzyCar pode ajudá-lo a encontrar o veículo, validar o negócio, tratar do transporte e assegurar todo o processo de legalização até à entrega em Portugal.',
+            'button' => 'Quero ajuda com esta importação',
+            'done_title' => 'Pedido recebido',
+            'done_text' => 'Obrigado! Recebemos o seu pedido de acompanhamento e vamos contactá-lo em breve.',
+        ],
 
         'isv_detail' => ['title' => 'Detalhe do Cálculo ISV', 'text' => 'Decomposição das componentes do Imposto sobre Veículos'],
+    ],
+
+    'contact' => [
+        'title' => 'Pedido de acompanhamento',
+        'intro' => 'Está a pedir à IzzyCar que o contacte para acompanhar esta importação. Não é apenas o envio da simulação.',
+        'fields' => [
+            'name' => 'Nome completo',
+            'email' => 'Email',
+            'phone' => 'Telemóvel',
+            'situacao' => 'Situação atual',
+            'prazo' => 'Prazo previsto',
+            'observacoes' => 'Observações',
+        ],
+        'optional' => 'opcional',
+        'select' => 'Selecione',
+        'situacoes' => [
+            'encontrei' => 'Já encontrei o veículo',
+            'a_procura' => 'Ainda estou à procura de veículo',
+            'a_avaliar' => 'Estou apenas a avaliar possibilidades',
+        ],
+        'prazos' => [
+            'imediato' => 'Imediatamente',
+            '1_mes' => 'Dentro de 1 mês',
+            '3_meses' => 'Dentro de 3 meses',
+            '6_meses' => 'Dentro de 6 meses',
+            'sem_prazo' => 'Sem prazo definido',
+        ],
+        'consent' => 'Autorizo a IzzyCar a contactar-me (por telefone, email ou mensagem) para responder a este pedido, de acordo com a',
+        'privacy_link' => 'Política de Privacidade',
+        'new_tab' => '(abre num novo separador)',
+        'newsletter' => 'Quero também receber novidades e oportunidades por email (opcional)',
+        'submit' => 'Pedir acompanhamento',
     ],
 ];

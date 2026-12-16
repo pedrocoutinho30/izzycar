@@ -1477,3 +1477,25 @@ html:not(.iz-quote-js) .iz-quote-dialog:not(.iz-review-dialog) .iz-quote-dialog_
 .iz-pricing__cta { margin-top: auto; justify-content: center; }
 .iz-pricing__note { max-width: var(--iz-measure); margin-top: var(--iz-s-8); font-size: var(--iz-fs-sm); color: var(--iz-muted); }
 .iz-pricing__simulator { margin-top: var(--iz-s-4); }
+
+/* Simulador de custos: página de resultado (viatura, ações, pedido de acompanhamento) */
+.iz-sim__vehicle { margin: var(--iz-s-6) 0 0; border-bottom: 1px solid var(--iz-line); }
+.iz-sim__vehicle div { display: flex; justify-content: space-between; gap: var(--iz-s-6); padding-block: var(--iz-s-3); border-top: 1px solid var(--iz-line); font-size: var(--iz-fs-sm); }
+.iz-sim__vehicle dt { color: var(--iz-muted); }
+.iz-sim__vehicle dd { margin: 0; font-weight: 600; text-align: right; }
+.iz-sim__tools { display: grid; gap: var(--iz-s-6); margin-top: var(--iz-s-8); }
+@media (min-width: 720px) { .iz-sim__tools { grid-template-columns: 1fr 1fr; } }
+.iz-sim__tool { padding: var(--iz-s-6); border: 1px solid var(--iz-line); border-radius: var(--iz-radius, 8px); background: var(--iz-bg-soft); }
+.iz-sim__tool h2 { margin: 0 0 var(--iz-s-2); }
+.iz-sim__tool p { margin: 0 0 var(--iz-s-4); color: var(--iz-muted); font-size: var(--iz-fs-sm); }
+.iz-sim__notice { margin: var(--iz-s-6) 0 0; padding: var(--iz-s-4) var(--iz-s-6); border-left: 4px solid var(--iz-accent); background: var(--iz-bg-soft); }
+.iz-sim__cta { margin-top: var(--iz-s-8); padding: var(--iz-s-8); border: 2px solid var(--iz-accent); border-radius: var(--iz-radius, 8px); background: var(--iz-bg-soft); box-shadow: 0 8px 24px rgba(146, 100, 45, .14); }
+.iz-sim__cta .iz-h3 { font-size: var(--iz-fs-h2); line-height: var(--iz-lh-tight); }
+.iz-sim__cta > summary .iz-btn { width: 100%; justify-content: center; }
+@media (min-width: 720px) { .iz-sim__cta > summary .iz-btn { width: auto; } }
+.iz-sim__cta > summary { list-style: none; cursor: pointer; }
+.iz-sim__cta > summary::-webkit-details-marker { display: none; }
+.iz-sim__cta-head { margin-bottom: var(--iz-s-6); }
+.iz-sim__cta-head p { margin: var(--iz-s-2) 0 0; color: var(--iz-muted); }
+.iz-sim__cta form { margin-top: var(--iz-s-8); }
+.iz-sim__cta .iz-import-form__grid { margin-bottom: var(--iz-s-4); }

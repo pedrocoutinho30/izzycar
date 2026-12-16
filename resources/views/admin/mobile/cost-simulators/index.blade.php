@@ -53,12 +53,12 @@
             <div class="m-card m-lead-card">
                 <a href="{{ route('admin.mobile.cost-simulators.show', $sim->id) }}" class="m-lead-card__link">
                     <div class="d-flex justify-content-between align-items-start gap-2">
-                        <strong class="m-lead-card__name">{{ $cliente?->name ?? 'Cliente removido' }}</strong>
+                        <strong class="m-lead-card__name">{{ $cliente?->name ?? ($sim->isLegacy() ? 'Cliente removido' : 'Visitante anónimo') }}</strong>
                         @unless($sim->read)
                             <span class="badge bg-warning text-dark flex-shrink-0">Nova</span>
                         @endunless
                     </div>
-                    <div class="small mt-1">{{ trim(($sim->brand ?? '') . ' ' . ($sim->model ?? '')) ?: 'Simulação' }}</div>
+                    <div class="small mt-1">{{ trim(($sim->brand ?? '') . ' ' . ($sim->model ?? '')) ?: 'Simulação' }} <span class="badge bg-{{ ['lead' => 'success', 'email' => 'info', 'anonima' => 'secondary', 'legado' => 'dark'][$sim->identificationState()] }}">{{ \App\Models\CostSimulator::estadoLabels()[$sim->identificationState()] }}</span></div>
                     <div class="small text-muted mt-1">
                         Carro {{ $euros($sim->car_value) }} · ISV {{ $euros($sim->isv_cost) }}
                     </div>

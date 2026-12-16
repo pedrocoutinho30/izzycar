@@ -45,7 +45,7 @@
                     @if($fichaCliente)
                         <a href="{{ $fichaCliente }}" class="d-inline-flex align-items-center" style="min-height:44px">{{ $client->name }}</a>
                     @else
-                        {{ $client?->name ?? 'Cliente removido' }}
+                        {{ $client?->name ?? ($costSimulator->isLegacy() ? 'Cliente removido' : 'Visitante anónimo') }}
                     @endif
                 </div>
             </div>
@@ -55,7 +55,7 @@
                 <span class="badge bg-warning text-dark flex-shrink-0">Nova</span>
             @endif
         </div>
-        <div class="small text-muted">Simulação #{{ $sim->id }} · {{ $sim->created_at->format('d/m/Y H:i') }}</div>
+        <div class="small text-muted">Simulação #{{ $sim->id }}@if($sim->referencia()) · Ref. {{ $sim->referencia() }}@endif · {{ $sim->created_at->format('d/m/Y H:i') }}</div>
         <div class="d-flex justify-content-between align-items-center mt-3 p-3 rounded" style="background:#fbf1f1; border:1px solid var(--admin-primary)">
             <span class="fw-semibold">Custo total</span>
             <span class="fs-4 fw-bold" style="color:var(--admin-primary)">{{ $euros($sim->total_cost) }}</span>
@@ -86,13 +86,23 @@
                 <dt>Telefone</dt><dd>{{ $client->phone ?: '—' }}</dd>
                 <dt>Origem</dt><dd><span class="badge bg-info"><i class="bi bi-calculator"></i> Simulador de custos</span></dd>
             </dl>
+            @if($costSimulator->lead_requested_at)
+                <p class="small mt-3 mb-0"><i class="bi bi-hand-index-thumb me-1"></i>Pediu acompanhamento em {{ $costSimulator->lead_requested_at->format('d/m/Y H:i') }}: {{ __('simulator.contact.situacoes.'.$costSimulator->lead_situacao) }} · {{ __('simulator.contact.prazos.'.$costSimulator->lead_prazo) }}@if($costSimulator->lead_observacoes) — {{ $costSimulator->lead_observacoes }}@endif</p>
+            @endif
             @if($fichaCliente)
                 <a href="{{ $fichaCliente }}" class="btn btn-outline-primary w-100 mt-3 d-flex align-items-center justify-content-center" style="min-height:44px">
                     <i class="bi bi-person me-1"></i> {{ $client->is_lead ? 'Ver lead' : 'Ver cliente' }}
                 </a>
             @endif
         @else
-            <div class="alert alert-warning mb-0">Cliente não encontrado ou foi removido.</div>
+            @if($costSimulator->isLegacy())
+                <div class="alert alert-warning mb-0">Cliente não encontrado ou foi removido.</div>
+            @else
+                <div class="alert alert-secondary mb-0">
+                    Visitante não identificado.
+                    @if($costSimulator->shared_email) Pediu o envio por email para <strong class="text-break">{{ $costSimulator->shared_email }}</strong> (não é um pedido de contacto).@endif
+                </div>
+            @endif
         @endif
     </div>
 
