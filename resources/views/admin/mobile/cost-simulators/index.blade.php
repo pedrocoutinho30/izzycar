@@ -66,6 +66,9 @@
                         <span class="fw-semibold text-success">Total {{ $euros($sim->total_cost) }}</span>
                         <span class="text-muted small">{{ $sim->created_at->format('d/m/Y H:i') }}</span>
                     </div>
+                    @if($sim->originLabel())
+                        <div class="small mt-1 text-break"><i class="bi bi-bullseye me-1"></i>{{ $sim->originLabel() }}</div>
+                    @endif
                     @if($cliente && ($cliente->email || $cliente->phone))
                         <div class="text-muted small mt-1 text-break">
                             {{ $cliente->phone }}@if($cliente->phone && $cliente->email) · @endif{{ $cliente->email }}

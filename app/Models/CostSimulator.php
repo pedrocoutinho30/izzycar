@@ -58,6 +58,22 @@ class CostSimulator extends Model
         return false;
     }
 
+    /** Origem numa linha para listas («facebook / social · grupo_bmw»); null se não há campanha identificada. */
+    public function originLabel(): ?string
+    {
+        if (filled($this->utm_source) || filled($this->utm_medium)) {
+            $label = collect([$this->utm_source, $this->utm_medium])->filter()->implode(' / ');
+
+            return filled($this->utm_content) ? $label.' · '.$this->utm_content : $label;
+        }
+
+        return match (true) {
+            filled($this->gclid) => 'Google (gclid)',
+            filled($this->fbclid) => 'Facebook (fbclid)',
+            default => null,
+        };
+    }
+
     public function client()
     {
         return $this->belongsTo(Client::class);

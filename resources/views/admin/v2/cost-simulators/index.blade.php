@@ -28,6 +28,13 @@
 'placeholder' => 'Pesquisar por nome, email, telefone...',
 'value' => request('search')
 ],
+[
+'type' => 'select',
+'name' => 'origem',
+'label' => 'Origem',
+'options' => $origens,
+'value' => request('origem')
+],
 ]
 ])
 
@@ -50,7 +57,8 @@
     'title' => $client ? $client->name : 'Cliente Removido',
     'subtitle' => $costSimulator->brand . ' ' . $costSimulator->model,
     'image' => null,
-    'badges' => [
+    'badges' => array_values(array_filter([
+    $costSimulator->originLabel() ? ['text' => 'Origem: ' . $costSimulator->originLabel(), 'color' => 'secondary', 'icon' => 'bi-bullseye'] : null,
     [
     'text' => 'Custo do carro: ' . number_format($costSimulator->car_value, 2, ',', '.') . '€',
     'color' => 'primary',
@@ -76,8 +84,7 @@
     'color' => 'danger',
     'icon' => 'bi-envelope'
     ]
-
-    ],
+    ])),
     'meta' => [
     [
     'icon' => 'bi-phone',

@@ -314,4 +314,24 @@ class MobileCostSimulatorsTest extends TestCase
         $this->actingAs($user)->get(route('admin.v2.cost-simulators.show', $semOrigem->id))
             ->assertOk()->assertDontSee('Origem do contacto');
     }
+
+    public function test_listas_mostram_a_origem_e_o_desktop_filtra_por_ela(): void
+    {
+        $ana = $this->client();
+        $this->simulation($ana, ['model' => 'ComFacebook', 'utm_source' => 'facebook', 'utm_medium' => 'social', 'utm_content' => 'grupo_bmw']);
+        $this->simulation($ana, ['model' => 'ComGoogle', 'utm_source' => 'google', 'utm_medium' => 'cpc']);
+        $this->simulation($ana, ['model' => 'Direta']);
+        $user = $this->mobileUser();
+
+        $this->actingAs($user)->get(route('admin.mobile.cost-simulators.index'))
+            ->assertOk()->assertSee('facebook / social · grupo_bmw')->assertSee('google / cpc');
+
+        $this->actingAs($user)->get(route('admin.v2.cost-simulators.index'))
+            ->assertOk()->assertSee('Origem: facebook / social · grupo_bmw', false)->assertSee('Sem origem identificada');
+
+        $this->actingAs($user)->get(route('admin.v2.cost-simulators.index', ['origem' => 'facebook']))
+            ->assertOk()->assertSee('ComFacebook')->assertDontSee('ComGoogle')->assertDontSee('Direta');
+        $this->actingAs($user)->get(route('admin.v2.cost-simulators.index', ['origem' => 'sem-origem']))
+            ->assertOk()->assertSee('Direta')->assertDontSee('ComFacebook');
+    }
 }

@@ -42,6 +42,14 @@ class CostSimulatorController extends Controller
             });
         }
 
+        // Origem do contacto (utm_source). «sem-origem» = visita direta / sem campanha identificada.
+        $origem = $request->query('origem');
+        if (is_string($origem) && $origem !== '') {
+            $origem === 'sem-origem' ? $query->whereNull('utm_source') : $query->where('utm_source', $origem);
+        }
+        $origens = CostSimulator::whereNotNull('utm_source')->distinct()->orderBy('utm_source')->pluck('utm_source')
+            ->mapWithKeys(fn ($o) => [$o => $o])->prepend('Sem origem identificada', 'sem-origem')->all();
+
         $costSimulators = $query->paginate(10)->withQueryString();
 
         // Stats
@@ -51,7 +59,7 @@ class CostSimulatorController extends Controller
             ['title' => 'Não Lidos', 'value' => CostSimulator::where('read', 0)->count(), 'icon' => 'envelope', 'color' => 'warning'],
         ];
 
-        return view('admin.v2.cost-simulators.index', compact('costSimulators', 'stats'));
+        return view('admin.v2.cost-simulators.index', compact('costSimulators', 'stats', 'origens'));
     }
 
     /**
