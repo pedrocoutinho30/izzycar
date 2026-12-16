@@ -99,6 +99,10 @@
         @csrf
         @include('frontend.partials._honeypot')
         <input type="hidden" name="angariador" id="angariadorInput" value="{{ old('angariador', $embed['partner'] ?? '') }}">
+        @if(! empty($deal) || old('import_deal'))
+        <input type="hidden" name="import_deal" value="{{ $deal->slug ?? old('import_deal') }}">
+        <input type="hidden" name="origin_channel" value="{{ $dealChannel ?? old('origin_channel') }}">
+        @endif
 
         <p class="iz-import-form__note">{{ __('forms.required_note') }}</p>
 

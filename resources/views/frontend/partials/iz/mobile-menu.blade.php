@@ -1,7 +1,7 @@
 {{-- Menu móvel em ecrã inteiro. Filho direto do <body>: com JS, o izzy.js abre-o, foca o botão de fechar,
      torna o resto da página inert e fecha com Esc. Sem JS, abre com :target (#iz-menu) e fecha com o link "#". --}}
 @php
-    $navItems = trans('nav.items');
+    $navItems = App\Services\ImportDealPricing::navItems(trans('nav.items'), trans('nav.deals'));
     $cta = trans('nav.cta');
     $menuPhone = $iz_phone ?? '';
     $menuEmail = $iz_email ?? '';

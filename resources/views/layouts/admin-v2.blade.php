@@ -992,7 +992,7 @@
                     'operacoes' => ['admin.v3.vehicles.*', 'admin.v3.inspections.*', 'admin.legalizations.*', 'admin.transport-quotes.*', 'admin.v2.sales.*', 'admin.v2.movements.*', 'admin.v2.expenses.*', 'admin.v2.quick-entry.*', 'admin.tasks.*'],
                     'rede' => ['admin.v2.angariadores.*', 'admin.v2.sellers.*', 'admin.v2.suppliers.*', 'admin.v2.partners.*'],
                     'analise' => ['admin.v2.reports.*', 'calculator.profit', 'admin.v2.comparator.*', 'car-analysis.*', 'admin.v2.radar.*'],
-                    'conteudo' => ['admin.news.*', 'admin.testimonials.*', 'admin.v2.newsletter-management.*', 'admin.v2.menus.*', 'admin.v2.social-posts.*'],
+                    'conteudo' => ['admin.news.*', 'admin.testimonials.*', 'admin.v2.newsletter-management.*', 'admin.v2.menus.*', 'admin.v2.social-posts.*', 'admin.import-deals.*'],
                     'config' => ['admin.v2.attribute-groups.*', 'admin.v2.vehicle-attributes.*', 'admin.v2.brands.*', 'admin.v2.settings.*'],
                     'sistema' => ['admin.v2.users.*', 'admin.v2.audit-log', 'admin.v2.quick-entry-history.*', 'admin.v2.roles.*', 'admin.v2.permissions.*', 'admin.v2.manual'],
                 ];
@@ -1263,7 +1263,7 @@
             </div>
             @endcanroutes
 
-            @canroutes(['admin.news.index', 'admin.testimonials.index', 'admin.v2.newsletter-management.index', 'admin.v2.menus.index', 'admin.v2.social-posts.index', 'admin.marketing.index'])
+            @canroutes(['admin.news.index', 'admin.testimonials.index', 'admin.v2.newsletter-management.index', 'admin.v2.menus.index', 'admin.v2.social-posts.index', 'admin.marketing.index', 'admin.import-deals.index'])
             {{-- ═══════ CONTEÚDO DO SITE ═══════ --}}
             <button type="button" class="nav-group" data-bs-toggle="collapse" data-bs-target="#navGroupConteudo" aria-expanded="{{ $activeGroup === 'conteudo' ? 'true' : 'false' }}">
                 <span>Conteúdo do Site</span>
@@ -1307,6 +1307,14 @@
                     <a href="{{ route('admin.v2.social-posts.index') }}" class="nav-link {{ request()->routeIs('admin.v2.social-posts.*') ? 'active' : '' }}">
                         <i class="bi bi-magic"></i>
                         <span>Criador de Posts</span>
+                    </a>
+                </div>
+                @endcanroute
+                @canroute('admin.import-deals.index')
+                <div class="nav-item">
+                    <a href="{{ route('admin.import-deals.index') }}" class="nav-link {{ request()->routeIs('admin.import-deals.*') ? 'active' : '' }}">
+                        <i class="bi bi-globe-europe-africa"></i>
+                        <span>Oportunidades de Importação</span>
                     </a>
                 </div>
                 @endcanroute
@@ -1640,6 +1648,12 @@
                     <span>Criador de Posts</span>
                 </a>
                 @endcanroute
+                @canroute('admin.import-deals.index')
+                <a href="{{ route('admin.import-deals.index') }}" class="abn-sheet-item {{ request()->routeIs('admin.import-deals.*') ? 'active' : '' }}">
+                    <i class="bi bi-globe-europe-africa"></i>
+                    <span>Oportunidades de Importação</span>
+                </a>
+                @endcanroute
                 @canroute('admin.marketing.index')
                 <a href="{{ route('admin.marketing.index') }}" class="abn-sheet-item {{ request()->routeIs('admin.marketing.*') ? 'active' : '' }}">
                     <i class="bi bi-stars"></i>
@@ -1679,7 +1693,7 @@
                 </a>
                 @endcanroute
 
-                @canroutes(['admin.news.index', 'admin.testimonials.index', 'admin.v2.newsletter-management.index', 'admin.v2.menus.index', 'admin.v2.social-posts.index', 'admin.marketing.index'])
+                @canroutes(['admin.news.index', 'admin.testimonials.index', 'admin.v2.newsletter-management.index', 'admin.v2.menus.index', 'admin.v2.social-posts.index', 'admin.marketing.index', 'admin.import-deals.index'])
                 <div class="abn-sheet-section-title">Conteúdo do Site</div>
                 @canroute('admin.news.index')
                 <a href="{{ route('admin.news.index') }}" class="abn-sheet-item {{ request()->routeIs('admin.news.*') ? 'active' : '' }}">

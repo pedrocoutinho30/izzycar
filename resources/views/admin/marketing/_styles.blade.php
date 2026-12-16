@@ -89,6 +89,26 @@
 .mk-reco__save b{font-size:48px;font-weight:700}
 .mk-reco__foot{margin-top:auto;display:flex;justify-content:space-between;align-items:center;padding-top:24px;font-size:30px;font-weight:600}
 .mk-reco__foot img{height:92px}
+.mk-opp__label{display:block;font-size:24px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
+.mk-opp__ref{display:block;font-size:28px;opacity:.8;margin-top:6px}
+.mk-opp__legal{font-size:20px;opacity:.6;margin-top:14px}
+/* Oportunidade: foto maior, textos mais compactos, logo sem caixa escura e fita pequena e translúcida */
+.mk-opp .mk-reco__photo{flex:0 0 62%}
+.mk-opp .mk-reco__body{padding:34px 60px 32px}
+.mk-opp .mk-ribbon{display:flex;align-items:center;gap:22px;top:56px;padding:12px 32px 12px 60px;font-size:20px;letter-spacing:.14em;background:color-mix(in srgb,var(--gold) 72%,transparent);color:var(--ink);backdrop-filter:blur(2px)}
+.mk-opp .mk-ribbon img{height:40px;width:auto;filter:brightness(0);padding-right:22px;border-right:2px solid rgba(17,17,17,.35)}
+.mk-opp .mk-title,.mk-opp .mk-title.t-lg,.mk-opp .mk-title.t-md{font-size:54px}
+.mk-opp .mk-title.t-sm{font-size:46px}
+.mk-opp .mk-sub{font-size:26px;margin-top:10px}
+.mk-opp .mk-reco__prices{margin-top:22px;gap:20px}
+.mk-opp .mk-reco__price{font-size:56px}
+.mk-opp .mk-opp__label{font-size:19px;margin-bottom:4px}
+.mk-opp .mk-opp__ref{font-size:22px;margin-top:4px}
+.mk-opp .mk-reco__save{padding:10px 22px}
+.mk-opp .mk-reco__save small{font-size:17px}
+.mk-opp .mk-reco__save b{font-size:38px}
+.mk-opp .mk-reco__foot{font-size:24px;padding-top:16px;gap:24px}
+.mk-opp .mk-opp__legal{font-size:17px;margin-top:10px}
 
 /* Carrossel */
 .mk-car-photos{background:var(--ink)}

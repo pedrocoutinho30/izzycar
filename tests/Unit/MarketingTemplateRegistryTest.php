@@ -12,7 +12,7 @@ class MarketingTemplateRegistryTest extends TestCase
     public function test_tem_as_chaves_do_plano(): void
     {
         $this->assertEqualsCanonicalizing(
-            ['premium', 'comercial', 'minimalista', 'equipamento', 'carrossel', 'novo-stock', 'vendido', 'recomendacao', 'dica-rapida', 'mito-verdade', 'pergunta-frequente', 'passo-a-passo', 'erros-comuns', 'educativo-carrossel', 'servico', 'testemunho', 'importacao'],
+            ['premium', 'comercial', 'minimalista', 'equipamento', 'carrossel', 'novo-stock', 'vendido', 'recomendacao', 'dica-rapida', 'mito-verdade', 'pergunta-frequente', 'passo-a-passo', 'erros-comuns', 'educativo-carrossel', 'servico', 'testemunho', 'importacao', 'oportunidade'],
             array_keys(TemplateRegistry::all())
         );
     }

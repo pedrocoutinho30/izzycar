@@ -38,6 +38,8 @@ class FormProposal extends Model
         'retoma_photos',
         'client_id',
         'angariador_code',
+        'import_deal_id',
+        'origin_channel',
         'status',
         'version',
         'proposal_id',
@@ -52,6 +54,11 @@ class FormProposal extends Model
     protected $casts = [
         'retoma_photos' => 'array',
     ];
+
+    public function importDeal()
+    {
+        return $this->belongsTo(ImportDeal::class);
+    }
 
     public function client()
     {

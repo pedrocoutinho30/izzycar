@@ -1,6 +1,6 @@
 {{-- Header do layouts.iz. $mode: solid (por omissão) ou overlay (transparente sobre o hero, sólido ao fazer scroll; ver izzy.js). --}}
 @php
-    $navItems = trans('nav.items');
+    $navItems = App\Services\ImportDealPricing::navItems(trans('nav.items'), trans('nav.deals'));
     $cta = trans('nav.cta');
 @endphp
 <header class="iz-header" id="iz-header" data-header="{{ $mode ?? 'solid' }}">

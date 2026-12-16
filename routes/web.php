@@ -241,6 +241,24 @@ Route::prefix('gestao')->middleware(['auth', 'restrictAngariador', 'authorizeRes
         Route::delete('/{post}', [App\Http\Controllers\Admin\SocialPostController::class, 'destroy'])->name('destroy');
     });
 
+    // Oportunidades de Importação (gestão manual de viaturas do estrangeiro).
+    Route::prefix('oportunidades-importacao')->name('admin.import-deals.')->group(function () {
+        $c = App\Http\Controllers\Admin\ImportDealController::class;
+        Route::get('/', [$c, 'index'])->name('index');
+        Route::get('/criar', [$c, 'create'])->name('create');
+        Route::post('/', [$c, 'store'])->name('store');
+        Route::get('/{import_deal}/editar', [$c, 'edit'])->name('edit');
+        Route::put('/{import_deal}', [$c, 'update'])->name('update');
+        Route::delete('/{import_deal}', [$c, 'destroy'])->name('destroy');
+        Route::post('/{import_deal}/duplicar', [$c, 'duplicate'])->name('duplicate');
+        Route::post('/{import_deal}/estado', [$c, 'status'])->name('status');
+        Route::get('/{import_deal}/pre-visualizar', [$c, 'preview'])->name('preview');
+        Route::post('/{import_deal}/marketing', [$c, 'marketing'])->name('marketing');
+        Route::post('/{import_deal}/fotos/{photo}/principal', [$c, 'photoCover'])->name('photos.cover');
+        Route::post('/{import_deal}/fotos/{photo}/mover', [$c, 'photoMove'])->name('photos.move');
+        Route::delete('/{import_deal}/fotos/{photo}', [$c, 'photoDestroy'])->name('photos.destroy');
+    });
+
     // Marketing Studio: posts para redes sociais (viaturas, recomendações, serviços…).
     Route::prefix('marketing')->name('admin.marketing.')->group(function () {
         Route::get('/', [App\Http\Controllers\Admin\MarketingPostController::class, 'index'])->name('index');

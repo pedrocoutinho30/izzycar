@@ -76,6 +76,18 @@ class SitemapBuilder
                 $n->updated_at ?? $n->published_at,
             );
         });
+        // Oportunidades de Importação: só as ativas (indisponíveis/expiradas ficam noindex) e com a funcionalidade ligada.
+        if (\App\Services\ImportDealPricing::inMenu()) {
+            $entries[] = $this->entry(route('frontend.import-deals.index', [], false), null);
+            \App\Models\ImportDeal::live()->with('photos')->get()->each(function (\App\Models\ImportDeal $d) use (&$entries) {
+                $entries[] = $this->entry(
+                    route('frontend.import-deals.show', ['slug' => $d->slug], false),
+                    $d->updated_at,
+                    $d->photos->map(fn ($p) => $this->imageUrl($p->path))->unique()->values()->all(),
+                );
+            });
+        }
+
 
         // Sem duplicados (mesmo loc).
         return collect($entries)->unique('loc')->values()->all();

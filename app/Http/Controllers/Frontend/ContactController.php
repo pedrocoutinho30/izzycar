@@ -71,9 +71,32 @@ class ContactController extends Controller
         $brands = Brand::with(['models' => function ($query) {
             $query->orderBy('name');
         }])->get();
-        // Versão incorporada (iframe de parceiros): definida pelo middleware EmbedFrame.
+
+        // Pedido a partir de uma Oportunidade de Importação (?oportunidade=slug): pré-preenche o que já se sabe.
+        $deal = null;
+        if ($slug = request()->query('oportunidade')) {
+            $deal = \App\Models\ImportDeal::pageVisible()->where('slug', (string) $slug)->first();
+            if ($deal) {
+                session()->now('_old_input', array_filter([
+                    'ad_option' => 'nao_sei',
+                    'import_deal' => $deal->slug,
+                    'brand' => $deal->brand,
+                    'model' => $deal->model,
+                    'submodel' => $deal->version,
+                    'fuel' => $deal->fuel,
+                    'year_min' => $deal->year,
+                    'message' => __('import_deals.form.message', ['title' => $deal->displayTitle(), 'url' => $deal->publicUrl()]),
+                    'data_processing_consent' => 1,
+                    'newsletter_consent' => 1,
+                ]));
+            }
+        }
+        $canal = (string) request()->query('canal');
+        $dealChannel = $deal ? (in_array($canal, \App\Services\ImportDealPricing::CHANNELS, true) ? $canal : \App\Services\ImportDealPricing::channel(request()->query('utm_source'), request()->headers->get('referer'))) : null;
+
+        // Versão incorporada (iframe de parceiros): ver EmbedController.
         $embed = request()->attributes->get('embed');
 
-        return view('frontend.import-form-page', compact('brands', 'embed'));
+        return view('frontend.import-form-page', compact('brands', 'deal', 'dealChannel', 'embed'));
     }
 }

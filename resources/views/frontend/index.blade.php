@@ -154,3 +154,20 @@
 </x-iz.cta-band>
 
 @endsection
+{{-- Oportunidades de Importação (esconde-se sem oportunidades ativas ou com a opção desligada) --}}
+@php $homeDeals = App\Services\ImportDealPricing::homeDeals(); @endphp
+@if($homeDeals->isNotEmpty())
+<x-iz.section class="iz-home-deals">
+    <div class="iz-home-vehicles__head iz-reveal">
+        <x-iz.heading :title="__('import_deals.home.title')" :subtitle="__('import_deals.home.text')" />
+        <x-iz.link-arrow :href="route('frontend.import-deals.index')">{{ __('import_deals.home.all') }}</x-iz.link-arrow>
+    </div>
+    <div class="iz-home-vehicles__grid">
+        @foreach($homeDeals as $deal)
+        <div class="iz-reveal">@include('frontend.import-deals._card', ['deal' => $deal])</div>
+        @endforeach
+    </div>
+</x-iz.section>
+@push('head')<link rel="stylesheet" href="{{ asset('css/izzy-import-deals.css') }}?v={{ @filemtime(public_path('css/izzy-import-deals.css')) }}">@endpush
+@endif
+

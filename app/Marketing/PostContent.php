@@ -70,9 +70,9 @@ class PostContent
             'savings' => $d['savings'] ?? null,
             'highlights' => array_slice($equip, 0, 4),
             'items' => [],
-            'cta' => $post->type === MarketingPostType::Recomendacao
+            'cta' => ! empty($d['cta']) ? trim((string) $d['cta']) : ($post->type === MarketingPostType::Recomendacao
                 ? 'Pede uma simulação sem compromisso'
-                : 'Contacta-nos para saber mais',
+                : 'Contacta-nos para saber mais'),
             'badge' => null,
         ];
     }
@@ -199,6 +199,7 @@ class PostContent
             'specs_line' => implode(' · ', array_column(array_slice($specs, 0, 4), 1)),
             'price' => $price !== null ? self::euro((float) $price) : null,
             'savings' => $savings !== null ? self::euro((float) $savings) : null,
+            'reference' => ! empty($d['reference_price']) ? self::euro((float) $d['reference_price']) : null,
             'highlights' => $highlights,
             'equipment' => array_slice($highlights ?: $equipAll, 0, 10),
             'specs' => $specs,

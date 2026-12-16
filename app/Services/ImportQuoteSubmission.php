@@ -120,6 +120,10 @@ class ImportQuoteSubmission
         }
         $formPropposalData['client_id'] = $clientExist->id;
         $formPropposalData['angariador_code'] = $angariadorCode;
+        // Oportunidade de Importação que originou o pedido (slug validado; um slug inexistente é ignorado).
+        $deal = $ctx->deal;
+        $formPropposalData['import_deal_id'] = $deal?->id;
+        $formPropposalData['origin_channel'] = $deal ? ($angariadorCode ? 'angariador' : ($ctx->originChannel ?? 'direto')) : null;
         $formPropposalData['status'] = 'novo';
         $formPropposalData['version'] = $formPropposalData['submodel'] ?? null;
         unset($formPropposalData['submodel']);
@@ -153,7 +157,7 @@ class ImportQuoteSubmission
         LeadActivity::log(
             $clientExist->id,
             'Pedido de importação submetido',
-            $ctx->timelineChannel . ($proposal->brand ? " Veículo: {$proposal->brand} {$proposal->model}." : '') . ($proposal->budget ? " Orçamento: {$proposal->budget}€." : ''),
+            $ctx->timelineChannel . ($deal ? " Oportunidade de importação: {$deal->displayTitle()}." : '') . ($proposal->brand ? " Veículo: {$proposal->brand} {$proposal->model}." : '') . ($proposal->budget ? " Orçamento: {$proposal->budget}€." : ''),
             'bi-envelope-fill',
             'primary'
         );

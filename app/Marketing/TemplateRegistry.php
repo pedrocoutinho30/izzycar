@@ -28,6 +28,7 @@ class TemplateRegistry
             new TemplateDefinition('novo-stock', 'Novo em stock', 'Anuncia uma viatura recém-disponível.', [T::Veiculo], $feed, ['title', 'subtitle', 'price', 'highlights', 'cta', 'photos']),
             new TemplateDefinition('vendido', 'Vendido / Entregue', 'Divulga uma venda ou entrega concluída.', [T::Veiculo], $feed, ['title', 'subtitle', 'photos']),
             new TemplateDefinition('recomendacao', 'Recomendação', 'Carro recomendado, com preço e poupança quando existirem.', [T::Recomendacao], $todos, ['title', 'subtitle', 'price', 'savings', 'highlights', 'cta', 'photos']),
+            new TemplateDefinition('oportunidade', 'Oportunidade de Importação', 'Viatura do estrangeiro com estimativa chave na mão, referência em Portugal e poupança potencial.', [T::Recomendacao], $todos, ['title', 'subtitle', 'price', 'savings', 'highlights', 'cta', 'photos']),
             new TemplateDefinition('dica-rapida', 'Dica rápida', 'Um título e uma dica curta.', $texto, $todos, ['title', 'subtitle', 'cta', 'items'], 1, 1, 1),
             new TemplateDefinition('mito-verdade', 'Mito ou verdade', 'Carrossel: um mito e a verdade por slide.', $texto, $feed, ['title', 'subtitle', 'cta', 'items'], 2, 10, 8),
             new TemplateDefinition('pergunta-frequente', 'Pergunta frequente', 'Uma pergunta e a resposta.', $texto, $todos, ['title', 'cta', 'items'], 1, 1, 1),

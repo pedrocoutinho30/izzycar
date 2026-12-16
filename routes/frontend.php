@@ -98,6 +98,12 @@ Route::middleware(['blockInProd'])->group(function () {
 
 
 
+    // Oportunidades de Importação (viaturas do estrangeiro; desligável nas definições).
+    Route::get('/oportunidades-importacao', [App\Http\Controllers\Frontend\ImportDealController::class, 'index'])->name('frontend.import-deals.index');
+    Route::get('/oportunidades-importacao/{slug}', [App\Http\Controllers\Frontend\ImportDealController::class, 'show'])->name('frontend.import-deals.show');
+    Route::get('/oportunidades-importacao/{slug}/pedir-cotacao', [App\Http\Controllers\Frontend\ImportDealController::class, 'cta'])->middleware('throttle:30,1')->name('frontend.import-deals.cta');
+    Route::post('/oportunidades-importacao/{slug}/partilha', [App\Http\Controllers\Frontend\ImportDealController::class, 'share'])->middleware('throttle:30,1')->name('frontend.import-deals.share');
+
     Route::get('/legalizacao', [LegalizationController::class, 'getLegalizationPage'])->name('frontend.legalization');
     Route::get('/importacao', [ImportController::class, 'getImportPage'])->name('frontend.import');
     // Páginas de aterragem de SEO (config/seo_landings.php): 404 enquanto SEO_LANDINGS_ENABLED estiver desligado.

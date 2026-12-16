@@ -77,6 +77,12 @@ class ImportController extends Controller
             'extras'                  => 'nullable|string|max:2000',
         ]);
 
+        // Oportunidade de Importação de origem (validada à parte: só existe quando o pedido vem de uma oportunidade).
+        $dealInput = $request->validate([
+            'import_deal' => 'nullable|string|max:255',
+            'origin_channel' => 'nullable|in:instagram,facebook,whatsapp,organica,direto,angariador,outras',
+        ]);
+
         // Só os campos validados e da lista abaixo chegam ao FormProposal: nada
         // de $request->all() (created_by, proposal_id, origin, status... não
         // podem vir do pedido; client_id, status, version e angariador_code são
@@ -110,6 +116,7 @@ class ImportController extends Controller
         $angariadorOwner = !empty($validated['angariador'])
             ? User::where('referral_code', $validated['angariador'])->first()
             : null;
+        $deal = !empty($dealInput['import_deal']) ? \App\Models\ImportDeal::where('slug', $dealInput['import_deal'])->first() : null;
 
         // Lógica partilhada com a API de parceiros (App\Services\ImportQuoteSubmission).
         app(ImportQuoteSubmission::class)->submit(
@@ -120,6 +127,8 @@ class ImportController extends Controller
             new ImportQuoteContext(
                 partner: $angariadorOwner,
                 timelineChannel: 'Formulário preenchido em izzycar.pt.',
+                deal: $deal,
+                originChannel: $dealInput['origin_channel'] ?? null,
                 retomaPhotoPaths: $retomaPhotoPaths,
             ),
         );

@@ -2,6 +2,7 @@
 
 namespace App\Services\Quote;
 
+use App\Models\ImportDeal;
 use App\Models\User;
 
 final readonly class ImportQuoteContext
@@ -13,6 +14,8 @@ final readonly class ImportQuoteContext
         public ?User $partner,
         public string $timelineChannel,
         public ?string $originLabel = null,
+        public ?ImportDeal $deal = null,
+        public ?string $originChannel = null,
         public array $retomaPhotoPaths = [],
     ) {
     }

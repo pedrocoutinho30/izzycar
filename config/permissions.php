@@ -188,6 +188,7 @@ return [
                 'menus' => ['label' => 'Menus', 'routes' => ['admin.v2.menus.*']],
                 'social-posts' => ['label' => 'Criador de posts', 'routes' => ['admin.v2.social-posts.*']],
                 'marketing-posts' => ['label' => 'Marketing Studio', 'routes' => ['admin.marketing.*']],
+                'import-deals' => ['label' => 'Oportunidades de Importação', 'routes' => ['admin.import-deals.*']],
             ],
         ],
 
@@ -317,6 +318,7 @@ return [
             'menus' => '*',
             'social-posts' => '*',
             'marketing-posts' => '*',
+            'import-deals' => '*',
         ],
     ],
 ];
