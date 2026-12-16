@@ -31,31 +31,34 @@
                     <h3 class="iz-page-manual-topic-block__title">
                         Bem-vindo à Izzycar
                     </h3>
-                    <p>Este manual explica tudo o que precisas de saber para trabalhar como <strong>angariador Izzycar</strong>: como apresentar o serviço, como funciona o teu link pessoal, como acompanhar as tuas leads dentro da plataforma e como e quando recebes a tua comissão.</p>
-                    <p>Como angariador, o teu papel é <strong>encontrar pessoas interessadas em importar um carro e colocá-las em contacto com a Izzycar através do teu link pessoal</strong>. A partir daí, a equipa Izzycar trata de todo o processo — pesquisa, negociação, transporte, legalização e entrega. A ti cabe angariar, acompanhar o contacto com a lead e não a deixar esfriar.</p>
+                    <p>Este manual explica tudo o que precisas de saber para trabalhar como <strong>angariador Izzycar</strong>: como apresentar o serviço, como funciona o teu link pessoal, como acompanhas o estado dos processos dos teus clientes e como e quando recebes a tua comissão.</p>
+                    <p>Como angariador, o teu papel é <strong>encontrar pessoas interessadas em importar um carro e colocá-las em contacto com a Izzycar através do teu link pessoal</strong>. A partir daí, a equipa Izzycar trata de todo o processo — pesquisa, negociação, transporte, legalização e entrega. A ti cabe angariar. Por razões de privacidade, a tua área na plataforma é apenas de consulta: vês se há um processo em curso, em que estado está e a tua comissão — mais nada.</p>
                 </section>
 
                 <section class="iz-page-manual-topic-block">
                     <h3 class="iz-page-manual-topic-block__title">
                         Como Apresentar a Izzycar
                     </h3>
-                    <p>Quando falares com um potencial cliente, usa sempre a mesma mensagem — já testada e pronta a usar. Podes adaptar o tom (WhatsApp, email, conversa presencial), mas <strong>mantém a informação sobre o serviço e o valor sempre igual</strong>, para que não haja expectativas erradas.</p>
+                    <p>Cada angariador apresenta a Izzycar à sua maneira — é a tua relação com a pessoa que conta. Não há um texto oficial para copiar. Fica só o essencial:</p>
 
-                    <div class="iz-page-manual-quote-box">
-                        <span class="iz-page-manual-quote-box__label">Texto de Apresentação</span>
-                        <p>"Trabalhamos com um serviço completo de importação automóvel, acompanhado por nós do início ao fim, para que todo o processo seja simples e transparente.</p>
-                        <p>O custo da importação varia consoante o veículo e a localização, mas o serviço inclui sempre: verificação do histórico, transporte, IPO, legalização completa e entrega. O valor ronda, em média, os <strong>2.500 €</strong>, acrescendo ISV e IUC apenas quando aplicável.</p>
-                        <p>Se fizer sentido, posso enviar-lhe uma proposta sem compromisso. Basta preencher este formulário: [O TEU LINK]"</p>
+                    <div class="iz-page-manual-callout">
+                        <div>
+                            <h4 class="iz-page-manual-callout__title">Algumas Luzes</h4>
+                            <ul>
+                                <li>A Izzycar trata de todo o processo de importação, do início ao fim: pesquisa, transporte, legalização e entrega.</li>
+                                <li>O serviço é transparente e acompanhado de perto pela equipa Izzycar.</li>
+                                <li>Pedir uma proposta é simples e <strong>não é um compromisso de compra</strong>: basta preencher o formulário através do teu link.</li>
+                            </ul>
+                        </div>
                     </div>
 
                     <div class="iz-page-manual-callout">
                         <div>
-                            <h4 class="iz-page-manual-callout__title">Regras Importantes</h4>
+                            <h4 class="iz-page-manual-callout__title">O Que Não Fazer</h4>
                             <ul>
-                                <li><strong>Nunca garantas um preço final</strong> antes de a Izzycar enviar a proposta.</li>
-                                <li><strong>Nunca inventes informações</strong> sobre prazos ou garantias.</li>
-                                <li>O preenchimento do formulário <strong>não é um compromisso de compra</strong>.</li>
-                                <li>A negociação final é feita pela equipa Izzycar, nunca por ti.</li>
+                                <li><strong>Não indiques valores</strong> nem garantas preços: quem apresenta a proposta é sempre a equipa Izzycar.</li>
+                                <li><strong>Nunca inventes informações</strong> sobre prazos, garantias ou condições.</li>
+                                <li>A negociação é feita pela equipa Izzycar, nunca por ti.</li>
                             </ul>
                         </div>
                     </div>
@@ -94,87 +97,66 @@
             <div class="iz-page-manual-group__body">
 
                 <section class="iz-page-manual-topic-block">
-                    <h3 class="iz-page-manual-topic-block__title">Como a Lead é Criada</h3>
+                    <h3 class="iz-page-manual-topic-block__title">Como o Contacto Chega a Nós</h3>
                     <ol>
                         <li>É criado um registo na plataforma, com o teu código associado.</li>
                         <li>O cliente recebe automaticamente um email de confirmação.</li>
-                        <li>A equipa Izzycar é notificada e começa a tratar o pedido.</li>
-                        <li>A lead aparece de imediato em <strong>As Minhas Leads</strong>.</li>
+                        <li>A equipa Izzycar é notificada e trata de tudo: contacto, pesquisa, cotação e negociação.</li>
                     </ol>
                     <div class="iz-page-manual-callout iz-page-manual-callout--info">
-                        <p>Se a pessoa já for cliente, o sistema não cria duplicados. A administração analisa manualmente e decide a atribuição.</p>
+                        <p>Tu <strong>não vês</strong> os contactos do cliente, o pedido nem a cotação — só o nome, em <strong>As Minhas Leads</strong>. Se a pessoa já for cliente, o sistema não cria duplicados e a administração decide manualmente a atribuição.</p>
                     </div>
                 </section>
 
                 <section class="iz-page-manual-topic-block">
                     <h3 class="iz-page-manual-topic-block__title">O Meu Painel</h3>
-                    <p>A tua página inicial mostra um resumo de tudo o que precisas:</p>
+                    <p>A tua página inicial mostra apenas números e o essencial:</p>
                     <ul class="iz-page-manual-feature-list">
                         <li> O teu link de angariador</li>
-                        <li> Leads Geradas &amp; Convertidas</li>
+                        <li> Pedidos de cotação recebidos pelo teu link (só o número)</li>
+                        <li> Processos: total, em curso e concluídos</li>
                         <li> Comissão Pendente &amp; Recebida</li>
+                        <li> O teu contrato de angariação</li>
                     </ul>
-                    <figure class="iz-page-manual-screenshot">
-                        <img src="{{ asset('img/manual/painel.png') }}" alt="O Meu Painel do angariador" loading="lazy" decoding="async">
-                    </figure>
                 </section>
 
                 <section class="iz-page-manual-topic-block">
                     <h3 class="iz-page-manual-topic-block__title">As Minhas Leads</h3>
-                    <p>Lista todas as pessoas que preencheram o formulário através do teu link. O tratamento comercial (pesquisa, negociação, proposta) é sempre feito pela equipa Izzycar — não pelo angariador.</p>
-                    <figure class="iz-page-manual-screenshot">
-                        <img src="{{ asset('img/manual/leads.png') }}" alt="Lista de leads do angariador" loading="lazy" decoding="async">
-                    </figure>
+                    <p>Lista das pessoas que chegaram através do teu link. De cada uma vês apenas o <strong>nome</strong>, a data e uma indicação de se <strong>já foi enviada uma cotação</strong> (ou se já há processo iniciado). Não vês a cotação, o seu valor, nem contactos ou notas.</p>
                 </section>
 
                 <section class="iz-page-manual-topic-block">
-                    <h3 class="iz-page-manual-topic-block__title">Contactos e Follow-ups</h3>
-                    <p>Dentro de cada lead, regista cada contacto (chamada, WhatsApp, email...) na Timeline &amp; Notas, e agenda sempre o próximo follow-up quando um assunto fica em aberto. Recebes um email automático no momento exato do follow-up agendado.</p>
-                    <figure class="iz-page-manual-screenshot">
-                        <img src="{{ asset('img/manual/contactos.png') }}" alt="Timeline e follow-up de uma lead" loading="lazy" decoding="async">
-                    </figure>
+                    <h3 class="iz-page-manual-topic-block__title">Processos</h3>
+                    <p>Um processo só aparece quando o <strong>cliente aceita a cotação</strong>. Até lá, essa pessoa aparece apenas em As Minhas Leads.</p>
+                    <p>Em cada processo vês o <strong>nome do cliente</strong>, o <strong>veículo</strong>, a data de início e o <strong>estado</strong> (Iniciada, Negociação Carro, Pagamento do Carro, Transporte, IPO, DAV, ISV, Matriculação, IMT, Entrega, Registo automóvel, Concluído), com a data de cada etapa. Se o processo for <strong>cancelado</strong>, aparece como Cancelada, com o <strong>motivo</strong> indicado pela Izzycar, e a comissão desse processo deixa de existir.</p>
+                    <div class="iz-page-manual-callout iz-page-manual-callout--info">
+                        <p>Não vês valores (nem o da cotação), custos, nem os contactos do cliente. Só aparecem os processos dos clientes que vieram pelo teu link.</p>
+                    </div>
                 </section>
 
             </div>
         </details>
 
-        {{-- ═══════════ PROPOSTAS & COMISSÕES ═══════════ --}}
+        {{-- ═══════════ COMISSÕES ═══════════ --}}
         <details class="iz-page-manual-group">
             <summary class="iz-page-manual-group__summary">
-                <h2 class="iz-page-manual-group__title">Cotações &amp; Comissões</h2>
+                <h2 class="iz-page-manual-group__title">Comissões</h2>
                 <span class="iz-faq__mark" aria-hidden="true"></span>
             </summary>
             <div class="iz-page-manual-group__body">
 
                 <section class="iz-page-manual-topic-block">
-                    <h3 class="iz-page-manual-topic-block__title">Cotações</h3>
-                    <p>Quando a equipa Izzycar envia uma cotação a uma das tuas leads, ela aparece aqui — com o mesmo documento/link que o cliente recebeu e o valor total. Não vês valores internos como margens ou custos de compra.</p>
-                </section>
-
-                <section class="iz-page-manual-topic-block">
-                    <h3 class="iz-page-manual-topic-block__title">Cotações convertidas</h3>
-                    <p>Quando o cliente aceita a cotação, ela passa a cotação convertida. Vês o <strong>estado do processo</strong> (negociação, transporte, IPO, entrega…) e o <strong>valor final</strong>, quase como o cliente — sem a divisão dos custos (transporte, ISV, IPO, etc.). Só vês as dos clientes das tuas leads.</p>
-                </section>
-
-                <section class="iz-page-manual-topic-block">
                     <h3 class="iz-page-manual-topic-block__title">Comissões</h3>
-                    <p>A tua comissão tem um <strong>valor fixo</strong> (referência de 100 € por cotação convertida, ajustável caso a caso). É gerada automaticamente quando uma lead aceita a cotação.</p>
+                    <p>A tua comissão tem um <strong>valor fixo</strong> (referência de 100 € por processo, ajustável caso a caso). É gerada automaticamente quando o cliente aceita a cotação.</p>
                     <div class="iz-page-manual-info-box">
                         <h4 class="iz-page-manual-info-box__title">Quando é Paga</h4>
                         <ul>
-                            <li>Fica <strong>pendente</strong> desde a aceitação da cotação.</li>
+                            <li>Fica <strong>pendente</strong> desde que o processo começa.</li>
                             <li>É paga quando o processo chega ao estado <strong>"Entrega"</strong>.</li>
                             <li>Pagamento efetuado até <strong>48 horas</strong> após a entrega.</li>
+                            <li>Se o processo for <strong>cancelado</strong>, a comissão deixa de existir (o motivo fica visível no processo).</li>
                         </ul>
                     </div>
-                    <figure class="iz-page-manual-screenshot">
-                        <img src="{{ asset('img/manual/comissoes.png') }}" alt="Página de comissões do angariador" loading="lazy" decoding="async">
-                    </figure>
-                </section>
-
-                <section class="iz-page-manual-topic-block">
-                    <h3 class="iz-page-manual-topic-block__title">Pedidos de importação</h3>
-                    <p>Os pedidos de importação (formulários) submetidos através do teu link ficam dentro de cada lead, na página dessa lead, juntamente com as cotações e as cotações convertidas dela.</p>
                 </section>
 
             </div>
@@ -189,10 +171,8 @@
             <div class="iz-page-manual-group__body">
                 <ol class="iz-page-manual-rules-list">
                     <li><strong>Usar sempre o teu link pessoal</strong> ao partilhar o formulário.</li>
-                    <li><strong>Apresentar a Izzycar</strong> exatamente como descrito neste manual.</li>
-                    <li><strong>Registar todos os contactos</strong> com cada lead na Timeline &amp; Notas.</li>
-                    <li><strong>Agendar sempre um follow-up</strong> quando um assunto fica em aberto.</li>
-                    <li><strong>Não tratar comercialmente</strong> a lead por conta própria.</li>
+                    <li><strong>Apresentar a Izzycar</strong> com as tuas palavras, sem indicar valores, prazos ou condições que não sejam confirmados pela Izzycar.</li>
+                    <li><strong>Não tratar comercialmente</strong> o cliente por conta própria.</li>
                     <li><strong>Respeitar a confidencialidade</strong> dos dados dos clientes.</li>
                 </ol>
             </div>

@@ -52,7 +52,6 @@
 
 <x-iz.cta-band :title="__('pages.angariador.cta.title')" :text="__('pages.angariador.cta.text')">
     <x-iz.button href="mailto:geral@izzycar.pt" icon="arrow-right">{{ __('pages.angariador.apply') }}</x-iz.button>
-    <x-iz.button :href="route('public.manual.angariador')" variant="secondary">{{ __('pages.angariador.cta.manual') }}</x-iz.button>
     <p class="iz-page-login">{{ __('pages.angariador.cta.has_account') }} <a href="{{ route('login') }}">{{ __('pages.angariador.cta.login') }}</a></p>
 </x-iz.cta-band>
 @endsection

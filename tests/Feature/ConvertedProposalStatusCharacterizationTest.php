@@ -131,7 +131,7 @@ class ConvertedProposalStatusCharacterizationTest extends TestCase
         $converted = $this->converted('Iniciada');
 
         foreach ([...ConvertedProposal::PIPELINE_STATUSES, 'Cancelada', 'Cancelado', 'Iniciada'] as $status) {
-            $this->patchStatus($converted, ['status' => $status, 'notify' => false])->assertOk();
+            $this->patchStatus($converted, ['status' => $status, 'notify' => false, 'motivo_cancelamento' => 'Cliente desistiu'])->assertOk();
             $this->assertSame($status, $converted->fresh()->status);
         }
 

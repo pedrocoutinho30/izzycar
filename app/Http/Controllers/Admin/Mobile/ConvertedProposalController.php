@@ -111,7 +111,7 @@ class ConvertedProposalController extends Controller
 
         $request->validate($this->service->statusRules(), $this->service->statusMessages());
 
-        $result = $this->service->changeStatus($convertedProposal, $request->status, $request->boolean('notify', true));
+        $result = $this->service->changeStatus($convertedProposal, $request->status, $request->boolean('notify', true), $request->input('motivo_cancelamento'));
 
         if (! $result['changed']) {
             return redirect()->route('admin.mobile.converted-proposals.show', $convertedProposal->id)

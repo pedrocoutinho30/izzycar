@@ -8,9 +8,8 @@ use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
 
 /**
- * Enviado quando uma cotação passa para o estado "Enviado" — para o cliente
- * (com o link de acesso) e, se a lead tiver um angariador, uma versão com
- * instruções extra para esse angariador (ver $forAngariador).
+ * Enviado ao cliente quando uma cotação passa para o estado "Enviado" (com o link de acesso).
+ * Nunca vai ao angariador: o link permite aceitar a cotação.
  */
 class ProposalSentMail extends Mailable
 {
@@ -18,28 +17,19 @@ class ProposalSentMail extends Mailable
 
     public Proposal $proposal;
     public string $url;
-    public bool $forAngariador;
-    public int $followupDays;
 
-    public function __construct(Proposal $proposal, string $url, bool $forAngariador = false, int $followupDays = 2)
+    public function __construct(Proposal $proposal, string $url)
     {
         $this->proposal = $proposal;
         $this->url = $url;
-        $this->forAngariador = $forAngariador;
-        $this->followupDays = $followupDays;
     }
 
     public function build()
     {
-        return $this->subject(
-            $this->forAngariador
-                ? 'Cotação enviada ao seu cliente — ' . trim(($this->proposal->brand ?? '') . ' ' . ($this->proposal->model ?? ''))
-                : 'A sua cotação Izzycar está pronta'
-        )->view('emails.proposal_sent', [
-            'proposal' => $this->proposal,
-            'url' => $this->url,
-            'forAngariador' => $this->forAngariador,
-            'followupDays' => $this->followupDays,
-        ]);
+        return $this->subject('A sua cotação Izzycar está pronta')
+            ->view('emails.proposal_sent', [
+                'proposal' => $this->proposal,
+                'url' => $this->url,
+            ]);
     }
 }

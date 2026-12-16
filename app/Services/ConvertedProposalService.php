@@ -35,6 +35,11 @@ class ConvertedProposalService
     {
         return [
             'status' => ['required', 'string', Rule::in(self::STATUSES)],
+            // Cancelar exige o motivo: o angariador vê-o e a comissão deixa de existir.
+            'motivo_cancelamento' => [
+                'nullable', 'string', 'min:3', 'max:1000',
+                Rule::requiredIf(fn () => ConvertedProposal::isCancelledStatus(request()->input('status'))),
+            ],
             // Sem o campo mantém-se o comportamento antigo: avisar o cliente.
             'notify' => ['nullable', 'boolean'],
         ];
@@ -42,7 +47,11 @@ class ConvertedProposalService
 
     public function statusMessages(): array
     {
-        return ['status.in' => 'Estado inválido.'];
+        return [
+            'status.in' => 'Estado inválido.',
+            'motivo_cancelamento.required' => 'Indique o motivo do cancelamento.',
+            'motivo_cancelamento.min' => 'O motivo do cancelamento é demasiado curto.',
+        ];
     }
 
     /**
@@ -52,7 +61,7 @@ class ConvertedProposalService
      *
      * @return array{changed: bool, notified: bool, oldStatus: ?string, newStatus: string}
      */
-    public function changeStatus(ConvertedProposal $convertedProposal, string $status, bool $notify = true): array
+    public function changeStatus(ConvertedProposal $convertedProposal, string $status, bool $notify = true, ?string $motivoCancelamento = null): array
     {
         if (!in_array($status, self::STATUSES, true)) {
             throw new \InvalidArgumentException('Estado inválido.');
@@ -65,6 +74,10 @@ class ConvertedProposalService
         }
 
         $convertedProposal->status = $status;
+        // O motivo só existe enquanto o processo está cancelado; ao reabrir limpa-se.
+        $convertedProposal->motivo_cancelamento = ConvertedProposal::isCancelledStatus($status)
+            ? (filled($motivoCancelamento) ? trim($motivoCancelamento) : $convertedProposal->motivo_cancelamento)
+            : null;
         $convertedProposal->save();
 
         $notified = false;

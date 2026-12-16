@@ -281,9 +281,11 @@ class IzMiscPagesTest extends TestCase
             'Tudo o Que Precisas, Num Só Lugar', 'Comissão Pendente &amp; Recebida',
             'Pronto Para Começares a Ganhar?',
             'href="mailto:geral@izzycar.pt"', 'Contactar a Izzycar',
-            'href="' . route('public.manual.angariador') . '"', 'Já Sou Angariador — Ver Manual',
             'href="' . route('login') . '"', 'Iniciar Sessão',
         ]);
+        // O manual é só para quem tem conta: a página pública não o anuncia.
+        $this->assertStringNotContainsString('Ver Manual', $html);
+        $this->assertStringNotContainsString('/manual-angariador', $html);
     }
 
     public function test_angariador_manual_is_noindex_follow_and_keeps_its_content(): void
@@ -298,16 +300,20 @@ class IzMiscPagesTest extends TestCase
         $this->assertSame(4, substr_count($html, '<details'));
         $this->assertSeeAll($html, [
             '<title>Manual do Angariador | Izzycar</title>', 'Manual do Angariador', 'Guia do programa de angariadores Izzycar: como apresentar o serviço, como funciona o teu link pessoal e como e quando recebes a tua comissão.',
-            'Comece Aqui', 'Como Funciona', 'Cotações &amp; Comissões', 'Deveres &amp; Regras',
-            'Texto de Apresentação', 'O valor ronda, em média, os <strong>2.500 €</strong>',
-            'Regras Importantes', 'Nunca garantas um preço final', 'Regra de Ouro',
+            'Comece Aqui', 'Como Funciona', 'Comissões', 'Deveres &amp; Regras',
+            'Algumas Luzes', 'O Que Não Fazer', 'Não indiques valores',
+            'Regra de Ouro',
             'https://izzycar.pt/formulario-importacao?angariador=O_TEU_CODIGO',
             'o código fica guardado 30 dias',
-            'img/manual/painel.png', 'img/manual/leads.png', 'img/manual/contactos.png', 'img/manual/comissoes.png',
-            'Quando é Paga', 'Pagamento efetuado até <strong>48 horas</strong> após a entrega.',
+                        'Quando é Paga', 'Pagamento efetuado até <strong>48 horas</strong> após a entrega.',
             'Respeitar a confidencialidade', 'Quero Ser Angariador Izzycar',
             'href="mailto:geral@izzycar.pt"',
+            'Tu <strong>não vês</strong> os contactos do cliente',
         ]);
+        // O manual descreve o portal só de visibilidade: nada de leads, follow-ups ou cotações visíveis.
+        foreach (['img/manual/comissoes.png', 'Texto de Apresentação', '2.500', 'Follow-up', 'Timeline', 'img/manual/leads.png', 'img/manual/contactos.png'] as $antigo) {
+            $this->assertStringNotContainsString($antigo, $html);
+        }
     }
 
     public function test_newsletter_confirmation_pages(): void

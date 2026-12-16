@@ -1430,6 +1430,12 @@
                 </a>
             </div>
             <div class="nav-item">
+                <a href="{{ route('admin.angariador.leads') }}" class="nav-link {{ request()->routeIs('admin.angariador.leads') ? 'active' : '' }}">
+                    <i class="bi bi-people"></i>
+                    <span>As Minhas Leads</span>
+                </a>
+            </div>
+            <div class="nav-item">
                 <a href="{{ route('admin.angariador.convertidas') }}" class="nav-link {{ request()->routeIs('admin.angariador.convertidas*') ? 'active' : '' }}">
                     <i class="bi bi-check2-circle"></i>
                     <span>Processos</span>

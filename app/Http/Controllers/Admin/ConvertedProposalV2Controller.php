@@ -133,6 +133,10 @@ class ConvertedProposalV2Controller extends Controller
     {
         $validated = $request->validate([
             'status' => 'nullable|string|max:255',
+            'motivo_cancelamento' => [
+                'nullable', 'string', 'min:3', 'max:1000',
+                \Illuminate\Validation\Rule::requiredIf(fn () => ConvertedProposal::isCancelledStatus($request->input('status')) && ! $convertedProposal->isCancelled()),
+            ],
             'url' => 'nullable|url|max:500',
             'client_id' => 'required|exists:clients,id',
             'owner_id' => 'nullable|exists:users,id',
@@ -263,6 +267,9 @@ class ConvertedProposalV2Controller extends Controller
         ]);
 
         $oldStatus = $convertedProposal->status;
+        if (filled($validated['status'] ?? null) && ! ConvertedProposal::isCancelledStatus($validated['status'])) {
+            $validated['motivo_cancelamento'] = null; // reaberta: o motivo deixa de se aplicar
+        }
         $convertedProposal->update($validated);
 
         // O estado já está gravado: um cliente sem email ou uma falha no envio

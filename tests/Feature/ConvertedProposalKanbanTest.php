@@ -111,10 +111,19 @@ class ConvertedProposalKanbanTest extends TestCase
         $cancelled = $this->converted('Cancela', 'IPO');
 
         $this->changeStatus($done, ['status' => 'Concluido', 'notify' => false])->assertOk();
-        $this->changeStatus($cancelled, ['status' => 'Cancelada', 'notify' => false])->assertOk();
+        // Cancelar sem motivo não é aceite.
+        $this->changeStatus($cancelled, ['status' => 'Cancelada', 'notify' => false])->assertUnprocessable()->assertJsonValidationErrors('motivo_cancelamento');
+        $this->changeStatus($cancelled, ['status' => 'Cancelada', 'notify' => false, 'motivo_cancelamento' => '  '])->assertUnprocessable();
+        $this->assertFalse($cancelled->fresh()->isCancelled());
+        $this->changeStatus($cancelled, ['status' => 'Cancelada', 'notify' => false, 'motivo_cancelamento' => 'Cliente desistiu da compra'])->assertOk();
 
         $this->assertSame('Concluido', $done->fresh()->status);
         $this->assertTrue($cancelled->fresh()->isCancelled());
+        $this->assertSame('Cliente desistiu da compra', $cancelled->fresh()->motivo_cancelamento);
+
+        // Reabrir limpa o motivo.
+        $this->changeStatus($cancelled, ['status' => 'IPO', 'notify' => false])->assertOk();
+        $this->assertNull($cancelled->fresh()->motivo_cancelamento);
         $this->changeStatus($done, ['status' => 'Inventado', 'notify' => false])->assertUnprocessable();
     }
 }

@@ -278,13 +278,17 @@ class ProposalController extends Controller
             ->send(new ProposalAcceptedMail($convertedProposal, $pdfContent, $data));
 
         // Enviar também ao angariador da lead (se existir), para que possa
-        // acompanhar o processo — sem o contrato/PDF, que é só entre a
-        // Izzycar e o cliente.
+        // acompanhar o estado do processo — sem o contrato/PDF (só entre a
+        // Izzycar e o cliente) nem o link público da cotação ou do acompanhamento.
         $owner = $convertedProposal->owner;
         if ($owner && $owner->email) {
             Mail::to($owner->email)
                 ->bcc('izzycarpt@gmail.com')
-                ->send(new ProposalAcceptedMail($convertedProposal, $pdfContent, $data, forAngariador: true));
+                ->send(new ProposalAcceptedMail($convertedProposal, $pdfContent, array_merge($data, [
+                    // Só a ligação ao portal (com login): nunca o link público de acompanhamento do cliente.
+                    'tracking_url' => route('admin.angariador.convertidas.show', $convertedProposal->id),
+                    'car_image' => null,
+                ]), forAngariador: true));
         }
     }
 }

@@ -464,6 +464,9 @@ $pendingValue = $totalValue - $paidValue;
         <span class="cp-pipeline-title"><i class="bi bi-diagram-3"></i> Fase do Processo</span>
         @if($isCancelled)
             <span class="cp-pipeline-badge cancelled"><i class="bi bi-x-circle"></i> Cancelada</span>
+            @if(filled($convertedProposal->motivo_cancelamento))
+                <span class="cp-pipeline-hint text-danger">Motivo: {{ $convertedProposal->motivo_cancelamento }}</span>
+            @endif
         @endif
         <span class="cp-pipeline-hint">Clique numa fase para atualizar o estado (escolhe se o cliente é avisado por email)</span>
     </div>
@@ -1069,7 +1072,7 @@ async function updateProposalStatus(status) {
             'Content-Type': 'application/json',
             'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '{{ csrf_token() }}'
         },
-        body: JSON.stringify({ status: status, notify: answer.notify })
+        body: JSON.stringify({ status: status, notify: answer.notify, motivo_cancelamento: answer.motivo })
     })
     .then(r => r.json())
     .then(data => {

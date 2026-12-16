@@ -14,7 +14,7 @@ class ConvertedProposalController extends Controller
         $request->validate($service->statusRules(), $service->statusMessages());
 
         $convertedProposal = ConvertedProposal::findOrFail($id);
-        $result = $service->changeStatus($convertedProposal, $request->status, $request->boolean('notify', true));
+        $result = $service->changeStatus($convertedProposal, $request->status, $request->boolean('notify', true), $request->input('motivo_cancelamento'));
 
         // Sem alteração: não grava nem envia nada ao cliente.
         if (!$result['changed']) {

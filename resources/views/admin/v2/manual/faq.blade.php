@@ -49,7 +49,7 @@ $faqGroups = [
         ['q' => 'O cliente tem de me pagar alguma coisa?', 'a' => 'Não. A tua comissão é paga diretamente pela Izzycar — o cliente nunca paga nada ao angariador, apenas o valor da proposta à Izzycar.'],
         ['q' => 'Posso negociar ou alterar o preço da proposta?', 'a' => 'Não. Toda a pesquisa, negociação e valor final da proposta é sempre definido pela equipa Izzycar. O teu papel é angariar e acompanhar o contacto, nunca negociar preços.'],
         ['q' => 'E se o cliente já for cliente Izzycar, através de outra via?', 'a' => 'Se o email/telefone já corresponderem a um registo existente, a administração é notificada para analisar o caso manualmente — a atribuição desse caso específico pode não ficar automaticamente associada a ti. Confirma sempre com a administração se isso acontecer.'],
-        ['q' => 'O que faço se o cliente disser que não recebeu o email da proposta?', 'a' => 'Confirma a caixa de spam e, se necessário, reforça o mesmo link da proposta por WhatsApp/SMS — encontras o link na página da lead, em "Propostas".'],
+        ['q' => 'O que faço se o cliente disser que não recebeu o email da proposta?', 'a' => 'Pede-lhe para confirmar a caixa de spam e, se não encontrar, contacta a administração (geral@izzycar.pt), que reenvia a proposta. Tu não tens acesso à proposta nem ao seu link.'],
         ['q' => 'Quanto tempo depois da entrega recebo a minha comissão?', 'a' => 'A administração compromete-se a fazer o pagamento até 48 horas após a entrega do veículo. Podes acompanhar o estado (pendente/paga) na área de Comissões do teu painel.'],
     ],
 ];

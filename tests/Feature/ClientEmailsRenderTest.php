@@ -54,11 +54,12 @@ class ClientEmailsRenderTest extends TestCase
     {
         $proposal = (object) ['brand' => 'BMW', 'model' => 'Série 3', 'version' => '320d', 'client' => (object) ['name' => 'Ana Cliente']];
 
-        foreach ([false, true] as $ang) {
-            $this->check('proposal_sent_'.($ang ? 'angariador' : 'cliente'), 'emails.proposal_sent', [
-                'proposal' => $proposal, 'url' => 'https://izzycar.pt/cotacao/abc', 'forAngariador' => $ang, 'followupDays' => 5,
-            ], ['https://izzycar.pt/cotacao/abc', 'Ver Cotação', 'Série 3', $ang ? 'Dentro de' : 'Olá']);
+        // A cotação só vai ao cliente: o angariador nunca recebe o link com que se aceita.
+        $this->check('proposal_sent_cliente', 'emails.proposal_sent', [
+            'proposal' => $proposal, 'url' => 'https://izzycar.pt/cotacao/abc',
+        ], ['https://izzycar.pt/cotacao/abc', 'Ver Cotação', 'Série 3', 'Olá']);
 
+        foreach ([false, true] as $ang) {
             $this->check('proposal_accepted_'.($ang ? 'angariador' : 'cliente'), 'emails.proposal_accepted', [
                 'forAngariador' => $ang, 'tracking_url' => 'https://izzycar.pt/acompanhar/xyz',
                 'data' => ['client_name' => 'Ana Cliente', 'brand' => 'BMW', 'model' => 'Série 3', 'version' => '320d', 'car_image' => null],

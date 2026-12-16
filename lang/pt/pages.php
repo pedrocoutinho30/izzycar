@@ -88,7 +88,6 @@ return [
         'cta' => [
             'title' => 'Pronto Para Começares a Ganhar?',
             'text' => 'Candidata-te agora — a nossa equipa analisa o teu registo e entra em contacto para ativar a tua conta.',
-            'manual' => 'Já Sou Angariador — Ver Manual',
             'has_account' => 'Já tens conta?',
             'login' => 'Iniciar Sessão',
         ],

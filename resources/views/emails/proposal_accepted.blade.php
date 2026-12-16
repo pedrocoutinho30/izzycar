@@ -14,7 +14,7 @@
         <p style="margin:0 0 24px;">
             O cliente <strong style="color:#111111;">{{ $data['client_name'] }}</strong> acabou de aceitar a cotação de uma das suas leads.
             A partir de agora pode acompanhar o progresso do processo de importação — transporte, legalização e entrega —
-            sempre que quiser, através do link mais abaixo.
+            sempre que quiser, no seu painel, através do botão mais abaixo (precisa de iniciar sessão).
         </p>
     @else
         <p style="margin:0 0 8px;font-size:18px;font-weight:700;color:#111111;">Olá, {{ $data['client_name'] }}!</p>
@@ -37,7 +37,7 @@
 
     @if($forAngariador ?? false)
         @component('emails.partials.card', ['tone' => 'accent'])
-            Não precisa de fazer mais nada — a Izzycar trata de todo o processo com o cliente. Este link é só para acompanhamento.
+            Não precisa de fazer mais nada — a Izzycar trata de todo o processo com o cliente. Este acesso é só para acompanhar o estado.
         @endcomponent
     @else
         @component('emails.partials.step', ['n' => 1, 'title' => 'Assine o contrato em anexo'])

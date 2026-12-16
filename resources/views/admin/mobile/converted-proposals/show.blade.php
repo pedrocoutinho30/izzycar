@@ -128,6 +128,12 @@
                     <input type="hidden" name="notify" value="0">
                     <div class="small text-muted">O cliente não tem email: não é avisado.</div>
                 @endif
+                <div id="m-converted-motivo-row" class="{{ $cancelada ? '' : 'd-none' }}">
+                    <label for="m-converted-motivo" class="fw-semibold">Motivo do cancelamento <span class="text-danger">*</span></label>
+                    <textarea id="m-converted-motivo" name="motivo_cancelamento" class="form-control" rows="3" maxlength="1000"
+                              placeholder="Obrigatório. O angariador vê este motivo e a comissão deixa de existir.">{{ old('motivo_cancelamento', $converted->motivo_cancelamento) }}</textarea>
+                </div>
+                @error('motivo_cancelamento')<div class="text-danger small">{{ $message }}</div>@enderror
                 <button type="submit" class="btn btn-primary">Guardar estado</button>
             </form>
         </div>
@@ -325,7 +331,16 @@
     document.querySelectorAll('[data-m-status-form]').forEach((form) => {
         const select = form.querySelector('select[name="status"]');
         const aviso = form.querySelector('#m-converted-notify');
+        const motivoRow = form.querySelector('#m-converted-motivo-row');
+        const motivo = form.querySelector('#m-converted-motivo');
+        const syncMotivo = () => {
+            const cancelar = select.value === 'Cancelada';
+            motivoRow.classList.toggle('d-none', !cancelar);
+            motivo.required = cancelar;
+        };
+        syncMotivo();
         select.addEventListener('change', () => {
+            syncMotivo();
             if (aviso) aviso.checked = select.selectedOptions[0]?.dataset.silent !== '1';
         });
         form.addEventListener('submit', (event) => {

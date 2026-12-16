@@ -19,11 +19,13 @@ class RestrictAngariadorArea
 {
     /**
      * O portal do angariador é só de visibilidade: processos (cotações convertidas)
-     * com o estado, comissões e o próprio contrato. Leads, clientes, notas e
-     * follow-ups não estão acessíveis a quem só tem este perfil.
+     * com o estado, comissões e o próprio contrato, e a lista de leads só com o nome e se
+     * já foi enviada uma cotação. Contactos, notas, cotações e follow-ups não estão
+     * acessíveis a quem só tem este perfil.
      */
     public const ROTAS_PERMITIDAS = [
         'admin.angariador.dashboard',
+        'admin.angariador.leads',
         'admin.angariador.convertidas',
         'admin.angariador.convertidas.show',
         'admin.angariador.comissoes',

@@ -214,6 +214,8 @@ class MobileConvertedProposalsTest extends TestCase
         $user = $this->mobileUser();
 
         $this->actingAs($user)->patch(route('admin.mobile.converted-proposals.status', $converted->id), ['status' => 'Cancelada', 'notify' => '0'])
+            ->assertSessionHasErrors('motivo_cancelamento');
+        $this->actingAs($user)->patch(route('admin.mobile.converted-proposals.status', $converted->id), ['status' => 'Cancelada', 'notify' => '0', 'motivo_cancelamento' => 'Cliente desistiu'])
             ->assertSessionHas('success', 'Estado: Cancelada.');
         $this->assertTrue($converted->fresh()->isCancelled());
 

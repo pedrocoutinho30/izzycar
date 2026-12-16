@@ -6,7 +6,6 @@
     $cancelada = $converted->isCancelled();
     $indiceAtual = array_search($estado, $etapas, true);
     $indiceAtual = $indiceAtual === false ? 0 : $indiceAtual;
-    $valorFinal = $converted->proposal?->totalCost();
 @endphp
 
 @section('title', 'Processo #' . $converted->id)
@@ -21,7 +20,7 @@
     ],
     'title' => $veiculo ?: 'Processo #' . $converted->id,
     'titleBrandLogo' => $converted->brand,
-    'subtitle' => 'Processo #' . $converted->id . ' · iniciado em ' . $converted->created_at->format('d/m/Y'),
+    'subtitle' => ($converted->client ? 'Cliente: ' . $converted->client->name . ' · ' : '') . 'Processo #' . $converted->id . ' · iniciado em ' . $converted->created_at->format('d/m/Y'),
 ])
 
 <div class="row g-4">
@@ -33,7 +32,12 @@
             </div>
             <div class="p-3">
                 @if($cancelada)
-                <div class="alert alert-danger mb-3"><i class="bi bi-x-circle me-1"></i> Este processo foi cancelado.</div>
+                <div class="alert alert-danger mb-3">
+                    <i class="bi bi-x-circle me-1"></i> <strong>Este processo foi cancelado.</strong> A comissão deste processo deixa de existir.
+                    @if(filled($converted->motivo_cancelamento))
+                    <div class="mt-1"><strong>Motivo:</strong> {{ $converted->motivo_cancelamento }}</div>
+                    @endif
+                </div>
                 @endif
                 <ul class="list-unstyled mb-0">
                     @foreach($etapas as $i => $etapa)
@@ -50,22 +54,6 @@
                     </li>
                     @endforeach
                 </ul>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-lg-4">
-        <div class="modern-card mb-4">
-            <div class="modern-card-header">
-                <h5 class="modern-card-title"><i class="bi bi-cash-coin"></i> Valor final</h5>
-            </div>
-            <div class="p-3">
-                @if($valorFinal)
-                <div class="fs-3 fw-bold">{{ number_format($valorFinal, 0, ',', '.') }} €</div>
-                <small class="text-muted">Total da cotação aceite pelo cliente.</small>
-                @else
-                <span class="text-muted">Sem valor associado.</span>
-                @endif
             </div>
         </div>
     </div>

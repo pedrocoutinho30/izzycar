@@ -48,6 +48,21 @@ class AngariadorController extends Controller
 
     public function leads()
     {
+        // Angariador puro: só o nome e se já foi enviada uma cotação (sem contactos, valores nem ligações).
+        if (Auth::user()->isAngariadorOnly()) {
+            $leads = Client::where('owner_id', Auth::id())
+                ->select(['id', 'name', 'created_at'])
+                ->withCount([
+                    // "Pendente" é rascunho interno: só conta o que já foi enviado ao cliente.
+                    'proposals as cotacoes_enviadas_count' => fn ($q) => $q->where('status', '!=', 'Pendente'),
+                    'convertedProposals as processos_count',
+                ])
+                ->latest()
+                ->get();
+
+            return view('admin.v2.angariador.leads-resumo', compact('leads'));
+        }
+
         $leads = Client::where('owner_id', Auth::id())
             ->withCount('proposals')
             ->latest()
@@ -224,7 +239,7 @@ class AngariadorController extends Controller
     public function convertidas()
     {
         $convertidas = ConvertedProposal::doAngariador(Auth::id())
-            ->with(['client', 'proposal'])
+            ->with('client:id,name')
             ->latest()
             ->get();
 
@@ -233,7 +248,7 @@ class AngariadorController extends Controller
 
     public function convertidaShow(ConvertedProposal $convertedProposal)
     {
-        $convertedProposal->load(['client', 'proposal', 'statusHistories']);
+        $convertedProposal->load(['statusHistories', 'client:id,name']);
 
         // 404 (e não 403) para não revelar que o registo existe.
         abort_unless(ConvertedProposal::doAngariador(Auth::id())->whereKey($convertedProposal->id)->exists(), 404);

@@ -143,7 +143,7 @@
                 const res = await fetch(card.dataset.statusUrl, {
                     method: 'PATCH',
                     headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' },
-                    body: JSON.stringify({ status, notify: answer.notify }),
+                    body: JSON.stringify({ status, notify: answer.notify, motivo_cancelamento: answer.motivo }),
                 });
                 if (!res.ok) throw new Error();
                 const data = await res.json();

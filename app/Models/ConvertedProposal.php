@@ -83,6 +83,7 @@ class ConvertedProposal extends Model
 
     protected $fillable = [
         'status',
+        'motivo_cancelamento',
         'url',
         'client_id',
         'owner_id',

@@ -90,8 +90,6 @@ class ProposalObserver
 
         $url = route('proposals.detail', $proposal->proposal_code);
 
-        $owner = $client->owner;
-
         // Primeiro o que é BD (timeline + follow-up) e só no fim os emails: uma
         // falha de SMTP não pode deixar a cotação "Enviada" sem registo nem
         // follow-up, nem rebentar a ação do utilizador com 500.
@@ -101,9 +99,7 @@ class ProposalObserver
             if ($client->email) {
                 $enviar['cliente'] = [$client->email, false];
             }
-            if ($owner && $owner->email) {
-                $enviar['angariador'] = [$owner->email, true];
-            }
+            // O angariador nunca recebe o link da cotação: é com ele que o cliente a aceita.
         }
 
         LeadActivity::log(
@@ -111,7 +107,7 @@ class ProposalObserver
             "Cotação #{$proposal->id} enviada ao cliente",
             $proposal->skipSentEmails
                 ? 'Marcada como enviada sem email (partilhada por outro canal).'
-                : 'Email enviado com o link de acesso.' . ($owner ? ' Angariador notificado.' : ''),
+                : 'Email enviado com o link de acesso.',
             'bi-envelope-fill',
             'primary'
         );
@@ -133,9 +129,9 @@ class ProposalObserver
             );
         }
 
-        foreach ($enviar as $destinatario => [$email, $paraAngariador]) {
+        foreach ($enviar as $destinatario => [$email]) {
             try {
-                Mail::to($email)->send(new ProposalSentMail($proposal, $url, $paraAngariador, self::FOLLOWUP_DAYS));
+                Mail::to($email)->send(new ProposalSentMail($proposal, $url));
             } catch (\Throwable $e) {
                 // Sem dados pessoais no log (o email do destinatário vem na mensagem da exceção).
                 Log::error('Falha ao enviar o email de cotação enviada.', [
