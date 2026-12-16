@@ -76,8 +76,11 @@ Route::middleware(['blockInProd'])->group(function () {
     // páginas nem links para elas: removidas (passam a 404). As páginas reais do site são
     // legalização, importação, retomas, venda e consignação.
     // /contactos, /cookies e /brevemente mantêm o URL e o nome da rota, mas apontam para o que existe.
-    Route::redirect('/contactos', '/formulario-importacao')->name('frontend.contact');
-    Route::redirect('/cookies', '/politica-privacidade')->name('frontend.cookies');
+    // Permanentes (301): são URLs antigos com destino definitivo; o 302 por omissão não transfere o sinal para o destino.
+    Route::permanentRedirect('/contactos', '/formulario-importacao')->name('frontend.contact');
+    Route::permanentRedirect('/cookies', '/politica-privacidade')->name('frontend.cookies');
+    // O registo público de angariadores foi removido (contas só criadas pela administração); a apresentação do programa está em /seja-angariador.
+    Route::permanentRedirect('/registo-angariador', '/seja-angariador');
     Route::view('/brevemente', 'frontend.coming-soon')->name('frontend.coming-soon');
 
     Route::get('/', [VehiclesController::class, 'index'])->name('frontend.home');

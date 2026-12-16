@@ -57,7 +57,7 @@
                         <li><a href="{{ Route::has($link['route']) ? localized_route($link['route']) : '#' }}">{{ $link['label'] }}</a></li>
                         @endforeach
                         <li><a href="{{ __('footer.complaints_url') }}" target="_blank" rel="noopener">{{ __('footer.complaints') }}</a></li>
-                        <li><a href="{{ localized_route('frontend.cookies') }}" data-cookie-prefs>{{ __('footer.cookies') }}</a></li>
+                        <li><a href="{{ localized_route('frontend.privacy') }}" data-cookie-prefs>{{ __('footer.cookies') }}</a></li>
                     </ul>
                 </section>
 

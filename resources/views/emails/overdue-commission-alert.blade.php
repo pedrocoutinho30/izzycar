@@ -50,7 +50,7 @@
             @endforelse
         </div>
         <div class="footer">
-            Izzycar · <a href="{{ url('/admin') }}">Backoffice</a>
+            Izzycar · <a href="{{ route('admin.v2.dashboard') }}">Backoffice</a>
         </div>
     </div>
 </body>

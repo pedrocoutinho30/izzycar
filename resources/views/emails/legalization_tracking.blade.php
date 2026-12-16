@@ -18,6 +18,6 @@
     <p style="margin:0 0 24px;font-size:13px;line-height:1.5;color:#5f5f5f;text-align:center;">{{ __('legalization.email_note') }}</p>
 
     <p style="margin:0;font-size:14px;line-height:1.6;color:#5f5f5f;text-align:center;padding-top:20px;border-top:1px solid #e8e4dd;">
-        {{ __('legalization.email_question') }} <a href="https://izzycar.pt/contactos" style="color:#92642D;font-weight:700;">{{ __('legalization.email_contact') }}</a>
+        {{ __('legalization.email_question') }} <a href="{{ route('frontend.form-import') }}" style="color:#92642D;font-weight:700;">{{ __('legalization.email_contact') }}</a>
     </p>
 @endsection
