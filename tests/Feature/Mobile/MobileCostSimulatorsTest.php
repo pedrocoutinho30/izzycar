@@ -296,4 +296,22 @@ class MobileCostSimulatorsTest extends TestCase
         $this->assertFalse(\Illuminate\Support\Facades\Route::has('admin.mobile.cost-simulators.destroy'));
         $this->assertSame('/gestao/mobile/simulador-custos', route('admin.mobile.cost-simulators.index', [], false));
     }
+
+    public function test_ficha_mostra_origem_do_contacto_no_mobile_e_no_desktop(): void
+    {
+        $ana = $this->client();
+        $comOrigem = $this->simulation($ana, ['utm_source' => 'facebook', 'utm_medium' => 'social', 'utm_campaign' => 'simulador_importacao', 'utm_content' => 'grupo_bmw', 'landing_page' => '/simulador-custos']);
+        $semOrigem = $this->simulation($ana);
+        $user = $this->mobileUser();
+
+        $this->actingAs($user)->get(route('admin.mobile.cost-simulators.show', $comOrigem->id))
+            ->assertOk()->assertSee('Origem do contacto')->assertSee('grupo_bmw')->assertSee('simulador_importacao')->assertSee('/simulador-custos');
+        $this->actingAs($user)->get(route('admin.mobile.cost-simulators.show', $semOrigem->id))
+            ->assertOk()->assertDontSee('Origem do contacto');
+
+        $this->actingAs($user)->get(route('admin.v2.cost-simulators.show', $comOrigem->id))
+            ->assertOk()->assertSee('Origem do contacto')->assertSee('grupo_bmw');
+        $this->actingAs($user)->get(route('admin.v2.cost-simulators.show', $semOrigem->id))
+            ->assertOk()->assertDontSee('Origem do contacto');
+    }
 }

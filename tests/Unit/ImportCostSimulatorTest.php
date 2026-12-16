@@ -31,8 +31,8 @@ class ImportCostSimulatorTest extends TestCase
         $this->settings();
         $r = app(ImportCostSimulator::class)->simulate($this->input(), 20000.0);
 
-        $this->assertSame(300.0, $r->services['fixed']);
-        $this->assertEquals(615 + 100 + 500 + 50 + 40 + 60 + 20 + 300, $r->servicesTotal);
+        $this->assertSame(150.0, $r->services['fixed']);
+        $this->assertEquals(615 + 100 + 500 + 50 + 40 + 60 + 20 + 150, $r->servicesTotal);
         $this->assertEquals(20000 + $r->isv->isv + $r->servicesTotal, $r->totalCost);
     }
 

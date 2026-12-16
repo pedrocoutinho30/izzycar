@@ -96,6 +96,14 @@
         @endif
     </div>
 
+    {{-- Origem do contacto (UTM/campanha), só se existir --}}
+    @if($sim->hasAttribution())
+    <div class="m-card">
+        <h2 class="h6 mb-3"><i class="bi bi-bullseye me-1"></i> Origem do contacto</h2>
+        @include('admin.v2.cost-simulators._origem', ['sim' => $sim, 'mobile' => true])
+    </div>
+    @endif
+
     {{-- Viatura e dados submetidos --}}
     <div class="m-card">
         <h2 class="h6 mb-3"><i class="bi bi-car-front me-1"></i> Viatura</h2>

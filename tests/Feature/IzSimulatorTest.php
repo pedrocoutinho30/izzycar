@@ -92,6 +92,81 @@ class IzSimulatorTest extends TestCase
         $this->assertEquals(615, CostSimulator::first()->commission_cost);
     }
 
+    // ---------- Origem do contacto (UTM) ----------
+
+    public function test_utm_params_are_stored_on_the_simulation(): void
+    {
+        $tracking = [
+            'utm_source' => 'facebook', 'utm_medium' => 'social', 'utm_campaign' => 'simulador_importacao', 'utm_content' => 'grupo_bmw', 'utm_term' => '',
+            'gclid' => '', 'fbclid' => 'IwAR123',
+            'first_utm_source' => 'google', 'first_utm_medium' => 'cpc', 'first_utm_campaign' => 'marca', 'first_utm_content' => '', 'first_utm_term' => 'importar bmw',
+            'landing_page' => '/simulador-custos', 'referrer' => 'https://l.facebook.com/l.php?u=abc', 'first_at' => now()->subDays(3)->toIso8601String(),
+        ];
+        $this->post(route('frontend.cost-simulator.calculate'), $this->payload(['tracking' => $tracking]))->assertRedirect();
+
+        $sim = CostSimulator::first();
+        $this->assertSame(Client::where('email', 'maria@exemplo.pt')->value('id'), $sim->client_id);
+        $this->assertSame('facebook', $sim->utm_source);
+        $this->assertSame('social', $sim->utm_medium);
+        $this->assertSame('simulador_importacao', $sim->utm_campaign);
+        $this->assertSame('grupo_bmw', $sim->utm_content);
+        $this->assertNull($sim->utm_term);
+        $this->assertSame('IwAR123', $sim->fbclid);
+        $this->assertSame('google', $sim->first_utm_source);
+        $this->assertSame('importar bmw', $sim->first_utm_term);
+        $this->assertSame('/simulador-custos', $sim->landing_page);
+        $this->assertSame('l.facebook.com/l.php', $sim->referrer, 'o referrer guarda-se sem query string');
+        $this->assertNotNull($sim->first_touch_at);
+    }
+
+    public function test_direct_visit_leaves_attribution_empty(): void
+    {
+        $empty = array_fill_keys(['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'gclid', 'fbclid', 'landing_page', 'referrer', 'first_at'], '');
+
+        foreach ([[], ['tracking' => $empty]] as $extra) {
+            CostSimulator::query()->delete();
+            $this->post(route('frontend.cost-simulator.calculate'), $this->payload($extra))->assertRedirect();
+            $sim = CostSimulator::first();
+            foreach (['utm_source', 'utm_campaign', 'gclid', 'first_utm_source', 'landing_page', 'referrer', 'first_touch_at'] as $campo) {
+                $this->assertNull($sim->{$campo}, $campo);
+            }
+            $this->assertFalse($sim->hasAttribution());
+        }
+    }
+
+    public function test_attribution_is_sanitized_and_never_blocks_the_lead(): void
+    {
+        $this->post(route('frontend.cost-simulator.calculate'), $this->payload(['tracking' => [
+            'utm_source' => str_repeat('a', 400),
+            'utm_campaign' => 'maria@exemplo.pt',
+            'utm_medium' => '<script>alert(1)</script>',
+            'utm_content' => ['array'],
+            'landing_page' => 'javascript:alert(1)',
+            'referrer' => 'javascript:alert(1)',
+            'first_at' => 'not a date',
+        ]]))->assertRedirect()->assertSessionHasNoErrors();
+
+        $sim = CostSimulator::first();
+        $this->assertNotNull($sim);
+        $this->assertSame(150, strlen($sim->utm_source));
+        $this->assertNull($sim->utm_campaign, 'um email num UTM é descartado');
+        $this->assertSame('scriptalert1script', $sim->utm_medium);
+        $this->assertNull($sim->utm_content);
+        $this->assertNull($sim->landing_page);
+        $this->assertNull($sim->referrer);
+        $this->assertNull($sim->first_touch_at);
+    }
+
+    public function test_form_ships_hidden_tracking_fields(): void
+    {
+        $html = $this->get(route('frontend.cost-simulator'))->assertOk()->getContent();
+        $this->assertStringContainsString('name="tracking[utm_source]"', $html);
+        $this->assertStringContainsString('name="tracking[first_utm_campaign]"', $html);
+        $this->assertStringContainsString('name="tracking[landing_page]"', $html);
+        $this->assertStringContainsString('js/izzy-utm.js', $html);
+        $this->assertMatchesRegularExpression('/<form[^>]*data-utm-form/', $html);
+    }
+
     // ---------- Caracterização (passa com a view anterior e com a nova) ----------
 
     public function test_get_renders_the_form_with_the_same_field_names(): void

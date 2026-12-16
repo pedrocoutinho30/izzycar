@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Services\ImportCostSimulator;
 use App\Services\Isv\IsvInput;
+use App\Support\AttributionData;
 use App\Support\IsvTableRenderer;
 use Carbon\Carbon;
 use App\Mail\CostSimulatorResultMail;
@@ -192,7 +193,7 @@ class CostSimulatorController extends Controller
 
         $token = Str::random(48);
 
-        $costSimulator = CostSimulator::create([
+        $costSimulator = CostSimulator::create(AttributionData::fromRequest($request) + [
             'client_id' => $client->id,
             'brand' => $request->input('brand'),
             'model' => $request->input('model'),
@@ -247,14 +248,9 @@ class CostSimulatorController extends Controller
         $costSimulator = CostSimulator::where('token', $token)->firstOrFail();
         $client = $costSimulator->client;
 
-        $servicos = $costSimulator->commission_cost
-            + $costSimulator->inspection_commission_cost
-            + $costSimulator->transport
-            + $costSimulator->ipo_cost
-            + $costSimulator->imt_cost
-            + $costSimulator->registration_cost
-            + $costSimulator->plates_cost
-            + ImportCostSimulator::FIXED_SERVICES; // valor fixo para outros serviços (o mesmo do cálculo)
+        // Serviços = total gravado − carro − ISV: reflete sempre o que foi calculado na altura
+        // (o fixo de serviços já mudou de valor), sem recalcular simulações antigas.
+        $servicos = round((float) $costSimulator->total_cost - (float) $costSimulator->car_value - (float) $costSimulator->isv_cost, 2);
 
         return view('frontend.cost-simulator.result', [
             'valorCarro' => $costSimulator->car_value,

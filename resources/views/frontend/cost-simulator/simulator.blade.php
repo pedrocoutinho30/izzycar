@@ -85,10 +85,11 @@
     <p class="iz-import-form__alert" role="alert" tabindex="-1" @unless($errors->has('limite')) autofocus @endunless>{{ __('forms.status.check_fields') }}</p>
     @endif
 
-    <form action="{{ route('frontend.cost-simulator.calculate') }}" method="post" id="scForm"
+    <form action="{{ route('frontend.cost-simulator.calculate') }}" method="post" id="scForm" data-utm-form
           aria-label="{{ __('simulator.form.label') }}" data-sim-form data-i18n="{{ json_encode($i18n, JSON_UNESCAPED_UNICODE) }}">
         @csrf
         @include('frontend.partials._honeypot')
+        @include('frontend.partials._tracking-fields')
 
         <p class="iz-import-form__note">{{ __('forms.required_note') }}</p>
 

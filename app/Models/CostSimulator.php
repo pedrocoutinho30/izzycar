@@ -32,6 +32,10 @@ class CostSimulator extends Model
         'tipo_veiculo',
         'autonomia',
         'pais_matricula',
+        // Origem do contacto (ver App\Support\AttributionData)
+        'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'gclid', 'fbclid',
+        'first_utm_source', 'first_utm_medium', 'first_utm_campaign', 'first_utm_content', 'first_utm_term',
+        'landing_page', 'referrer', 'first_touch_at',
     ];
 
     /**
@@ -39,7 +43,20 @@ class CostSimulator extends Model
      */
     protected $casts = [
         'read' => 'boolean',
+        'first_touch_at' => 'datetime',
     ];
+
+    /** Há alguma informação de origem (campanha, primeira página ou referrer)? */
+    public function hasAttribution(): bool
+    {
+        foreach (['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'gclid', 'fbclid', 'first_utm_source', 'landing_page', 'referrer'] as $campo) {
+            if (filled($this->{$campo})) {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     public function client()
     {

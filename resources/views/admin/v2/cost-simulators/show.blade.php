@@ -92,6 +92,21 @@
             </div>
         </div>
 
+        {{-- Origem do contacto (UTM/campanha), só se existir --}}
+        @if($costSimulator->hasAttribution())
+        <div class="modern-card">
+            <div class="modern-card-header">
+                <h5 class="modern-card-title">
+                    <i class="bi bi-bullseye"></i>
+                    Origem do contacto
+                </h5>
+            </div>
+            <div class="row g-3">
+                @include('admin.v2.cost-simulators._origem', ['sim' => $costSimulator])
+            </div>
+        </div>
+        @endif
+
         {{-- SECÇÃO 2: Detalhes do Veículo --}}
         <div class="modern-card">
             <div class="modern-card-header">

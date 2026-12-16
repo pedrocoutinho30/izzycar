@@ -10,7 +10,7 @@ use App\Services\Isv\IsvInput;
 class ImportCostSimulator
 {
     /** Valor fixo somado aos serviços (histórico do simulador do site). */
-    public const FIXED_SERVICES = 300.0;
+    public const FIXED_SERVICES = 150.0;
 
     /** O honorário (commission) não vem das definições: ver ImportFeeCalculator / config/fees.php. */
     private const SETTINGS = [
