@@ -22,6 +22,7 @@ public
 !/resources/views/public/
 !/public/
 /public/*
+!/public/js
 !/public/img
 /public/img/*
 !/public/img/manual
