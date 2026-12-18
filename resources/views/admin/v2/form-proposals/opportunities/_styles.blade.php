@@ -17,6 +17,8 @@
         transition: var(--transition, all .2s ease);
     }
     .opp-card:hover { box-shadow: var(--shadow-sm, 0 2px 8px rgba(0,0,0,.08)); }
+    /* Com o menu de estados aberto o cartão deixa de cortar (overflow) e fica acima dos vizinhos. */
+    .opp-card:has(.dropdown-menu.show) { overflow: visible; z-index: 30; }
     .opp-card--rejeitado { opacity: .6; }
 
     .opp-accent-secondary { --opp-accent: #adb5bd; }
