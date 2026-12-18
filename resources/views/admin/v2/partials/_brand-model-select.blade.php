@@ -63,8 +63,13 @@ window.IZ_VEHICLE_CATALOG = @json($catalog);
         const modelSelect = document.querySelector(wrapper.dataset.modelTarget);
         const current = modelSelect.dataset.current || '';
 
-        const brandTs = new TomSelect(brandSelect, { placeholder: 'Pesquisar marca...', maxOptions: 300 });
-        const modelTs = new TomSelect(modelSelect, { placeholder: 'Pesquisar modelo...', maxOptions: 500 });
+        // Dentro de modais a lista abre no body (senão fica cortada/atrás do modal) e com z-index acima do modal.
+        const inModal = !!wrapper.closest('.modal');
+        const floating = inModal ? { dropdownParent: 'body' } : {};
+        const raise = ts => { if (inModal) ts.dropdown.style.setProperty('z-index', '2100', 'important'); };
+        const brandTs = new TomSelect(brandSelect, Object.assign({ placeholder: 'Pesquisar marca...', maxOptions: 300 }, floating));
+        const modelTs = new TomSelect(modelSelect, Object.assign({ placeholder: 'Pesquisar modelo...', maxOptions: 500 }, floating));
+        raise(brandTs); raise(modelTs);
 
         function loadModels(brand, keep) {
             const models = (window.IZ_VEHICLE_CATALOG || {})[brand] || [];

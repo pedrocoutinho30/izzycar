@@ -20,6 +20,8 @@
           settings = Object.assign({}, settings, { dropdownParent: 'body' });
         }
         super(el, settings);
+        // z-index acima do modal do Bootstrap (1055): regras do tema (.ts-dropdown.form-select) podem baixá-lo para 1000
+        if (settings && settings.dropdownParent === 'body' && this.dropdown) this.dropdown.style.setProperty('z-index', '2100', 'important');
       }
     };
     W.__izWrapped = true;

@@ -902,6 +902,9 @@
     {{-- Selects uniformes: admin-selects.js carrega primeiro para embrulhar window.TomSelect (ver o ficheiro) --}}
     <script src="{{ asset('js/admin-selects.js') }}?v={{ @filemtime(public_path('js/admin-selects.js')) }}"></script>
     <script src="https://cdn.jsdelivr.net/npm/tom-select@2.4.3/dist/js/tom-select.complete.min.js" defer></script>
+    {{-- Páginas que injetam o CSS do Tom Select mais abaixo (sellers/_scripts, movimentos…) repõem z-index:1000 no dropdown,
+         que fica atrás dos modais do Bootstrap (1055). Este bloco é para ficar sempre por cima (>= modal, backdrop e toasts). --}}
+    <style>body .ts-dropdown, body .ts-dropdown.form-select, body .ts-dropdown.form-control { z-index: 2100 !important; }</style>
 
     @stack('styles')
 </head>
