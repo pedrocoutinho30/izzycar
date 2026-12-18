@@ -14,6 +14,11 @@
       constructor(el, settings) {
         var n = typeof el === 'string' ? d.querySelector(el) : el;
         if (n && n.tomselect) n.tomselect.destroy();
+        // Selects criados por outras páginas (ex.: marca/modelo) dentro de modais, tabelas com scroll ou offcanvas:
+        // o dropdown vai para o body, senão fica cortado/atrás do modal.
+        if (n && n.closest && n.closest('.modal, .table-responsive, .overflow-auto, .offcanvas') && !(settings && settings.dropdownParent)) {
+          settings = Object.assign({}, settings, { dropdownParent: 'body' });
+        }
         super(el, settings);
       }
     };
